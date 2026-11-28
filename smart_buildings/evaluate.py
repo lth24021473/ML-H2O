@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import importlib.util
 import json
 import sys
 import time
@@ -98,6 +99,43 @@ POLICY_MAP: dict[str, type[Any]] = {
     # Runnable reference, not part of the baseline set.
     "all_off": AllOffPolicy,
 }
+
+DEFAULT_SUBMISSIONS_DIR = PROJECT_ROOT / "submissions"
+
+
+def _discover_submission_policies(submissions_dir: Path) -> dict[str, type[Any]]:
+    """Discover standalone submission policies from ``submissions/*.py``."""
+    if not submissions_dir.is_dir():
+        return {}
+
+    discovered: dict[str, type[Any]] = {}
+    for path in sorted(submissions_dir.glob("*.py")):
+        if path.stem.startswith("_") or path.stem in POLICY_MAP:
+            continue
+        module_name = f"submissions.{path.stem}"
+        try:
+            spec = importlib.util.spec_from_file_location(module_name, path)
+            if spec is None or spec.loader is None:
+                continue
+            module = importlib.util.module_from_spec(spec)
+            sys.modules[module_name] = module
+            spec.loader.exec_module(module)
+        except Exception as exc:
+            print(
+                f"warning: failed to import submission policy {path}: {exc}",
+                file=sys.stderr,
+            )
+            continue
+
+        policy_cls = getattr(module, "TransferPolicy", None)
+        if isinstance(policy_cls, type):
+            policy_cls.name = path.stem
+            discovered[path.stem] = policy_cls
+
+    return discovered
+
+
+POLICY_MAP.update(_discover_submission_policies(DEFAULT_SUBMISSIONS_DIR))
 
 DEFAULT_SCENARIOS_DIR = Path("smart_buildings/training_scenarios")
 DEFAULT_RESULTS_DIR = Path("smart_buildings/results")
