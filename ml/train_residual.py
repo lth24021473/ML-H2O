@@ -1,4 +1,4 @@
-"""Train per-zone PINN thermal residual model with Leave-One-Building-Out CV."""
+"""Train regime-balanced per-zone thermal residual model with Leave-One-Building-Out CV."""
 from __future__ import annotations
 
 import argparse
@@ -21,13 +21,24 @@ from ml.features import RESIDUAL_FEATURE_NAMES, predict_linear_or_mlp
 RESIDUAL_CLIP = 0.35
 
 
-def fit_ridge_std(X: np.ndarray, y: np.ndarray, alpha: float) -> tuple[np.ndarray, float]:
-    """Fit standardized Ridge and fold scaler back into raw linear weights (W, b)."""
+def _regime_sample_weights(X: np.ndarray) -> np.ndarray:
+    """Balance heating (ta - oat > 10K), cooling (ta - oat < -3K), and mild regimes equally."""
+    d_oat_k = X[:, 2] * 20.0
+    reg = np.where(d_oat_k > 10.0, 0, np.where(d_oat_k < -3.0, 1, 2))
+    counts = np.bincount(reg, minlength=3).astype(np.float64)
+    inv_freq = np.where(counts > 0.0, len(X) / (3.0 * np.maximum(counts, 1.0)), 1.0)
+    return inv_freq[reg]
+
+
+def fit_ridge_std(
+    X: np.ndarray, y: np.ndarray, alpha: float, sample_weight: np.ndarray | None = None
+) -> tuple[np.ndarray, float]:
+    """Fit standardized Ridge (with optional sample weights) and fold scaler into (W, b)."""
     mean = X.mean(axis=0)
     std = np.maximum(X.std(axis=0), 1e-6)
     Xs = (X - mean) / std
     reg = Ridge(alpha=alpha, fit_intercept=True)
-    reg.fit(Xs, y)
+    reg.fit(Xs, y, sample_weight=sample_weight)
     W = np.asarray(reg.coef_, dtype=np.float64) / std
     b = float(np.asarray(reg.intercept_, dtype=np.float64) - np.dot(mean, W))
     return W, b
@@ -49,37 +60,63 @@ def train_residual_model(dataset_path: Path) -> tuple[dict, dict]:
             f"Need at least 2 distinct buildings for Leave-One-Building-Out CV, found {buildings.tolist()}"
         )
 
+    sw_all = _regime_sample_weights(X)
+    non_cold_all = (X[:, 2] * 20.0) <= 10.0
+
+    def _non_cold_mae(pred_vec: np.ndarray, mask: np.ndarray) -> float:
+        m = mask & non_cold_all
+        if not np.any(m):
+            return float(np.mean(np.abs(y[mask] - pred_vec)))
+        return float(np.mean(np.abs(y[m] - pred_vec[m[mask]])))
+
     zero_folds = [float(np.mean(np.abs(y[b == b_val]))) for b_val in buildings]
     zero_cv = float(np.mean(zero_folds))
+    zero_noncold_folds = [
+        float(np.mean(np.abs(y[(b == b_val) & non_cold_all])))
+        for b_val in buildings
+        if np.any((b == b_val) & non_cold_all)
+    ]
+    zero_noncold_cv = float(np.mean(zero_noncold_folds)) if zero_noncold_folds else zero_cv
 
-    ridge_alphas = (10.0, 50.0, 200.0, 500.0, 2000.0, 10000.0)
-    best_alpha = 500.0
+    ridge_alphas = (50.0, 200.0, 1000.0, 5000.0, 10000.0, 25000.0)
+    best_alpha = 5000.0
     best_ridge_cv = float("inf")
+    best_ridge_nc = float("inf")
     best_ridge_folds: list[float] = []
     for alpha in ridge_alphas:
-        fold_maes = []
+        fold_maes, fold_nc = [], []
         for b_val in buildings:
             m_tr = b != b_val
             m_va = b == b_val
-            W, b0 = fit_ridge_std(X[m_tr], y[m_tr], alpha)
+            W, b0 = fit_ridge_std(X[m_tr], y[m_tr], alpha, sample_weight=sw_all[m_tr])
             pred = np.clip(X[m_va] @ W + b0, -RESIDUAL_CLIP, RESIDUAL_CLIP)
             fold_maes.append(float(np.mean(np.abs(y[m_va] - pred))))
+            if np.any(m_va & non_cold_all):
+                fold_nc.append(_non_cold_mae(pred, m_va))
         cv_mae = float(np.mean(fold_maes))
+        nc_mae = float(np.mean(fold_nc)) if fold_nc else cv_mae
         if cv_mae < best_ridge_cv:
             best_ridge_cv = cv_mae
+            best_ridge_nc = nc_mae
             best_alpha = alpha
             best_ridge_folds = fold_maes
 
-    mlp_alphas = (0.5, 2.0, 5.0)
-    best_mlp_alpha = 1.0
+    mlp_alphas = (1.0, 5.0, 15.0)
+    best_mlp_alpha = 5.0
     best_mlp_cv = float("inf")
+    best_mlp_nc = float("inf")
     best_mlp_folds: list[float] = []
     for a_m in mlp_alphas:
-        fold_maes = []
+        fold_maes, fold_nc = [], []
         for b_val in buildings:
             m_tr = b != b_val
             m_va = b == b_val
-            sc = StandardScaler().fit(X[m_tr])
+            # Resample balanced indices for MLP (MLPRegressor has no sample_weight)
+            rng = np.random.default_rng(42 + int(b_val))
+            idx_tr = np.where(m_tr)[0]
+            probs = sw_all[idx_tr] / sw_all[idx_tr].sum()
+            idx_bal = rng.choice(idx_tr, size=len(idx_tr), replace=True, p=probs)
+            sc = StandardScaler().fit(X[idx_bal])
             mlp = MLPRegressor(
                 hidden_layer_sizes=(12,),
                 activation="tanh",
@@ -89,26 +126,36 @@ def train_residual_model(dataset_path: Path) -> tuple[dict, dict]:
                 random_state=42,
                 tol=1e-4,
             )
-            mlp.fit(sc.transform(X[m_tr]), y[m_tr])
+            mlp.fit(sc.transform(X[idx_bal]), y[idx_bal])
             pred = np.clip(
                 mlp.predict(sc.transform(X[m_va])), -RESIDUAL_CLIP, RESIDUAL_CLIP
             )
             fold_maes.append(float(np.mean(np.abs(y[m_va] - pred))))
+            if np.any(m_va & non_cold_all):
+                fold_nc.append(_non_cold_mae(pred, m_va))
         cv_mae = float(np.mean(fold_maes))
+        nc_mae = float(np.mean(fold_nc)) if fold_nc else cv_mae
         if cv_mae < best_mlp_cv:
             best_mlp_cv = cv_mae
+            best_mlp_nc = nc_mae
             best_mlp_alpha = a_m
             best_mlp_folds = fold_maes
 
-    print("=== MODEL 2: PER-ZONE PINN THERMAL RESIDUAL (LOBO CV) ===")
-    print(f"  Buildings: {buildings.tolist()}")
-    print(f"  Zero-Residual Baseline: LOBO_MAE={zero_cv:.5f}K")
-    print(f"  Ridge (alpha={best_alpha}): LOBO_MAE={best_ridge_cv:.5f}K")
-    print(f"  MLP(12, tanh, alpha={best_mlp_alpha}): LOBO_MAE={best_mlp_cv:.5f}K")
+    print("=== MODEL 2: BALANCED PER-ZONE THERMAL RESIDUAL (LOBO CV) ===")
+    print(f"  Buildings ({len(buildings)}): {buildings.tolist()}")
+    print(f"  Zero-Residual Baseline : LOBO_MAE={zero_cv:.5f}K | non_cold={zero_noncold_cv:.5f}K")
+    print(f"  Ridge (alpha={best_alpha})  : LOBO_MAE={best_ridge_cv:.5f}K | non_cold={best_ridge_nc:.5f}K")
+    print(f"  MLP(12, alpha={best_mlp_alpha})   : LOBO_MAE={best_mlp_cv:.5f}K | non_cold={best_mlp_nc:.5f}K")
 
     parity_diff = 0.0
-    if best_mlp_cv < min(zero_cv, best_ridge_cv) - 5e-4:
-        sc_f = StandardScaler().fit(X)
+    mlp_ok = (best_mlp_cv < min(zero_cv, best_ridge_cv) - 5e-4) and (best_mlp_nc < zero_noncold_cv)
+    ridge_ok = (best_ridge_cv < zero_cv - 2e-4) and (best_ridge_nc < zero_noncold_cv)
+
+    if mlp_ok:
+        rng = np.random.default_rng(42)
+        probs = sw_all / sw_all.sum()
+        idx_bal = rng.choice(len(X), size=len(X), replace=True, p=probs)
+        sc_f = StandardScaler().fit(X[idx_bal])
         mlp_f = MLPRegressor(
             hidden_layer_sizes=(12,),
             activation="tanh",
@@ -118,7 +165,7 @@ def train_residual_model(dataset_path: Path) -> tuple[dict, dict]:
             random_state=42,
             tol=1e-4,
         )
-        mlp_f.fit(sc_f.transform(X), y)
+        mlp_f.fit(sc_f.transform(X[idx_bal]), y[idx_bal])
         model_dict: dict = {
             "kind": "mlp",
             "clip": RESIDUAL_CLIP,
@@ -135,8 +182,8 @@ def train_residual_model(dataset_path: Path) -> tuple[dict, dict]:
         )
         parity_diff = float(np.max(np.abs(pred_sk - pred_np)))
         assert parity_diff < 1e-10, f"Pure-NumPy parity check failed: diff={parity_diff}"
-    elif best_ridge_cv < zero_cv - 2e-4:
-        W, b0 = fit_ridge_std(X, y, best_alpha)
+    elif ridge_ok:
+        W, b0 = fit_ridge_std(X, y, best_alpha, sample_weight=sw_all)
         model_dict = {
             "kind": "ridge",
             "clip": RESIDUAL_CLIP,
@@ -160,6 +207,11 @@ def train_residual_model(dataset_path: Path) -> tuple[dict, dict]:
             "ridge": best_ridge_cv,
             "mlp": best_mlp_cv,
         },
+        "non_cold_cv_mae": {
+            "zero": zero_noncold_cv,
+            "ridge": best_ridge_nc,
+            "mlp": best_mlp_nc,
+        },
         "best_ridge_alpha": best_alpha,
         "best_mlp_alpha": best_mlp_alpha,
         "per_building_mae": {
@@ -176,25 +228,10 @@ def train_residual_model(dataset_path: Path) -> tuple[dict, dict]:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Train per-zone PINN thermal residual model.")
-    parser.add_argument(
-        "--dataset",
-        type=Path,
-        default=ARTIFACTS_DIR / "residual_dataset.npz",
-        help="Input residual dataset (.npz)",
-    )
-    parser.add_argument(
-        "--out-model",
-        type=Path,
-        default=ARTIFACTS_DIR / "residual_model.json",
-        help="Output model JSON path",
-    )
-    parser.add_argument(
-        "--out-metrics",
-        type=Path,
-        default=ARTIFACTS_DIR / "residual_metrics.json",
-        help="Output metrics JSON path",
-    )
+    parser = argparse.ArgumentParser(description="Train balanced per-zone thermal residual model.")
+    parser.add_argument("--dataset", type=Path, default=ARTIFACTS_DIR / "residual_dataset.npz")
+    parser.add_argument("--out-model", type=Path, default=ARTIFACTS_DIR / "residual_model.json")
+    parser.add_argument("--out-metrics", type=Path, default=ARTIFACTS_DIR / "residual_metrics.json")
     return parser.parse_args()
 
 

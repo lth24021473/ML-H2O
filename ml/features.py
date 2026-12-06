@@ -12,7 +12,7 @@ from typing import Any
 import numpy as np
 
 DT_SEC = 300.0
-OAT_HORIZONS = (3, 6, 12, 24, 48, 72)  # 15m, 30m, 1h, 2h, 4h, 6h
+OAT_HORIZONS = (3, 6, 12, 24, 48, 72, 108, 144)  # 15m, 30m, 1h, 2h, 4h, 6h, 9h, 12h
 
 OAT_FEATURE_NAMES: tuple[str, ...] = (
     "d_15m",
@@ -27,6 +27,8 @@ OAT_FEATURE_NAMES: tuple[str, ...] = (
     "y_delta_24",
     "y_delta_48",
     "y_delta_72",
+    "y_delta_108",
+    "y_delta_144",
     "sin_hod_1",
     "cos_hod_1",
     "sin_hod_2",
@@ -71,13 +73,24 @@ VALUE_FEATURE_NAMES: tuple[str, ...] = (
     "num_ahus",
 )
 
+PRIOR_FEATURE_NAMES: tuple[str, ...] = (
+    "log1p_zone_area_div50",
+    "ext_ratio",
+    "int_ratio",
+    "num_floors_div4",
+    "num_zones_div50",
+    "mean_dT_1h",
+    "dT_per_dOAT_1h",
+    "std_dT_1h",
+)
+
 
 def extract_oat_features_batch(
     oat_arr: np.ndarray,
     t_idx: np.ndarray,
     sec_arr: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Build 16 causal scale-free OAT features and multi-horizon targets at t_idx.
+    """Build 18 causal scale-free OAT features and 8 multi-horizon targets at t_idx.
 
     Assumes ``t_idx >= 288`` and ``t_idx + max(OAT_HORIZONS) < len(oat_arr)``.
     The 24h rolling window at step ``t`` uses ``[t - 287 .. t]`` inclusive (288 steps),
@@ -256,6 +269,38 @@ def extract_value_features(
         ],
         dtype=np.float64,
     )
+
+
+def extract_prior_features(
+    zone_area: np.ndarray,
+    ext_ratio: np.ndarray,
+    int_ratio: np.ndarray,
+    num_floors: int,
+    num_zones: int,
+    ta_hist_1h: np.ndarray,
+    oat_hist_1h: np.ndarray,
+) -> np.ndarray:
+    """Build scale-free per-zone (n_zones, 8) feature matrix for Day-1 prior ML."""
+    ta_h = np.asarray(ta_hist_1h, dtype=np.float64)
+    oat_h = np.asarray(oat_hist_1h, dtype=np.float64).ravel()
+    n_z = len(zone_area)
+    if ta_h.ndim != 2 or ta_h.shape[0] < 2 or ta_h.shape[1] != n_z:
+        raise ValueError(f"Expected ta_hist_1h shape (T>=2, {n_z}), got {ta_h.shape}")
+    d_ta = np.diff(ta_h, axis=0)
+    mean_dt = np.clip(np.mean(d_ta, axis=0), -2.0, 2.0)
+    std_dt = np.clip(np.std(d_ta, axis=0), 0.0, 2.0)
+    gap_oat = np.maximum(np.abs(np.mean(ta_h, axis=0) - float(np.mean(oat_h))), 1.0)
+    dt_per_doat = np.clip((ta_h[-1] - ta_h[0]) / gap_oat, -2.0, 2.0)
+    return np.column_stack([
+        np.log1p(np.maximum(zone_area, 1.0) / 50.0),
+        np.clip(ext_ratio, 0.0, 2.0),
+        np.clip(int_ratio, 0.0, 4.0),
+        np.full(n_z, float(num_floors) / 4.0, dtype=np.float64),
+        np.full(n_z, float(num_zones) / 50.0, dtype=np.float64),
+        mean_dt,
+        dt_per_doat,
+        std_dt,
+    ]).astype(np.float64)
 
 
 def predict_linear_or_mlp(

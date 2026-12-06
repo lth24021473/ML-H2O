@@ -16,6 +16,7 @@ from ml import ARTIFACTS_DIR
 from ml.features import (
     OAT_FEATURE_NAMES,
     OAT_HORIZONS,
+    PRIOR_FEATURE_NAMES,
     RESIDUAL_FEATURE_NAMES,
     VALUE_FEATURE_NAMES,
     predict_linear_or_mlp,
@@ -46,6 +47,14 @@ MODEL_SPECS = {
         "n_features": len(VALUE_FEATURE_NAMES),
         "out_dim": 1,
         "feature_names": VALUE_FEATURE_NAMES,
+    },
+    "prior": {
+        "file": "prior_model.json",
+        "dataset": "prior_dataset.npz",
+        "x_key": "X",
+        "n_features": len(PRIOR_FEATURE_NAMES),
+        "out_dim": 2,
+        "feature_names": PRIOR_FEATURE_NAMES,
     },
 }
 

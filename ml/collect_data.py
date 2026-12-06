@@ -1,11 +1,11 @@
 """Collect strictly split offline ML datasets for Smart Buildings.
 
-1. OAT Multi-Horizon Forecaster dataset (`oat_dataset.npz`):
+1. OAT Multi-Horizon Forecaster dataset (`oat_dataset.npz`, up to 12h):
    - Trains on 5 weather CSVs strictly excluding building_train_7 & building_train_8 strips (+/-24h buffer).
    - Evaluates on b7/b8 holdout strips and unseen Minneapolis OOD weather.
-2. Per-Zone Thermal Residual & Per-AHU Terminal Value datasets (`residual_dataset.npz`, `value_dataset.npz`):
-   - Collects closed-loop trajectories strictly from training buildings (b1, b2, b4, b5 by default),
-     never touching holdout buildings b7/b8.
+2. Per-Zone Thermal Residual, Per-AHU Terminal Value, and Day-1 Prior datasets:
+   - Collects closed-loop trajectories strictly from training buildings (+ generated ml/gen_scenarios),
+     never touching holdout buildings b7/b8 or Minneapolis weather.
 """
 from __future__ import annotations
 
@@ -14,7 +14,6 @@ import concurrent.futures
 import glob
 import importlib.util
 import json
-import math
 import os
 from pathlib import Path
 import sys
@@ -31,24 +30,26 @@ if str(PROJECT_ROOT) not in sys.path:
 import numpy as np
 import pandas as pd
 
-from ml import ARTIFACTS_DIR, DEFAULT_POLICY_PATH
+from ml import ARTIFACTS_DIR, DEFAULT_POLICY_PATH, ML_SUBMISSIONS_DIR
 from ml.features import (
     DT_SEC,
     OAT_HORIZONS,
     extract_oat_features_batch,
+    extract_prior_features,
     extract_residual_features,
     extract_value_features,
 )
 
+# Climate-balanced 8-scenario core across b1, b2, b4, b5 (cold, hot, mild)
 DEFAULT_TRAJ_TASKS: tuple[tuple[str, dict[str, float]], ...] = (
-    ("building_train_1/fairbanks_1", {"horizon": 5, "margin_min": 0.02, "margin_max": 0.28}),
-    ("building_train_1/phoenix_5", {"horizon": 5, "margin_min": 0.02, "margin_max": 0.28}),
-    ("building_train_1/denver_7", {"horizon": 5, "margin_min": 0.01, "margin_max": 0.18}),
-    ("building_train_2/fairbanks_2", {"horizon": 5, "margin_min": 0.02, "margin_max": 0.28}),
-    ("building_train_4/atlanta_5", {"horizon": 5, "margin_min": 0.02, "margin_max": 0.25}),
-    ("building_train_4/fairbanks_4", {"horizon": 5, "margin_min": 0.015, "margin_max": 0.22}),
-    ("building_train_5/phoenix_1", {"horizon": 5, "margin_min": 0.02, "margin_max": 0.25}),
-    ("building_train_5/fairbanks_5", {"horizon": 5, "margin_min": 0.015, "margin_max": 0.22}),
+    ("building_train_1/fairbanks_1", {}),
+    ("building_train_1/phoenix_5", {}),
+    ("building_train_1/singapore_8", {}),
+    ("building_train_2/fairbanks_2", {}),
+    ("building_train_2/atlanta_3", {}),
+    ("building_train_4/denver_2", {}),
+    ("building_train_4/phoenix_8", {}),
+    ("building_train_5/fairbanks_5", {}),
 )
 
 HOLDOUT_BUILDINGS = {"building_train_7", "building_train_8"}
@@ -93,7 +94,7 @@ def _holdout_ranges_by_station() -> dict[str, list[tuple[float, float]]]:
 
 
 def build_oat_dataset(out_dir: Path) -> Path:
-    """Build causal OAT dataset with strict b7/b8 holdout and Minneapolis OOD split."""
+    """Build causal OAT dataset (15m..12h) with strict b7/b8 holdout and Minneapolis OOD split."""
     out_dir.mkdir(parents=True, exist_ok=True)
     holdout = _holdout_ranges_by_station()
     stations = ["atlanta", "denver", "fairbanks", "phoenix", "singapore"]
@@ -138,7 +139,7 @@ def build_oat_dataset(out_dir: Path) -> Path:
         stations=np.asarray(stations),
     )
     print(
-        f"[OAT] Saved {out_path} | train={sum(len(x) for x in X_tr)}, "
+        f"[OAT] Saved {out_path} (H={list(OAT_HORIZONS)}) | train={sum(len(x) for x in X_tr)}, "
         f"b7/b8_hold={sum(len(x) for x in X_ho)}, minneapolis_ood={len(X_ood)}",
         flush=True,
     )
@@ -164,7 +165,7 @@ def _resolve_scenario_dir(sc: str) -> tuple[Path, int]:
 
 
 def _run_trajectory(task: tuple[str, int, dict[str, float], str]) -> dict[str, object]:
-    """Run one scenario and collect thermal residual + per-AHU remaining-day value data."""
+    """Run one scenario and collect residual, value, and Day-1 prior datasets."""
     sc, n_steps, tune, policy_path_str = task
     os.environ["OMP_NUM_THREADS"] = "1"
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
@@ -203,8 +204,15 @@ def _run_trajectory(task: tuple[str, int, dict[str, float], str]) -> dict[str, o
 
     n_z = pol.num_zones
     n_a = pol.num_ahus
+    num_floors = int(meta.get("num_floors", 1))
     ext_ratio = pol.zone_ext_area / np.maximum(pol.zone_area, 1.0)
     int_ratio = pol.zone_int_wall_area / np.maximum(pol.zone_area, 1.0)
+
+    u_ext_init = pol.u_ext.copy()
+    c_mass_init = pol.c_mass.copy()
+    ta_hist_1h: list[np.ndarray] = []
+    oat_hist_1h: list[float] = []
+    prior_X_snap: np.ndarray | None = None
 
     te_est = np.full(n_z, 294.0, dtype=np.float64)
     c_ext = np.maximum(1.0, pol.zone_ext_area * 1.65e5)
@@ -227,6 +235,27 @@ def _run_trajectory(task: tuple[str, int, dict[str, float], str]) -> dict[str, o
 
         act = validate_action(pol.get_action(obs), spec)
         oat_k = pol.prev_oat
+        if k <= 12:
+            t_meas_k = np.array(
+                [
+                    pol._to_kelvin(float(obs[idx]), pol.zone_temp_mean, pol.zone_temp_std)
+                    for idx in pol._z_temp_obs
+                ],
+                dtype=np.float64,
+            )
+            ta_hist_1h.append(t_meas_k)
+            oat_hist_1h.append(float(oat_k))
+            if k == 12:
+                prior_X_snap = extract_prior_features(
+                    zone_area=pol.zone_area,
+                    ext_ratio=ext_ratio,
+                    int_ratio=int_ratio,
+                    num_floors=num_floors,
+                    num_zones=n_z,
+                    ta_hist_1h=np.asarray(ta_hist_1h, dtype=np.float64),
+                    oat_hist_1h=np.asarray(oat_hist_1h, dtype=np.float64),
+                )
+
         ta_k = pol.t_air_est.copy()
         tm_k = pol.t_mass_est.copy()
         h1 = pol.hist_km1
@@ -370,6 +399,17 @@ def _run_trajectory(task: tuple[str, int, dict[str, float], str]) -> dict[str, o
     ry = np.concatenate(res_y) if res_y else np.zeros(0, dtype=np.float64)
     vX = np.vstack(val_X) if val_X else np.zeros((0, 18), dtype=np.float64)
     vy = np.asarray(val_y, dtype=np.float64) if val_y else np.zeros(0, dtype=np.float64)
+
+    if prior_X_snap is not None:
+        pX = prior_X_snap
+        py = np.column_stack([
+            np.clip(np.log(np.maximum(pol.u_ext, 1e-6) / np.maximum(u_ext_init, 1e-6)), -0.35, 0.35),
+            np.clip(np.log(np.maximum(pol.c_mass, 1e-6) / np.maximum(c_mass_init, 1e-6)), -0.35, 0.35),
+        ]).astype(np.float64)
+    else:
+        pX = np.zeros((0, 8), dtype=np.float64)
+        py = np.zeros((0, 2), dtype=np.float64)
+
     return {
         "rX": rX,
         "ry": ry,
@@ -377,6 +417,9 @@ def _run_trajectory(task: tuple[str, int, dict[str, float], str]) -> dict[str, o
         "vX": vX,
         "vy": vy,
         "vb": np.full(len(vy), b_id, dtype=np.int32),
+        "pX": pX,
+        "py": py,
+        "pb": np.full(len(py), b_id, dtype=np.int32),
         "mae2": float(np.mean(err_2st)) if err_2st else 0.0,
         "sc": sc,
     }
@@ -388,8 +431,8 @@ def build_trajectory_datasets(
     n_steps: int,
     workers: int,
     extra_scenarios: list[str],
-) -> tuple[Path, Path]:
-    """Collect residual and terminal value datasets across training scenarios."""
+) -> tuple[Path, Path, Path]:
+    """Collect residual, terminal value, and prior datasets across training scenarios."""
     out_dir.mkdir(parents=True, exist_ok=True)
     if not policy_path.exists():
         raise FileNotFoundError(f"Trajectory collector policy not found: {policy_path}")
@@ -402,6 +445,7 @@ def build_trajectory_datasets(
 
     rXs, rys, rbs = [], [], []
     vXs, vys, vbs = [], [], []
+    pXs, pys, pbs = [], [], []
     with concurrent.futures.ProcessPoolExecutor(max_workers=max(1, workers)) as ex:
         for res in ex.map(_run_trajectory, tasks):
             rXs.append(res["rX"])
@@ -410,14 +454,18 @@ def build_trajectory_datasets(
             vXs.append(res["vX"])
             vys.append(res["vy"])
             vbs.append(res["vb"])
+            pXs.append(res["pX"])
+            pys.append(res["py"])
+            pbs.append(res["pb"])
             print(
-                f"[TRAJ] {res['sc']:30s} -> res={len(res['ry']):5d}, "
-                f"val={len(res['vy']):5d} | mae2={res['mae2']:.4f}K",
+                f"[TRAJ] {res['sc']:38s} -> res={len(res['ry']):5d}, "
+                f"val={len(res['vy']):5d}, pri={len(res['py']):3d} | mae2={res['mae2']:.4f}K",
                 flush=True,
             )
 
     res_path = out_dir / "residual_dataset.npz"
     val_path = out_dir / "value_dataset.npz"
+    pri_path = out_dir / "prior_dataset.npz"
     np.savez_compressed(
         res_path,
         X=np.vstack(rXs),
@@ -430,15 +478,24 @@ def build_trajectory_datasets(
         y=np.concatenate(vys),
         building_id=np.concatenate(vbs),
     )
+    np.savez_compressed(
+        pri_path,
+        X=np.vstack(pXs),
+        Y=np.vstack(pys),
+        building_id=np.concatenate(pbs),
+    )
     print(
-        f"[TRAJ] Saved {res_path} ({sum(len(x) for x in rys)} rows) "
-        f"and {val_path} ({sum(len(x) for x in vys)} rows)",
+        f"[TRAJ] Saved {res_path} ({sum(len(x) for x in rys)} rows), "
+        f"{val_path} ({sum(len(x) for x in vys)} rows), "
+        f"{pri_path} ({sum(len(x) for x in pys)} rows)",
         flush=True,
     )
-    return res_path, val_path
+    return res_path, val_path, pri_path
 
 
 def parse_args() -> argparse.Namespace:
+    v9_default = ML_SUBMISSIONS_DIR / "v_9.py"
+    default_pol = v9_default if v9_default.exists() else DEFAULT_POLICY_PATH
     parser = argparse.ArgumentParser(
         description="Collect offline ML datasets from weather CSVs and training scenarios."
     )
@@ -446,7 +503,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--traj-only",
         action="store_true",
-        help="Collect only residual_dataset.npz and value_dataset.npz",
+        help="Collect only residual, value, and prior datasets",
     )
     parser.add_argument(
         "--steps", type=int, default=1728, help="Simulation steps per scenario (default: 1728 = 6 days)"
@@ -457,14 +514,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--policy",
         type=Path,
-        default=DEFAULT_POLICY_PATH,
-        help=f"Policy file used to roll out trajectories (default: {DEFAULT_POLICY_PATH})",
+        default=default_pol,
+        help=f"Policy file used to roll out trajectories (default: {default_pol})",
     )
     parser.add_argument(
         "--extra-scenarios",
         nargs="*",
         default=[],
-        help="Optional extra scenarios (e.g. building_0500/minneapolis_1)",
+        help="Optional extra scenarios (e.g. ml/gen_scenarios/building_0500/fairbanks_2)",
     )
     parser.add_argument(
         "--out-dir",
@@ -494,7 +551,8 @@ def main() -> None:
     if not args.oat_only:
         res_path = args.out_dir / "residual_dataset.npz"
         val_path = args.out_dir / "value_dataset.npz"
-        if args.force or not res_path.exists() or not val_path.exists():
+        pri_path = args.out_dir / "prior_dataset.npz"
+        if args.force or not res_path.exists() or not val_path.exists() or not pri_path.exists():
             build_trajectory_datasets(
                 out_dir=args.out_dir,
                 policy_path=args.policy,
@@ -504,7 +562,7 @@ def main() -> None:
             )
         else:
             print(
-                f"[TRAJ] Skipping existing {res_path} and {val_path} (pass --force to rebuild)",
+                f"[TRAJ] Skipping existing {res_path}, {val_path}, {pri_path} (pass --force to rebuild)",
                 flush=True,
             )
 

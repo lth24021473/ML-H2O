@@ -45,7 +45,7 @@ def physics_oat_baseline(X: np.ndarray, horizons: list[int]) -> np.ndarray:
     slope = np.clip(d15 / 3.0, -3.0, 3.0)
     hs = np.asarray(horizons, dtype=np.float64)[None, :]
     trend = slope * (1.0 - 0.85 ** hs) / (1.0 - 0.85) * 0.55
-    y_deltas = X[:, 6:12]
+    y_deltas = X[:, 6 : 6 + len(horizons)]
     return 0.35 * trend + 0.65 * y_deltas
 
 
