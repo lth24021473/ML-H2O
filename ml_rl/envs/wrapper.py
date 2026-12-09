@@ -24,7 +24,11 @@ import numpy as np
 from ml_rl import DEFAULT_SPLITS_PATH, REPO_ROOT
 from ml_rl.envs.action_codec import HybridActionCodec, StructuredAction
 from ml_rl.envs.representation import CausalObservationExtractor, StructuredObservation
-from ml_rl.eval.splits import load_splits_manifest, materialize_scenario
+from ml_rl.eval.splits import (
+    LeakageError,
+    assert_not_strict_final_ood,
+    materialize_scenario,
+)
 
 
 class WrapperError(RuntimeError):
@@ -52,16 +56,17 @@ class SmartBuildingMLRLEnv:
             if not building or not weather:
                 raise WrapperError("Provide either config_dir or both building and weather.")
             if not allow_strict_final_ood:
-                manifest = load_splits_manifest(splits_path)
-                locked_pairs = {
-                    (s["building"], s["weather"])
-                    for s in manifest["splits"]["strict_final_ood"]["scenarios"]
-                }
-                if (building, weather) in locked_pairs:
-                    raise WrapperError(
-                        f"Scenario {building}/{weather} belongs to LOCKED strict_final_ood. "
-                        "Pass allow_strict_final_ood=True only at final milestone evaluation."
+                try:
+                    assert_not_strict_final_ood(
+                        building=building,
+                        weather=weather,
+                        splits_path=splits_path,
+                        repo_root=REPO_ROOT,
                     )
+                except LeakageError as exc:
+                    raise WrapperError(
+                        f"{exc} Pass allow_strict_final_ood=True only at final milestone evaluation."
+                    ) from exc
             resolved_dir = materialize_scenario(
                 building,
                 weather,
@@ -76,6 +81,19 @@ class SmartBuildingMLRLEnv:
                 raise FileNotFoundError(f"Scenario config.gin not found: {resolved_dir / 'config.gin'}")
             building = building or resolved_dir.parent.name
             weather = weather or resolved_dir.name
+            if not allow_strict_final_ood:
+                try:
+                    assert_not_strict_final_ood(
+                        building=building,
+                        weather=weather,
+                        config_dir=resolved_dir,
+                        splits_path=splits_path,
+                        repo_root=REPO_ROOT,
+                    )
+                except LeakageError as exc:
+                    raise WrapperError(
+                        f"{exc} Pass allow_strict_final_ood=True only at final milestone evaluation."
+                    ) from exc
 
         self.building = str(building)
         self.weather = str(weather)
@@ -97,6 +115,7 @@ class SmartBuildingMLRLEnv:
         self._is_reset: bool = False
         self._episode_done: bool = False
         self._closed: bool = False
+        self._env_fresh: bool = True
 
         # Build initial simulator instance so metadata/codec/extractor are inspectable immediately.
         self._build_simulator(occupancy_seed=self.occupancy_seed, random_seed=self.random_seed)
@@ -140,6 +159,7 @@ class SmartBuildingMLRLEnv:
         self.action_spec = spec
         self.action_codec = codec
         self.obs_extractor = extractor
+        self._env_fresh = True
 
     @property
     def episode_metadata(self) -> dict[str, Any]:
@@ -171,14 +191,29 @@ class SmartBuildingMLRLEnv:
         if self._closed:
             raise WrapperError("Cannot reset a closed SmartBuildingMLRLEnv.")
 
+        occ_seed_changed = occupancy_seed is not None and int(occupancy_seed) != self.occupancy_seed
+        if not recreate_env:
+            if occ_seed_changed:
+                raise WrapperError(
+                    "Cannot change occupancy_seed with recreate_env=False because "
+                    "RandomizedArrivalDepartureOccupancy initializes its RNG only at construction. "
+                    "Use recreate_env=True (default) for truthful seeded resets."
+                )
+            if not self._env_fresh:
+                raise WrapperError(
+                    "Cannot guarantee deterministic occupancy reset with recreate_env=False after "
+                    "stepping because RandomizedArrivalDepartureOccupancy retains internal RNG state. "
+                    "Use recreate_env=True (default)."
+                )
+
         if occupancy_seed is not None:
             self.occupancy_seed = int(occupancy_seed)
         if random_seed is not None:
             self.random_seed = int(random_seed)
 
         # Recreating the simulator guarantees 100% identical RNG and occupancy trajectories
-        # across repeated reset() calls with the same seed.
-        if recreate_env or self._env is None:
+        # across repeated reset() calls and truthfully applies any new occupancy_seed.
+        if self._env is None or (recreate_env and (occ_seed_changed or not self._env_fresh)):
             self._build_simulator(
                 occupancy_seed=self.occupancy_seed,
                 random_seed=self.random_seed,
@@ -195,6 +230,7 @@ class SmartBuildingMLRLEnv:
         self._step_count = 0
         self._is_reset = True
         self._episode_done = False
+        self._env_fresh = False
 
         structured_obs = self.obs_extractor.extract(raw_obs, prev_action=None)
         info = {

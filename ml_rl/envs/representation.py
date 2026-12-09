@@ -26,6 +26,8 @@ from __future__ import annotations
 from collections import deque
 from collections.abc import Mapping
 from dataclasses import dataclass
+import hashlib
+import json
 import math
 import re
 from typing import Any
@@ -37,7 +39,15 @@ try:
 except Exception:  # pragma: no cover
     _scipy_ndimage = None
 
-from ml_rl.envs.action_codec import HybridActionCodec, StructuredAction
+from ml_rl.envs.action_codec import (
+    AHU_CONTINUOUS_FIELDS,
+    PLANT_CONTINUOUS_FIELDS,
+    ZONE_CONTINUOUS_FIELDS,
+    HybridActionCodec,
+    StructuredAction,
+)
+
+FEATURE_CONTRACT_VERSION = 1
 
 # Fixed feature schemas (invariant across all buildings)
 GLOBAL_FEATURE_NAMES: tuple[str, ...] = (
@@ -142,6 +152,27 @@ EMA_ALPHA_6H = 2.0 / (72.0 + 1.0)
 VAV_MAX_AIRFLOW_M3S = 2.0
 CV_SIZE_M = 0.2
 WALL_HEIGHT_M = 3.0
+
+
+def feature_contract_sha256() -> str:
+    """Return canonical SHA-256 digest of the Feature & Action Contract definition."""
+    spec = {
+        "version": FEATURE_CONTRACT_VERSION,
+        "global_features": list(GLOBAL_FEATURE_NAMES),
+        "plant_features": list(PLANT_FEATURE_NAMES),
+        "ahu_features": list(AHU_FEATURE_NAMES),
+        "zone_features": list(ZONE_FEATURE_NAMES),
+        "ahu_continuous_fields": list(AHU_CONTINUOUS_FIELDS),
+        "plant_continuous_fields": list(PLANT_CONTINUOUS_FIELDS),
+        "zone_continuous_fields": list(ZONE_CONTINUOUS_FIELDS),
+        "ema_alpha_1h": EMA_ALPHA_1H,
+        "ema_alpha_6h": EMA_ALPHA_6H,
+        "vav_max_airflow_m3s": VAV_MAX_AIRFLOW_M3S,
+        "cv_size_m": CV_SIZE_M,
+        "wall_height_m": WALL_HEIGHT_M,
+    }
+    blob = json.dumps(spec, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(blob).hexdigest()
 
 
 class RepresentationError(ValueError):

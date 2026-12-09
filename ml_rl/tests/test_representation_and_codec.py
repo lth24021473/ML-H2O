@@ -508,6 +508,17 @@ class ActionCodecAndRepresentationTests(unittest.TestCase):
         self.assertTrue(np.all(out_no_map.zone_features[:, idx_has_geom] == 0.0))
         self.assertEqual(out_no_map.zone_edge_index.shape, (2, 0))
 
+    def test_non_ascending_ahu_order_without_explicit_discrete_indices_raises(self):
+        meta, _ = _build_synthetic_building(num_ahus=3, zones_per_ahu=(2, 2, 2))
+        bad_meta = copy.deepcopy(meta)
+        bad_meta["ahu_zone_assignments"] = {
+            "ahu_1": meta["ahu_zone_assignments"]["ahu_1"],
+            "ahu_3": meta["ahu_zone_assignments"]["ahu_3"],
+            "ahu_2": meta["ahu_zone_assignments"]["ahu_2"],
+        }
+        with self.assertRaises(ActionCodecError):
+            HybridActionCodec(bad_meta)
+
 
 if __name__ == "__main__":
     unittest.main()

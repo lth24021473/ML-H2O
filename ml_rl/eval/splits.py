@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 import hashlib
 from pathlib import Path
 import random
+import re
 from typing import Any
 
 import yaml
@@ -496,3 +497,140 @@ def get_procedural_building_status(
             "generated_weathers": generated_weathers,
         }
     return status
+
+
+def inspect_config_dir_provenance(config_dir: Path) -> dict[str, Any]:
+    """Extract weather CSV, start_timestamp, and building seed directly from a scenario dir.
+
+    Used to enforce OOD/leakage guards by content even when callers pass a direct
+    ``config_dir`` path, alias, or renamed directory.
+    """
+    cfg_dir = Path(config_dir)
+    gin_path = cfg_dir / "config.gin"
+    if not gin_path.is_file():
+        raise FileNotFoundError(f"Scenario config.gin not found: {gin_path}")
+
+    gin_text = gin_path.read_text(encoding="utf-8")
+    weather_csv: str | None = None
+    start_ts_str: str | None = None
+    num_days: int | None = None
+
+    for raw_line in gin_text.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("weather_csv_path"):
+            m = re.search(r"=\s*['\"]([^'\"]+)['\"]", line)
+            if m:
+                weather_csv = m.group(1).replace("\\", "/")
+        elif line.startswith("start_timestamp"):
+            m = re.search(r"=\s*['\"]([^'\"]+)['\"]", line)
+            if m:
+                start_ts_str = m.group(1)
+        elif line.startswith("num_days_in_episode"):
+            m = re.search(r"=\s*(\d+)", line)
+            if m:
+                num_days = int(m.group(1))
+
+    building_seed: int | None = None
+    config_yaml = cfg_dir / "config.yaml"
+    if config_yaml.is_file():
+        cfg_data = yaml.safe_load(config_yaml.read_text(encoding="utf-8")) or {}
+        if "seed" in cfg_data and cfg_data["seed"] is not None:
+            building_seed = int(cfg_data["seed"])
+
+    weather_stem = Path(weather_csv).stem.lower() if weather_csv else None
+    start_dt: datetime | None = None
+    if start_ts_str:
+        for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M"):
+            try:
+                start_dt = datetime.strptime(start_ts_str, fmt)
+                break
+            except ValueError:
+                continue
+
+    return {
+        "config_dir": str(cfg_dir),
+        "weather_csv": weather_csv,
+        "weather_station": weather_stem,
+        "start_timestamp": start_ts_str,
+        "start_dt": start_dt,
+        "num_days": num_days,
+        "building_seed": building_seed,
+    }
+
+
+def assert_not_strict_final_ood(
+    *,
+    building: str | None = None,
+    weather: str | None = None,
+    config_dir: Path | None = None,
+    splits_path: Path = DEFAULT_SPLITS_PATH,
+    repo_root: Path = REPO_ROOT,
+) -> None:
+    """Reject any scenario matching LOCKED strict_final_ood by name, seed, or weather window."""
+    data = load_splits_manifest(splits_path, repo_root=repo_root)
+    strict_cfg = data["splits"]["strict_final_ood"]
+    duration_days = int(data.get("episode_duration_days", 30))
+    buffer_days = int(data.get("weather_buffer_days", 1))
+
+    locked_pairs = {(s["building"], s["weather"]) for s in strict_cfg["scenarios"]}
+    locked_proc_buildings = {
+        b for b, sp in data.get("procedural_buildings", {}).items() if sp.get("split") == "strict_final_ood"
+    }
+    locked_seeds = {
+        int(s) for s in data.get("reserved_seed_blocks", {}).get("strict_final_ood_procedural_seeds", [])
+    }
+
+    if building is not None and building in locked_proc_buildings:
+        raise LeakageError(
+            f"Building {building!r} belongs to LOCKED strict_final_ood."
+        )
+    if building is not None and weather is not None and (building, weather) in locked_pairs:
+        raise LeakageError(
+            f"Scenario {building}/{weather} belongs to LOCKED strict_final_ood."
+        )
+
+    # Build locked weather time windows
+    locked_windows: list[tuple[str, str, datetime, datetime]] = []
+    for sc in strict_cfg["scenarios"]:
+        csv_rel, t0, t1 = _load_weather_window(
+            sc["weather"],
+            duration_days=duration_days,
+            buffer_days=buffer_days,
+            repo_root=repo_root,
+        )
+        locked_windows.append((sc["weather"], Path(csv_rel).stem.lower(), t0, t1))
+
+    if weather is not None:
+        weather_yaml = repo_root / "smart_buildings" / "weather" / f"{weather}.yaml"
+        if weather_yaml.is_file():
+            csv_rel, q0, q1 = _load_weather_window(
+                weather,
+                duration_days=duration_days,
+                buffer_days=0,
+                repo_root=repo_root,
+            )
+            q_station = Path(csv_rel).stem.lower()
+            for lw_name, lw_station, lt0, lt1 in locked_windows:
+                if q_station == lw_station and (q0 <= lt1 and lt0 <= q1):
+                    raise LeakageError(
+                        f"Weather {weather!r} overlaps LOCKED strict_final_ood weather {lw_name!r}."
+                    )
+
+    if config_dir is not None:
+        prov = inspect_config_dir_provenance(config_dir)
+        if prov["building_seed"] is not None and prov["building_seed"] in locked_seeds:
+            raise LeakageError(
+                f"config_dir {config_dir} has building seed {prov['building_seed']} "
+                "belonging to LOCKED strict_final_ood."
+            )
+        if prov["weather_station"] is not None and prov["start_dt"] is not None:
+            q0 = prov["start_dt"]
+            q1 = q0 + timedelta(days=int(prov["num_days"] or duration_days))
+            for lw_name, lw_station, lt0, lt1 in locked_windows:
+                if prov["weather_station"] == lw_station and (q0 <= lt1 and lt0 <= q1):
+                    raise LeakageError(
+                        f"config_dir {config_dir} weather window ({prov['weather_station']} "
+                        f"{q0.date()}..{q1.date()}) overlaps LOCKED strict_final_ood weather {lw_name!r}."
+                    )

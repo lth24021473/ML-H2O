@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+import re
 from typing import Any
 
 import numpy as np
@@ -213,10 +214,24 @@ class HybridActionCodec:
         self.zone_damper_indices = np.asarray(damper_idx, dtype=np.int32)
         self.zone_reheat_indices = np.asarray(reheat_idx, dtype=np.int32)
 
-        # Discrete index mapping (defaults to [0..K-1] for AHUs and K for HWS plant unless overridden).
+        # Discrete index mapping (official metadata exposes n_discrete_action = K + 1 with
+        # [0..K-1] for ahu_1..ahu_K and K for HWS plant). When falling back to positional indices,
+        # guard against accidental lexicographic reordering (e.g. ahu_10 before ahu_2).
         if "ahu_discrete_indices" in building_meta_data:
             ahu_disc = [int(i) for i in building_meta_data["ahu_discrete_indices"]]
         else:
+            nums = [
+                int(m.group(1))
+                for aid in self.ahu_ids
+                for m in [re.search(r"(\d+)$", aid)]
+                if m is not None
+            ]
+            if len(nums) == self.num_ahus and nums != sorted(nums):
+                raise ActionCodecError(
+                    f"ahu_zone_assignments keys {list(self.ahu_ids)} are not in ascending numeric "
+                    "order while ahu_discrete_indices is omitted; supply explicit "
+                    "ahu_discrete_indices to avoid actuator misalignment."
+                )
             ahu_disc = list(range(self.num_ahus))
         plant_disc = int(building_meta_data.get("plant_discrete_index", self.num_ahus))
 

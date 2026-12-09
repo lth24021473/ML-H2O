@@ -37,6 +37,56 @@ class WrapperIntegrationTests(unittest.TestCase):
         with self.assertRaises(WrapperError):
             SmartBuildingMLRLEnv(building="building_ood_9502", weather="fairbanks_3")
 
+    def test_direct_config_dir_alias_cannot_bypass_strict_final_ood(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # Case 1: Renamed directory carrying a locked strict_final_ood weather window (fairbanks_3: 2023-03-01)
+            alias_dir_1 = Path(tmp) / "fake_train_building" / "fake_weather"
+            alias_dir_1.mkdir(parents=True)
+            (alias_dir_1 / "config.gin").write_text(
+                "weather_csv_path = 'smart_buildings/weather/csv/fairbanks.csv'\n"
+                "start_timestamp = '2023-03-01 06:00'\n"
+                "num_days_in_episode = 30\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(WrapperError):
+                SmartBuildingMLRLEnv(config_dir=alias_dir_1)
+
+            # Case 2: Renamed directory carrying a locked strict_final_ood building seed (9502)
+            alias_dir_2 = Path(tmp) / "fake_train_building_2" / "fairbanks_1"
+            alias_dir_2.mkdir(parents=True)
+            (alias_dir_2 / "config.gin").write_text(
+                "weather_csv_path = 'smart_buildings/weather/csv/fairbanks.csv'\n"
+                "start_timestamp = '2023-01-01 06:00'\n"
+                "num_days_in_episode = 30\n",
+                encoding="utf-8",
+            )
+            (alias_dir_2 / "config.yaml").write_text("seed: 9502\n", encoding="utf-8")
+            with self.assertRaises(WrapperError):
+                SmartBuildingMLRLEnv(config_dir=alias_dir_2)
+
+    def test_reset_recreate_env_false_rejects_seed_change_and_post_step_reset(self):
+        with SmartBuildingMLRLEnv(
+            building="building_train_8",
+            weather="fairbanks_8",
+            max_steps=4,
+            occupancy_seed=17321,
+            random_seed=42,
+        ) as env:
+            # Changing occupancy_seed with recreate_env=False must raise (never silently ignored)
+            with self.assertRaises(WrapperError):
+                env.reset(occupancy_seed=99999, recreate_env=False)
+
+            env.reset(occupancy_seed=17321, recreate_env=False)  # allowed on fresh env with same seed
+            act = env.action_codec.zero_action(ahu_on=1, plant_on=1)
+            env.step(act)
+            # Re-resetting after stepping with recreate_env=False must raise
+            with self.assertRaises(WrapperError):
+                env.reset(recreate_env=False)
+
+            # recreate_env=True cleanly applies new occupancy_seed
+            env.reset(occupancy_seed=99999, recreate_env=True)
+            self.assertEqual(env.occupancy_seed, 99999)
+
     def test_all_six_public_buildings_shape_mapping_and_finite_features(self):
         for building, weather in ALL_PUBLIC_BUILDINGS:
             with self.subTest(building=building):
