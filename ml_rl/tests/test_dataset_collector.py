@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import json
 import sys
 import tempfile
 import unittest
@@ -19,15 +20,42 @@ from ml_rl.data.collector import (
     CollectionError,
     ExplorationConfig,
     collect_dataset,
+    main,
+    official_expert_plan,
     resolve_verified_teacher,
 )
 from ml_rl.data.dataset import OfflineTrajectoryDataset
 from ml_rl.data.validator import validate_and_summarize_dataset
 from ml_rl.envs.action_codec import StructuredAction
+from ml_rl.eval.splits import get_split_scenarios
 from ml_rl.tests.test_dataset_schema import make_valid_trajectory
 
 
 class DatasetCollectorTests(unittest.TestCase):
+    def test_official_preset_uses_the_training_split_and_fixed_protocol(self):
+        spec, plan = official_expert_plan()
+        self.assertEqual(len(plan), 20)
+        self.assertEqual(
+            [{k: v for k, v in row.items() if k != "teacher"} for row in plan],
+            get_split_scenarios("training_set"),
+        )
+        self.assertEqual({row["teacher"] for row in plan}, {"v_9"})
+        self.assertEqual(spec["episode_steps"] * len(plan), 40320)
+        with mock.patch(
+            "ml_rl.data.collector.collect_dataset",
+            return_value={"status": "completed", "completed_episodes": 20, "expected_episode_count": 20},
+        ) as collect:
+            self.assertEqual(main(["--preset", "expert_7d", "--resume"]), 0)
+            args = collect.call_args.kwargs
+            self.assertEqual(args["dataset_id"], "train_bc_v9_7d")
+            self.assertEqual((args["workers"], args["occupancy_seed"], args["random_seed"]), (1, 17321, 42))
+            self.assertFalse(args["exploration"].enabled)
+            self.assertTrue(args["resume"])
+        with self.assertRaises(SystemExit):
+            main(["--dataset-id", "train_bc_v9_7d"])
+        with self.assertRaises(SystemExit):
+            main(["--preset", "expert_7d", "--steps", "288"])
+
     def test_teacher_governance_allows_frozen_physics_and_rejects_legacy_ml(self):
         for ok_tid in ("v_9", "v_7", "pid_water"):
             meta = resolve_verified_teacher(ok_tid)
@@ -153,6 +181,11 @@ class DatasetCollectorTests(unittest.TestCase):
             self.assertEqual(m1["completed_episodes"], 1)
             self.assertEqual(len(calls), 1)
 
+            # Simulate interruption after record.json is committed but before
+            # the top-level manifest incorporates it. Resume must repair it.
+            m1["episodes"].clear()
+            (out_dir / "manifest.json").write_text(json.dumps(m1), encoding="utf-8")
+
             # Resume with ample RAM -> skips episode 1 and finishes episodes 2 & 3
             with mock.patch(
                 "ml_rl.data.collector.get_memory_stats_mb",
@@ -169,6 +202,20 @@ class DatasetCollectorTests(unittest.TestCase):
             self.assertEqual(m2["status"], "completed")
             self.assertEqual(m2["completed_episodes"], 3)
             self.assertEqual(len(calls), 3)
+
+            # A verified, completed resume is a no-op, including manifest SHA.
+            complete_manifest = (out_dir / "manifest.json").read_bytes()
+            m3 = collect_dataset(
+                dataset_id="ds_resume",
+                episodes_plan=plan,
+                output_dir=out_dir,
+                episode_steps=10,
+                resume=True,
+                episode_runner_fn=fake_runner,
+            )
+            self.assertEqual(m3["status"], "completed")
+            self.assertEqual(len(calls), 3)
+            self.assertEqual((out_dir / "manifest.json").read_bytes(), complete_manifest)
 
             # Full dataset validator passes and produces statistics
             report = validate_and_summarize_dataset(out_dir)

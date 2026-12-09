@@ -64,7 +64,7 @@ Tài liệu này định nghĩa hợp đồng dữ liệu bất biến theo kíc
 | 17 | `comfort_mode_soon` | Sẽ vào giờ comfort sau 60 phút | `obs["comfort_mode_soon"]` | Nhị phân | Giữ nguyên | `{0.0, 1.0}` | Thiếu/NaN → lỗi | Có |
 | 18 | `hours_to_morning_norm` | Khoảng cách giờ có dấu tới `morning_start_hour` | `hod` + `metadata["morning_start_hour"]` | Giờ | `signed_cyclic_h / 12.0` | `[-1.0, 1.0]` | Mặc định `6.0` nếu meta thiếu | Có |
 | 19 | `hours_to_evening_norm` | Khoảng cách giờ có dấu tới `evening_start_hour` | `hod` + `metadata["evening_start_hour"]` | Giờ | `signed_cyclic_h / 12.0` | `[-1.0, 1.0]` | Mặc định `19.0` nếu meta thiếu | Có |
-| 20 | `occupants_per_zone` | Mật độ người bất biến theo số zone | `obs["num_occupants"] / V` | Người/zone | `clip(occ / V, -2.0, 5.0)` | `[0.0, 2.5]` | Thiếu/NaN → lỗi | Có |
+| 20 | `occupants_per_zone` | Mật độ người bất biến theo số zone | `obs["num_occupants"]` đã chuẩn hóa bởi evaluator | Người | Khôi phục `occ = round(obs * 126 + 125)`, sau đó `clip(occ / V, 0.0, 5.0)` | `[0.0, 2.5]` | Thiếu/NaN → lỗi | Có |
 | 21 | `mean_zone_temp_err_norm` | Lệch nhiệt trung bình toàn tòa so với tâm dải | Tổng hợp từ `zone_temp` & setpoints | K | `mean((T_v - T_mid_v) / 5.0)` | `[-3.0, +3.0]` | Thiếu/NaN → lỗi | Có |
 | 22 | `max_zone_cold_violation_norm` | Vi phạm lạnh nặng nhất toàn tòa nhà | Tổng hợp từ `zone_temp` & `heat_sp` | K | `max(max(0, T_h - T_v)) / 5.0` | `[0.0, +5.0]` | Thiếu/NaN → lỗi | Có |
 | 23 | `max_zone_hot_violation_norm` | Vi phạm nóng nặng nhất toàn tòa nhà | Tổng hợp từ `zone_temp` & `cool_sp` | K | `max(max(0, T_v - T_c)) / 5.0` | `[0.0, +5.0]` | Thiếu/NaN → lỗi | Có |
@@ -178,4 +178,5 @@ Tài liệu này định nghĩa hợp đồng dữ liệu bất biến theo kíc
   - Điều khiển HVAC tòa nhà là bài toán tiếp diễn hữu hạn chân trời (không có trạng thái hấp thụ thất bại) → `terminated = False`.
   - Khi đạt giới hạn bước của simulator (`8640`) hoặc `max_steps` → `truncated = True` (cho phép RL value bootstrapping hợp lệ tại ranh giới thời gian).
 - **Không tự động reset:** Wrapper trả nguyên `o_{t+1}` cuối cùng và chặn gọi `step()` tiếp cho đến khi caller chủ động gọi `reset()`.
+- **Chẩn đoán khi thu thập:** `info_t["equipment_energy_audit"]` đọc công suất sưởi và làm lạnh cơ học từ reward telemetry chính thức sau bước điều khiển. Collector chỉ lưu tổng số bước hoạt động trong record; các giá trị này không thuộc observation, action hoặc feature của model.
 - **Khóa bảo vệ `strict_final_ood`:** Từ chối mở kịch bản thuộc `strict_final_ood` nếu không truyền cờ tường minh `allow_strict_final_ood=True`.

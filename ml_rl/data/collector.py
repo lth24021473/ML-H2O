@@ -48,6 +48,7 @@ from ml_rl.eval.splits import (
     LeakageError,
     _load_building_descriptor,
     _load_weather_window,
+    get_split_scenarios,
     inspect_config_dir_provenance,
     load_splits_manifest,
     materialize_scenario,
@@ -489,9 +490,10 @@ def collect_single_episode(
         zone_ids = obs0.zone_ids
 
         raw_obs = info0["raw_obs"]
+        heating_steps = cooling_steps = 0
         for t in range(T):
             raw_teacher_act = teacher.get_action(raw_obs)
-            teacher_struct = env.action_codec.encode(raw_teacher_act, clip_continuous=True)
+            teacher_struct = env.action_codec.encode(raw_teacher_act)
             if exp_cfg.enabled:
                 exec_struct = explorer.perturb(teacher_struct)
                 assert (
@@ -519,6 +521,9 @@ def collect_single_episode(
             zone_cont_buf[t] = applied.zone_continuous
 
             rd = step_info["reward_decomposition"]
+            equipment = step_info["equipment_energy_audit"]
+            heating_steps += equipment["heating_w"] > 0.0
+            cooling_steps += equipment["cooling_w"] > 0.0
             rew_buf[t] = np.float32(reward)
             c_buf[t] = np.float32(rd["comfort_loss"])
             e_buf[t] = np.float32(rd["energy_cost"])
@@ -583,6 +588,10 @@ def collect_single_episode(
         "peak_ram_mb": mem["peak_ram_mb"],
         "mean_reward": float(np.mean(rew_buf)),
         "mean_benchmark_score": float(-np.mean(rew_buf)),
+        "equipment_energy_audit": {
+            "heating_steps": heating_steps,
+            "mechanical_cooling_steps": cooling_steps,
+        },
     }
     return traj, ep_meta
 
@@ -713,6 +722,9 @@ def collect_dataset(
 
         existing = store.load_verified_completed_record(eid)
         if existing is not None:
+            # Recover a committed record if interruption preceded the manifest update.
+            if store.manifest["episodes"].get(eid) != existing:
+                store.record_episode(existing)
             print(f"[SKIP/RESUME] {eid} (sha={existing['trajectory_sha256'][:12]})", flush=True)
             continue
 
@@ -780,6 +792,8 @@ def collect_dataset(
                 "mean_benchmark_score": ep_meta.get("mean_benchmark_score"),
                 "status": "completed",
             }
+            if "equipment_energy_audit" in ep_meta:
+                record["equipment_energy_audit"] = ep_meta["equipment_energy_audit"]
             store.record_episode(record)
             print(
                 f"[COLLECTED] {eid} | T={traj.num_transitions} K={ep_meta['num_ahus']} "
@@ -790,6 +804,10 @@ def collect_dataset(
             )
             del traj
             gc.collect()
+        except KeyboardInterrupt:
+            print(f"[INTERRUPTED] Preserving completed episodes before {eid}.", flush=True)
+            interrupted = True
+            break
         except Exception as exc:
             had_failure = True
             mem_err = get_memory_stats_mb()
@@ -830,33 +848,66 @@ def collect_dataset(
                 }
             )
             print(f"[FAILED] {eid}: {exc}", flush=True)
+            gc.collect()
 
     final_status = "interrupted" if interrupted else ("failed" if had_failure else "completed")
     return store.finalize(status=final_status)
 
 
+def official_expert_plan(
+    *, splits_path: Path = DEFAULT_SPLITS_PATH, repo_root: Path = REPO_ROOT,
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Read the official preset and derive its complete scenario plan from the split."""
+    defaults = yaml.safe_load(DEFAULT_COLLECTION_CONFIG_PATH.read_text(encoding="utf-8"))
+    spec = defaults["expert_7d_preset"]
+    rows = get_split_scenarios(spec["split"], splits_path=splits_path, repo_root=repo_root)
+    pairs = {(row["building"], row["weather"]) for row in rows}
+    if len(rows) != spec["expected_episodes"] or len(pairs) != len(rows):
+        raise CollectionError("Official 7-day preset requires 20 unique training scenarios.")
+    return spec, [{**row, "teacher": spec["teacher"]} for row in rows]
+
+
 def main(argv: list[str] | None = None) -> int:
     defaults = yaml.safe_load(DEFAULT_COLLECTION_CONFIG_PATH.read_text(encoding="utf-8"))
-    pilot = defaults["pilot_preset"]
+    execution = defaults["execution"]
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--preset", choices=["pilot"], default="pilot")
-    parser.add_argument("--dataset-id", default=pilot["dataset_id"])
-    parser.add_argument("--steps", type=int, default=int(pilot["episode_steps"]))
-    parser.add_argument("--occupancy-seed", type=int, default=int(defaults["execution"]["occupancy_seed"]))
-    parser.add_argument("--random-seed", type=int, default=int(defaults["execution"]["random_seed"]))
-    parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument("--preset", choices=["pilot", "expert_7d"], default="pilot")
+    parser.add_argument("--dataset-id")
+    parser.add_argument("--steps", type=int)
+    parser.add_argument("--occupancy-seed", type=int)
+    parser.add_argument("--random-seed", type=int)
+    parser.add_argument("--workers", type=int)
     parser.add_argument("--min-avail-ram-mb", type=float, default=None)
     parser.add_argument("--output-dir", type=Path, default=None)
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args(argv)
+    if args.preset == "expert_7d":
+        spec, plan = official_expert_plan()
+    else:
+        spec = {**execution, **defaults["pilot_preset"]}
+        plan = spec["scenarios"]
+    for arg_name, config_key in (
+        ("dataset_id", "dataset_id"), ("steps", "episode_steps"),
+        ("occupancy_seed", "occupancy_seed"), ("random_seed", "random_seed"),
+        ("workers", "workers"),
+    ):
+        value = getattr(args, arg_name)
+        if value is None:
+            setattr(args, arg_name, spec[config_key])
+        elif args.preset == "expert_7d" and value != spec[config_key]:
+            parser.error(f"expert_7d requires --{arg_name.replace('_', '-')}={spec[config_key]}")
+    if args.preset == "expert_7d" and args.min_avail_ram_mb is not None:
+        parser.error("expert_7d uses the configured building-size RAM guards.")
+    if args.preset != "expert_7d" and args.dataset_id == defaults["expert_7d_preset"]["dataset_id"]:
+        parser.error("train_bc_v9_7d requires --preset expert_7d.")
 
     out_dir = args.output_dir or (
         REPO_ROOT / defaults["execution"]["datasets_root"] / args.dataset_id
     )
     manifest = collect_dataset(
         dataset_id=args.dataset_id,
-        episodes_plan=list(pilot["scenarios"]),
+        episodes_plan=plan,
         output_dir=out_dir,
         episode_steps=args.steps,
         occupancy_seed=args.occupancy_seed,

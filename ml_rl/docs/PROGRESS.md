@@ -1,6 +1,6 @@
 # Tiến độ thực hiện (`ml_rl/` — Branch `ML_RL`)
 
-Cập nhật lần cuối: `2026-12-10` | Branch: `ML_RL` | Trạng thái test tổng: **92/92 PASS** (`48 tools/` + `44 ml_rl/tests/`).
+Cập nhật lần cuối: `2026-12-10` | Branch: `ML_RL` | Checkpoint bàn giao `c47b4da`: **92/92 PASS** (`48 tools/` + `44 ml_rl/tests/`).
 
 ---
 
@@ -37,11 +37,14 @@ Nguồn evidence: `ml_rl/eval/evidence/task04_pilot_dataset_evidence.json` (dữ
 
 - **5/5 episode COMPLETED** (`training_set`, `288` bước/episode, `1.440` transitions, `7.488` AHU samples, `72.000` Zone samples, `passed=true`).
 - **Hiệu năng đo thực tế:** `8.32 transitions/s`, `1.999 bytes/transition` (~`2.0 KB/step`, tổng `2.88 MB` nén NPZ), Peak RAM `558.6–706.7 MB`.
-- **Phát hiện khoa học:** 24 giờ đầu của 4 dải pilot rơi vào cuối tuần/ngày lễ (`comfort_mode_step_rate = 0%`, `ahu_on_rate = 1.28%`) → tập huấn luyện BC chính thức bắt buộc dùng tối thiểu **7 ngày (`2.016` bước/episode)** và loss có **class-weighted BCE + active-masked continuous loss**.
+- **Giới hạn pilot:** Lịch 24 giờ đầu của các dải pilot cho `comfort_mode_step_rate = 0%` và `ahu_on_rate = 1.28%`. Khi tiếp quản phát hiện feature occupancy cũ còn dùng số chuẩn hóa của simulator; số occupancy trong evidence v1 không đủ để kết luận. Contract v2 khôi phục số người đúng đơn vị. Pilot vẫn là kiểm thử thao tác thu thập và không dùng cho BC chính thức.
 
 ---
 
 ## 4. Trạng thái hiện tại
 
-- **Task hoàn thành gần nhất:** Task 0.4 (`b4f05dc`) + bổ sung hệ thống tài liệu bàn giao đa-agent.
-- **Task tiếp theo đang chờ người dùng phê duyệt:** **Task 1.1 — Official 7-Day Expert Dataset Collection (`20×2016`) & Scale-Free Behavior Cloning Baseline (`ml_bc_v1`)**.
+- **Tiếp quản từ Antigravity:** xác nhận local và origin cùng ở `c47b4da` trước khi phát triển, kiểm thử lịch sử đạt 92/92 và dùng lại evidence của Task 0.1–0.4.
+- **Checkpoint chuẩn bị Task 1.1:** preset `expert_7d` lấy đúng 20 kịch bản từ manifest, sửa occupancy, khôi phục record khi resume gián đoạn giữa hai lần ghi, bổ sung kiểm tra coverage và checksum. Kết quả collection sẽ ghi riêng sau khi hoàn tất.
+- **Regression trước collection:** 94/94 PASS (48 tests lịch sử + 46 tests ML/RL). Kiểm tra collector sau khi thêm assertion resume hoàn tất: 4/4 PASS.
+- **Kiểm toán pilot:** Cả 5 artifact NPZ khớp SHA-256 trong evidence Task 0.4. SHA-256 manifest local đã khác evidence sau lần resume cũ có ghi lại timestamp. Resume trên dataset đã hoàn tất nay giữ nguyên manifest sau khi xác minh checksum.
+- **Giai đoạn sau:** Task 1.2 chuẩn bị dữ liệu; Task 2.1 huấn luyện DeepSets BC bằng PyTorch CPU; Task 2.2 đóng gói submission đầu tiên. Dừng ở Task 1.1 để người dùng review.

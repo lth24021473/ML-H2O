@@ -47,7 +47,8 @@ from ml_rl.envs.action_codec import (
     StructuredAction,
 )
 
-FEATURE_CONTRACT_VERSION = 1
+FEATURE_CONTRACT_VERSION = 2
+OCCUPANCY_NORMALIZATION_CONSTANT = 125.0
 
 # Fixed feature schemas (invariant across all buildings)
 GLOBAL_FEATURE_NAMES: tuple[str, ...] = (
@@ -170,6 +171,7 @@ def feature_contract_sha256() -> str:
         "vav_max_airflow_m3s": VAV_MAX_AIRFLOW_M3S,
         "cv_size_m": CV_SIZE_M,
         "wall_height_m": WALL_HEIGHT_M,
+        "occupancy_normalization_constant": OCCUPANCY_NORMALIZATION_CONSTANT,
     }
     blob = json.dumps(spec, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(blob).hexdigest()
@@ -675,7 +677,11 @@ class CausalObservationExtractor:
 
         comfort_now = float(obs[self._idx_comfort_now])
         comfort_soon = float(obs[self._idx_comfort_soon])
-        occ_per_zone = float(np.clip(float(obs[self._idx_num_occ]) / float(self.num_zones), -2.0, 5.0))
+        # The evaluator encodes the integer count as (count - c) / (c + 1).
+        # Round after inversion to remove float32 error, especially at zero.
+        scale = OCCUPANCY_NORMALIZATION_CONSTANT
+        occupants = round(float(obs[self._idx_num_occ]) * (scale + 1.0) + scale)
+        occ_per_zone = float(np.clip(occupants / self.num_zones, 0.0, 5.0))
 
         # --- 4. Zone thermal errors and comfort margins ---
         z_mid_k = 0.5 * (z_hsp_k + z_csp_k)

@@ -265,15 +265,12 @@ class DatasetManifestStore:
                     f"Refusing to overwrite existing dataset at {self.output_dir}. "
                     "Pass resume=True to continue an interrupted collection, or choose a new dataset_id."
                 )
-            if existing.get("status") == "completed":
-                # Check compatibility first, then allow read-only resume check (no overwrite).
-                self._validate_resume_compatibility(existing)
-            else:
-                self._validate_resume_compatibility(existing)
+            self._validate_resume_compatibility(existing)
             self.manifest = existing
-            self.manifest["resumed_utc"] = utc_now_iso()
-            self.manifest["status"] = "running"
-            _atomic_write_json(self.manifest_path, self.manifest)
+            if existing.get("status") != "completed":
+                self.manifest["resumed_utc"] = utc_now_iso()
+                self.manifest["status"] = "running"
+                _atomic_write_json(self.manifest_path, self.manifest)
         else:
             self.output_dir.mkdir(parents=True, exist_ok=True)
             self.episodes_dir.mkdir(parents=True, exist_ok=True)
@@ -367,6 +364,9 @@ class DatasetManifestStore:
         record = json.loads(rec_path.read_text(encoding="utf-8"))
         if record.get("status") != "completed":
             return None
+        expected = next((ep for ep in self.expected_episodes if ep["episode_id"] == episode_id), None)
+        if expected is None or any(record.get(key) != value for key, value in expected.items()):
+            raise DatasetStorageError(f"Completed episode {episode_id!r} does not match the plan.")
 
         tid = record.get("teacher_policy_id")
         if tid not in self.teachers:
@@ -386,7 +386,9 @@ class DatasetManifestStore:
         ):
             return None
 
-        npz_path = self.output_dir / str(record.get("artifact_relpath", ""))
+        npz_path = self.episode_npz_path(episode_id)
+        if record.get("artifact_relpath") != npz_path.relative_to(self.output_dir).as_posix():
+            raise DatasetStorageError(f"Unexpected artifact path for episode {episode_id!r}.")
         if not npz_path.is_file():
             raise DatasetStorageError(
                 f"Episode {episode_id!r} marked completed in record, but artifact missing: {npz_path}"
@@ -442,6 +444,8 @@ class DatasetManifestStore:
         effective_status = status
         if status == "completed" and not all_complete:
             effective_status = "interrupted"
+        if effective_status == "completed" and self.manifest.get("status") == "completed":
+            return self.manifest
 
         self.manifest["completed_episodes"] = len(completed_ids)
         self.manifest["expected_episode_count"] = len(expected_ids)

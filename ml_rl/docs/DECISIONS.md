@@ -48,3 +48,9 @@ Tài liệu ghi lại các quyết định kiến trúc/khoa học cốt lõi v�
 ## D-10: Thực thi đơn luồng (`workers=1`) & Ngưỡng RAM động theo kích thước tòa nhà
 - **Quyết định:** Khóa mặc định `workers=1` với ngưỡng dừng an toàn theo số zone (`700 MB` thường, `1100 MB` cho >65 zone, `2100 MB` cho >90 zone).
 - **Lý do:** Đo thực tế cho thấy Peak RAM tăng mạnh theo quy mô tòa nhà (`b8` 30z: `433 MB`, `b5` 79z: `707 MB`, `b2` 85z: `735 MB`, `building_ood_5101` 101z: `1.85 GB`) trên máy 15.69 GB tổng (RAM trống dao động `0.5–3.5 GB`).
+
+## D-11: Tách thu thập Expert 7 ngày, chuẩn bị dataset, huấn luyện và xuất submission
+
+- Task 1.1 chỉ thu và nghiệm thu dataset `train_bc_v9_7d` bằng frozen `v_9`. Preset `expert_7d` lấy 20 kịch bản từ duy nhất `splits.yaml`, seed occupancy 17321, seed ngẫu nhiên 42, một worker và exploration tắt.
+- Task 1.2 chuẩn bị dữ liệu và giao thức huấn luyện. Task 2.1 huấn luyện DeepSets Behavior Cloning bằng PyTorch CPU. Task 2.2 xuất, benchmark và đóng gói submission đầu tiên.
+- Feature contract v2 khôi phục số người từ chuẩn hóa của evaluator trước khi chia theo số zone. Pilot contract v1 vẫn là evidence lịch sử về thao tác thu thập; số liệu occupancy của pilot phải đọc theo contract tương ứng.

@@ -23,7 +23,11 @@ import numpy as np
 
 from ml_rl import DEFAULT_SPLITS_PATH, REPO_ROOT
 from ml_rl.envs.action_codec import HybridActionCodec, StructuredAction
-from ml_rl.envs.representation import CausalObservationExtractor, StructuredObservation
+from ml_rl.envs.representation import (
+    OCCUPANCY_NORMALIZATION_CONSTANT,
+    CausalObservationExtractor,
+    StructuredObservation,
+)
 from ml_rl.eval.splits import (
     LeakageError,
     assert_not_strict_final_ood,
@@ -147,7 +151,7 @@ class SmartBuildingMLRLEnv:
 
         env = evaluate.hybrid_action_environment.HybridActionEnvironment()
         env.metrics_path = None
-        env._occupancy_normalization_constant = 125.0
+        env._occupancy_normalization_constant = OCCUPANCY_NORMALIZATION_CONSTANT
 
         meta = evaluate.create_building_meta_data(env, self.config_dir)
         spec = env.action_spec()
@@ -285,8 +289,9 @@ class SmartBuildingMLRLEnv:
 
         # Extract official reward decomposition without modifying the reward value.
         reward_decomp: dict[str, float] | None = None
+        equipment_energy: dict[str, float] | None = None
         if hasattr(self._env, "get_reward_info_and_response"):
-            _, rr = self._env.get_reward_info_and_response()
+            ri, rr = self._env.get_reward_info_and_response()
             c_loss = -float(rr.productivity_weight) * float(rr.normalized_productivity_regret)
             e_cost = float(rr.energy_cost_weight) * float(rr.normalized_energy_cost)
             g_cost = float(rr.carbon_emission_weight) * float(rr.normalized_carbon_emission)
@@ -295,6 +300,20 @@ class SmartBuildingMLRLEnv:
                 "energy_cost": e_cost,
                 "carbon_cost": g_cost,
                 "total_cost": c_loss + e_cost + g_cost,
+            }
+            # Audit only. These simulator outcomes never enter model features.
+            equipment_energy = {
+                "cooling_w": sum(
+                    float(ahu.air_conditioning_electrical_energy_rate)
+                    for ahu in ri.air_handler_reward_infos.values()
+                ),
+                "heating_w": sum(
+                    float(boiler.natural_gas_heating_energy_rate)
+                    for boiler in ri.boiler_reward_infos.values()
+                ) + sum(
+                    float(pump.electricity_heating_energy_rate)
+                    for pump in ri.heat_pump_reward_infos.values()
+                ),
             }
 
         # Causal transition alignment: o_{t+1} receives a_t as its previous action.
@@ -319,6 +338,7 @@ class SmartBuildingMLRLEnv:
             },
             "structured_action": structured_action,
             "reward_decomposition": reward_decomp,
+            "equipment_energy_audit": equipment_energy,
             "raw_terminated": bool(raw_terminated),
             "raw_truncated": bool(raw_truncated),
             "time_limit_truncated": time_limit_hit,

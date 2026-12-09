@@ -48,6 +48,16 @@ exploration:
     zone_damper: 0.0
     zone_reheat: 0.0
 
+expert_7d_preset:
+  dataset_id: train_bc_v9_7d
+  split: training_set
+  teacher: v_9
+  episode_steps: 2016
+  expected_episodes: 20
+  occupancy_seed: 17321
+  random_seed: 42
+  workers: 1
+
 pilot_preset:
   dataset_id: pilot_train_v04
   episode_steps: 288

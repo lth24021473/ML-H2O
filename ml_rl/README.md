@@ -82,3 +82,13 @@ python -m ml_rl.eval.benchmark \
     --workers 1 \
     --output-dir results/ml_rl_experiments/fast_dev_baselines_v1
 ```
+
+## 4. Thu thập Expert Dataset chính thức
+
+Preset `expert_7d` dùng frozen `v_9` trên đúng 20 kịch bản từ `training_set`. Mỗi episode chạy 2.016 bước, seed occupancy 17321 và seed ngẫu nhiên 42. Collector lưu từng episode, chạy một worker và xác minh checksum trước khi skip khi resume.
+
+```powershell
+.\.venv\Scripts\python.exe -m ml_rl.data.collector --preset expert_7d --resume
+.\.venv\Scripts\python.exe -m ml_rl.data.validator results/ml_rl_datasets/train_bc_v9_7d `
+    --official-expert --output ml_rl/eval/evidence/task11_train_bc_v9_7d.json
+```
