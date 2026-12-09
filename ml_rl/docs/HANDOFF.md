@@ -10,8 +10,10 @@
 - **Repository:** `https://github.com/lth24021473/ML-H2O` (thư mục cục bộ: `D:\SmartBuildings\ML-H2O`)
 - **Branch:** `ML_RL`, remote `origin/ML_RL`.
 - **Checkpoint tiếp quản:** `c47b4da9d4b0f448bb95db3ae2aec72a7f2d00d5`. Task 0.1–0.4 đã có evidence và được kiểm tra lại bằng regression suite.
-- **Task hiện tại:** **Task 1.1 — Official Expert Dataset Collection**, contract v3. Lượt ở `4789d46` dừng sau một episode lỗi giải mã occupancy và được cách ly tại `results/ml_rl_datasets/diagnostics/train_bc_v9_7d_contract_v2/`.
-- **Tiến trình và checkpoint:** Lượt chính thức bắt đầu 01:30:52 ngày 2026-12-10 (UTC+7) từ `9d1bf19`. Lượt resume sau khi sửa telemetry bắt đầu 01:51:57 từ `7c3b7f3`, PID worker `26324` lúc kiểm tra. Validator streaming xác minh **10/20 episode, 20.160 transitions**. Xem PID hiện tại, `results/ml_rl_datasets/train_bc_v9_7d/manifest.json`, `records/` và `collection.log` trước khi chạy `--preset expert_7d --resume`.
+- **Task hoàn thành gần nhất:** **Task 1.1 — Official Expert Dataset Collection**. `train_bc_v9_7d` hoàn tất **20/20 episode, 40.320 transitions**, validator chính thức PASS, 95/95 regression tests PASS. Dừng để người dùng review trước Task 1.2.
+- **Tiến trình nền:** Collector thoát mã 0 lúc 03:00:10 ngày 2026-12-10 (UTC+7). PID worker `26324` đã kết thúc. Dữ liệu và log nằm ở `results/ml_rl_datasets/train_bc_v9_7d/`.
+- **Provenance:** Contract v3, frozen V9, seed 17321/42, một worker, exploration tắt. Năm episode hợp lệ từ `9d1bf19` được xác minh SHA-256 và giữ lại khi resume dưới `7c3b7f3`. Telemetry làm lạnh đã sửa có mặt ở 15 episode cuối. Episode contract v2 lỗi occupancy nằm trong `results/ml_rl_datasets/diagnostics/train_bc_v9_7d_contract_v2/`, ngoài dataset chính thức.
+- **Evidence:** `ml_rl/eval/evidence/task11_train_bc_v9_7d.json` ghi protocol, số liệu, hash từng NPZ và manifest SHA-256 `28133a72235cdc3a9f9c79b7e9e1f1c880a12e9d2c21790addbd0c8f889ca788`.
 - **Dữ liệu local hiện có trong `results/` (`.gitignore`d, không đẩy lên Git):**
   - `results/ml_rl_experiments/task02_fast_dev_baselines/` — 16/16 Fast Dev baselines (đã chốt evidence tại `ml_rl/eval/evidence/task02_fast_dev_baselines.json`).
   - `results/ml_rl_datasets/pilot_train_v04/` — 5/5 pilot episodes × 288 bước (đã chốt evidence tại `ml_rl/eval/evidence/task04_pilot_dataset_evidence.json`).

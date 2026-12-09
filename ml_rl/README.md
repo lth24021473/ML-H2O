@@ -38,7 +38,8 @@ ml_rl/
 │   ├── __init__.py
 │   ├── evidence/
 │   │   ├── task02_fast_dev_baselines.json  # Bằng chứng tổng hợp Fast Dev 4x7d
-│   │   └── task04_pilot_dataset_evidence.json  # Bằng chứng pilot collection 5x288
+│   │   ├── task04_pilot_dataset_evidence.json  # Bằng chứng pilot collection 5x288
+│   │   └── task11_train_bc_v9_7d.json      # Evidence dataset Expert 20x2016
 │   ├── splits.py                  # Trình nạp split, kiểm tra leakage & sinh procedural
 │   └── benchmark.py               # Benchmark 1-worker theo dõi peak RAM, hỗ trợ resume
 └── tests/
@@ -86,6 +87,8 @@ python -m ml_rl.eval.benchmark \
 ## 4. Thu thập Expert Dataset chính thức
 
 Preset `expert_7d` dùng frozen `v_9` trên đúng 20 kịch bản từ `training_set`. Mỗi episode chạy 2.016 bước, seed occupancy 17321 và seed ngẫu nhiên 42. Collector lưu từng episode, chạy một worker và xác minh checksum trước khi skip khi resume.
+
+Dataset `train_bc_v9_7d` đã được xác minh đạt 40.320 transitions. Tệp tổng hợp [Task 1.1 evidence](eval/evidence/task11_train_bc_v9_7d.json) lưu checksum và thống kê; các episode NPZ nằm trong `results/ml_rl_datasets/train_bc_v9_7d/`.
 
 ```powershell
 .\.venv\Scripts\python.exe -m ml_rl.data.collector --preset expert_7d --resume

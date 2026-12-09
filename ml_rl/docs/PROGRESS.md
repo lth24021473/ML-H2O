@@ -1,6 +1,6 @@
 # Tiến độ thực hiện (`ml_rl/` — Branch `ML_RL`)
 
-Cập nhật lần cuối: `2026-12-10` | Branch: `ML_RL` | Checkpoint bàn giao `c47b4da`: **92/92 PASS** (`48 tools/` + `44 ml_rl/tests/`).
+Cập nhật lần cuối: `2026-12-10` | Branch: `ML_RL` | Kết quả gần nhất: **95/95 PASS** (`48 tools/` + `47 ml_rl/tests/`).
 
 ---
 
@@ -15,6 +15,7 @@ Cập nhật lần cuối: `2026-12-10` | Branch: `ML_RL` | Checkpoint bàn giao
 | **Task 0.3** | Xây dựng `ml_rl/envs/`: `CausalObservationExtractor` (`25/12/22/20` + zone adjacency graph), `HybridActionCodec`, `SmartBuildingMLRLEnv`, sửa backslash Windows trong `config.gin`, tài liệu `FEATURE_AND_ACTION_CONTRACT.md` | `d897343`, `0cd8dc6` | 75/75 PASS |
 | **Review 0.3** | Chặn `recreate_env=False` khi đổi seed hoặc sau khi `step()`, khóa `strict_final_ood` theo nội dung `config_dir`, bảo vệ thứ tự số AHU khi fallback, thêm `feature_contract_sha256()` | `9ae8675` | 78/78 PASS |
 | **Task 0.4** | Xây dựng `ml_rl/data/`: `schema.py`, `storage.py` (zero-pickle NPZ + atomic write + SHA-256), `collector.py` (teacher governance + controlled exploration + dynamic RAM guard + resume), `validator.py`, `dataset.py` (streaming padded & graph collators) & chạy Pilot 5×288 | `b4f05dc` | **92/92 PASS** |
+| **Task 1.1** | Thu thập và kiểm chứng `train_bc_v9_7d`, frozen V9, 20×2.016 bước | `9d1bf19`, `7c3b7f3`; kết quả tại `ml_rl/eval/evidence/task11_train_bc_v9_7d.json` | **95/95 PASS; dataset validator PASS** |
 
 ---
 
@@ -53,3 +54,13 @@ Nguồn evidence: `ml_rl/eval/evidence/task04_pilot_dataset_evidence.json` (dữ
 - **Checkpoint 10/20:** Validator streaming xác minh 20.160 transitions và checksum từng episode. Có 7.484 bước có người, 7.800 bước comfort, 38,05% lệnh AHU bật và 14,96% bước plant bật. Đã xác nhận 2.577 bước làm lạnh cơ học trong 10.080 bước có telemetry chuẩn. RAM đỉnh 756,02 MiB.
 - **Kiểm toán pilot:** Cả 5 artifact NPZ khớp SHA-256 trong evidence Task 0.4. SHA-256 manifest local đã khác evidence sau lần resume cũ có ghi lại timestamp. Resume trên dataset đã hoàn tất nay giữ nguyên manifest sau khi xác minh checksum.
 - **Giai đoạn sau:** Task 1.2 chuẩn bị dữ liệu; Task 2.1 huấn luyện DeepSets BC bằng PyTorch CPU; Task 2.2 đóng gói submission đầu tiên. Dừng ở Task 1.1 để người dùng review.
+
+## 5. Nghiệm thu Task 1.1
+
+- **Dataset:** 20/20 episode, 40.320 transitions, 272.160 mẫu AHU và 2.590.560 mẫu zone. Bốn tòa nhà có 39–85 zone và 4–9 AHU. Coverage gồm 8 kịch bản chuyển mùa, 4 lạnh, 2 nóng khô và 6 nóng ẩm.
+- **Occupancy và lịch:** 14.968/40.320 bước có người (37,12%) và 15.600 bước comfort (38,69%). Hai ngày cuối tuần đều có 0 bước có người và 0 bước comfort. Occupancy ngày thường dao động theo lịch quan sát được.
+- **Hành động:** AHU ON/OFF 37,95%/62,05%; plant ON/OFF 14,31%/85,69%. Có 2.002 lần bật và 2.002 lần tắt AHU, 172 lần bật và 172 lần tắt plant trong episode. Trong lệnh active, 76,20% setpoint nhiệt nước và 62,75% van reheat nằm gần biên chuẩn hóa `|a| ≥ 0.98`. Evidence ghi phân phối lệnh và tập con active.
+- **Chế độ thiết bị:** 11.707 bước sưởi. Xác nhận 7.941 bước làm lạnh cơ học trong 30.240 bước từ 15 episode có telemetry đã sửa. Năm episode đầu giữ nguyên dữ liệu hợp lệ và nằm ngoài mẫu số thống kê làm lạnh.
+- **Toàn vẹn và chống leakage:** Validator PASS cho split, frozen teacher, checksum 20 NPZ, feature contract, action/observation alignment, reward decomposition và provenance. Sai số reward decomposition lớn nhất `2.98e-08`. Kết quả đo trung bình trên các lượt 7 ngày là `0.00614395`.
+- **Tài nguyên:** 109.655.287 byte NPZ (~104,58 MiB), tổng thời gian episode 5.039,167 giây (~84 phút), RAM đỉnh 756,02 MiB. Thời gian từ lượt chính thức bắt đầu đến lúc collector thoát khoảng 89 phút, gồm khoảng dừng giữa hai lượt.
+- **Bàn giao:** Dataset đạt độ phủ quan sát để bắt đầu nghiên cứu Behavior Cloning. Task 1.2 nên bảo toàn nhóm theo episode, chuẩn bị loss cân bằng ON/OFF và mask hành động theo thiết bị. Dừng sau Task 1.1 để người dùng review. PyTorch và huấn luyện thuộc giai đoạn sau.
