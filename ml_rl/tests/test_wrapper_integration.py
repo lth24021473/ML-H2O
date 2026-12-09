@@ -110,6 +110,10 @@ class WrapperIntegrationTests(unittest.TestCase):
                     if obs0.zone_edge_index.shape[1] > 0:
                         self.assertTrue(np.all((obs0.zone_edge_index >= 0) & (obs0.zone_edge_index < V)))
                     self.assertEqual(obs0.global_features[-1], 0.0)  # has_prev_action == 0 at t=0
+                    self.assertAlmostEqual(
+                        float(obs0.global_features[20]),
+                        min(5.0, env._env.building.num_occupants / V),
+                    )
 
                     act = env.action_codec.zero_action(ahu_on=1, plant_on=1)
                     obs1, rew, term, trunc, info1 = env.step(act)

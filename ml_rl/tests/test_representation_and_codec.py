@@ -192,7 +192,7 @@ def _build_synthetic_building(
             math.sin(dow_rad),
             1.0,
             1.0,
-            (num_zones - 125.0) / 126.0,
+            float(num_zones),
         ]
     )
 
@@ -231,15 +231,17 @@ def _build_synthetic_building(
 
 
 class ActionCodecAndRepresentationTests(unittest.TestCase):
-    def test_occupancy_decodes_official_normalization(self):
+    def test_occupancy_decodes_default_and_explicit_normalization(self):
         meta, obs = _build_synthetic_building(num_ahus=2, zones_per_ahu=(2, 3))
-        extractor = CausalObservationExtractor(meta)
         occ_index = meta["observation_field_names"].index("num_occupants")
-        for occupants in (0, 1, 5, 10):
-            with self.subTest(occupants=occupants):
-                obs[occ_index] = (occupants - 125.0) / 126.0
-                structured = extractor.extract(obs)
-                self.assertAlmostEqual(float(structured.global_features[20]), occupants / 5.0)
+        for scale in (0.0, 125.0):
+            metadata = dict(meta, occupancy_normalization_constant=scale) if scale else meta
+            extractor = CausalObservationExtractor(metadata)
+            for occupants in (0, 1, 5, 10):
+                with self.subTest(scale=scale, occupants=occupants):
+                    obs[occ_index] = (occupants - scale) / (scale + 1.0)
+                    structured = extractor.extract(obs)
+                    self.assertAlmostEqual(float(structured.global_features[20]), occupants / 5.0)
 
     def test_action_codec_round_trip_bounds_on_off_and_validation(self):
         meta, _ = _build_synthetic_building(num_ahus=3, zones_per_ahu=(2, 3, 2))

@@ -53,4 +53,4 @@ Tài liệu ghi lại các quyết định kiến trúc/khoa học cốt lõi v�
 
 - Task 1.1 chỉ thu và nghiệm thu dataset `train_bc_v9_7d` bằng frozen `v_9`. Preset `expert_7d` lấy 20 kịch bản từ duy nhất `splits.yaml`, seed occupancy 17321, seed ngẫu nhiên 42, một worker và exploration tắt.
 - Task 1.2 chuẩn bị dữ liệu và giao thức huấn luyện. Task 2.1 huấn luyện DeepSets Behavior Cloning bằng PyTorch CPU. Task 2.2 xuất, benchmark và đóng gói submission đầu tiên.
-- Feature contract v2 khôi phục số người từ chuẩn hóa của evaluator trước khi chia theo số zone. Pilot contract v1 vẫn là evidence lịch sử về thao tác thu thập; số liệu occupancy của pilot phải đọc theo contract tương ứng.
+- Feature contract v3 đọc hệ số chuẩn hóa occupancy đang hoạt động từ metadata (mặc định 0 như evaluator local), khôi phục số người trước khi chia theo số zone. Thử nghiệm v2 bị dừng sau khi phát hiện evaluator gán 125 vào tên thuộc tính riêng trong khi simulator đọc thuộc tính công khai với giá trị 0. Episode v2 đã cách ly khỏi tập chính thức.

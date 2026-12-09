@@ -23,11 +23,7 @@ import numpy as np
 
 from ml_rl import DEFAULT_SPLITS_PATH, REPO_ROOT
 from ml_rl.envs.action_codec import HybridActionCodec, StructuredAction
-from ml_rl.envs.representation import (
-    OCCUPANCY_NORMALIZATION_CONSTANT,
-    CausalObservationExtractor,
-    StructuredObservation,
-)
+from ml_rl.envs.representation import CausalObservationExtractor, StructuredObservation
 from ml_rl.eval.splits import (
     LeakageError,
     assert_not_strict_final_ood,
@@ -151,9 +147,9 @@ class SmartBuildingMLRLEnv:
 
         env = evaluate.hybrid_action_environment.HybridActionEnvironment()
         env.metrics_path = None
-        env._occupancy_normalization_constant = OCCUPANCY_NORMALIZATION_CONSTANT
 
         meta = evaluate.create_building_meta_data(env, self.config_dir)
+        meta["occupancy_normalization_constant"] = float(env.occupancy_normalization_constant)
         spec = env.action_spec()
         codec = HybridActionCodec(meta, spec)
         extractor = CausalObservationExtractor(meta, action_codec=codec)

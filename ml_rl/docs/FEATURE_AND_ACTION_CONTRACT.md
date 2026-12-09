@@ -64,7 +64,7 @@ Tài liệu này định nghĩa hợp đồng dữ liệu bất biến theo kíc
 | 17 | `comfort_mode_soon` | Sẽ vào giờ comfort sau 60 phút | `obs["comfort_mode_soon"]` | Nhị phân | Giữ nguyên | `{0.0, 1.0}` | Thiếu/NaN → lỗi | Có |
 | 18 | `hours_to_morning_norm` | Khoảng cách giờ có dấu tới `morning_start_hour` | `hod` + `metadata["morning_start_hour"]` | Giờ | `signed_cyclic_h / 12.0` | `[-1.0, 1.0]` | Mặc định `6.0` nếu meta thiếu | Có |
 | 19 | `hours_to_evening_norm` | Khoảng cách giờ có dấu tới `evening_start_hour` | `hod` + `metadata["evening_start_hour"]` | Giờ | `signed_cyclic_h / 12.0` | `[-1.0, 1.0]` | Mặc định `19.0` nếu meta thiếu | Có |
-| 20 | `occupants_per_zone` | Mật độ người bất biến theo số zone | `obs["num_occupants"]` đã chuẩn hóa bởi evaluator | Người | Khôi phục `occ = round(obs * 126 + 125)`, sau đó `clip(occ / V, 0.0, 5.0)` | `[0.0, 2.5]` | Thiếu/NaN → lỗi | Có |
+| 20 | `occupants_per_zone` | Mật độ người bất biến theo số zone | `obs["num_occupants"]` và hệ số `c = occupancy_normalization_constant` trong metadata (mặc định 0) | Người | Khôi phục `occ = round(obs * (c + 1) + c)`, sau đó `clip(occ / V, 0.0, 5.0)` | `[0.0, 2.5]` | Thiếu/NaN → lỗi | Có |
 | 21 | `mean_zone_temp_err_norm` | Lệch nhiệt trung bình toàn tòa so với tâm dải | Tổng hợp từ `zone_temp` & setpoints | K | `mean((T_v - T_mid_v) / 5.0)` | `[-3.0, +3.0]` | Thiếu/NaN → lỗi | Có |
 | 22 | `max_zone_cold_violation_norm` | Vi phạm lạnh nặng nhất toàn tòa nhà | Tổng hợp từ `zone_temp` & `heat_sp` | K | `max(max(0, T_h - T_v)) / 5.0` | `[0.0, +5.0]` | Thiếu/NaN → lỗi | Có |
 | 23 | `max_zone_hot_violation_norm` | Vi phạm nóng nặng nhất toàn tòa nhà | Tổng hợp từ `zone_temp` & `cool_sp` | K | `max(max(0, T_v - T_c)) / 5.0` | `[0.0, +5.0]` | Thiếu/NaN → lỗi | Có |

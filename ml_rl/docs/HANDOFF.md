@@ -10,7 +10,7 @@
 - **Repository:** `https://github.com/lth24021473/ML-H2O` (thư mục cục bộ: `D:\SmartBuildings\ML-H2O`)
 - **Branch:** `ML_RL`, remote `origin/ML_RL`.
 - **Checkpoint tiếp quản:** `c47b4da9d4b0f448bb95db3ae2aec72a7f2d00d5`. Task 0.1–0.4 đã có evidence và được kiểm tra lại bằng regression suite.
-- **Task hiện tại:** **Task 1.1 — Official Expert Dataset Collection**. Chuẩn bị chạy bằng preset `expert_7d` sau khi push checkpoint chuẩn bị này. Kết quả lưu ở `results/ml_rl_datasets/train_bc_v9_7d/`.
+- **Task hiện tại:** **Task 1.1 — Official Expert Dataset Collection**. Lượt đầu ở `4789d46` dừng sau một episode lỗi giải mã occupancy. Bản sửa dùng contract v3 và kiểm tra trực tiếp với simulator. Chạy preset `expert_7d` sau khi push bản sửa. Kết quả lưu ở `results/ml_rl_datasets/train_bc_v9_7d/`. Dữ liệu lỗi được cách ly trong `results/ml_rl_datasets/diagnostics/train_bc_v9_7d_contract_v2/`.
 - **Tiến trình và checkpoint:** Kiểm tra tiến trình thực tế bằng lệnh ở Mục 3. Xem trạng thái episode trong `manifest.json` và số liệu từng episode trong `records/`. Tệp log chạy chính thức là `results/ml_rl_datasets/train_bc_v9_7d/collection.log`.
 - **Dữ liệu local hiện có trong `results/` (`.gitignore`d, không đẩy lên Git):**
   - `results/ml_rl_experiments/task02_fast_dev_baselines/` — 16/16 Fast Dev baselines (đã chốt evidence tại `ml_rl/eval/evidence/task02_fast_dev_baselines.json`).

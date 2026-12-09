@@ -47,8 +47,8 @@ from ml_rl.envs.action_codec import (
     StructuredAction,
 )
 
-FEATURE_CONTRACT_VERSION = 2
-OCCUPANCY_NORMALIZATION_CONSTANT = 125.0
+FEATURE_CONTRACT_VERSION = 3
+DEFAULT_OCCUPANCY_NORMALIZATION_CONSTANT = 0.0
 
 # Fixed feature schemas (invariant across all buildings)
 GLOBAL_FEATURE_NAMES: tuple[str, ...] = (
@@ -171,7 +171,7 @@ def feature_contract_sha256() -> str:
         "vav_max_airflow_m3s": VAV_MAX_AIRFLOW_M3S,
         "cv_size_m": CV_SIZE_M,
         "wall_height_m": WALL_HEIGHT_M,
-        "occupancy_normalization_constant": OCCUPANCY_NORMALIZATION_CONSTANT,
+        "default_occupancy_normalization_constant": DEFAULT_OCCUPANCY_NORMALIZATION_CONSTANT,
     }
     blob = json.dumps(spec, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(blob).hexdigest()
@@ -258,6 +258,11 @@ class CausalObservationExtractor:
         self.obs_norm: Mapping[str, Mapping[str, Any]] = building_meta_data.get(
             "observation_normalization_metadata", {}
         )
+        self.occupancy_normalization_constant = float(building_meta_data.get(
+            "occupancy_normalization_constant", DEFAULT_OCCUPANCY_NORMALIZATION_CONSTANT
+        ))
+        if not math.isfinite(self.occupancy_normalization_constant) or self.occupancy_normalization_constant < 0:
+            raise RepresentationError("Invalid occupancy_normalization_constant")
         self.morning_start_hour = float(building_meta_data.get("morning_start_hour", 6.0))
         self.evening_start_hour = float(building_meta_data.get("evening_start_hour", 19.0))
         self._action_codec = action_codec
@@ -677,9 +682,9 @@ class CausalObservationExtractor:
 
         comfort_now = float(obs[self._idx_comfort_now])
         comfort_soon = float(obs[self._idx_comfort_soon])
-        # The evaluator encodes the integer count as (count - c) / (c + 1).
+        # The environment encodes the integer count as (count - c) / (c + 1).
         # Round after inversion to remove float32 error, especially at zero.
-        scale = OCCUPANCY_NORMALIZATION_CONSTANT
+        scale = self.occupancy_normalization_constant
         occupants = round(float(obs[self._idx_num_occ]) * (scale + 1.0) + scale)
         occ_per_zone = float(np.clip(occupants / self.num_zones, 0.0, 5.0))
 
