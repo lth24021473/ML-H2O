@@ -313,6 +313,14 @@ def validate_and_summarize_dataset(
             traj.reward + (traj.comfort_loss + traj.energy_cost + traj.carbon_cost)
         ))))
         equipment = rec.get("equipment_energy_audit", {})
+        # Earlier records counted only positive signed cooling power. Keep
+        # their verified transitions and treat cooling telemetry as unavailable.
+        valid_equipment = {}
+        if "heating_steps" in equipment:
+            valid_equipment["heating_steps"] = equipment["heating_steps"]
+        if "mechanical_cooling_audited_steps" in equipment:
+            valid_equipment["mechanical_cooling_audited_steps"] = equipment["mechanical_cooling_audited_steps"]
+            valid_equipment["mechanical_cooling_steps"] = equipment["mechanical_cooling_steps"]
         operation = {
             "occupied_steps": int(np.count_nonzero(obs_t[:, _IDX_OCC_PER_ZONE] > 0.0)),
             "comfort_mode_steps": int(np.count_nonzero(obs_t[:, _IDX_COMFORT_NOW] > 0.5)),
@@ -320,7 +328,7 @@ def validate_and_summarize_dataset(
             "ahu_stops": int(np.count_nonzero(ahu_on[:-1] & ~ahu_on[1:])),
             "plant_starts": int(np.count_nonzero(~plant_on[:-1] & plant_on[1:])),
             "plant_stops": int(np.count_nonzero(plant_on[:-1] & ~plant_on[1:])),
-            **equipment,
+            **valid_equipment,
         }
         for name, count in operation.items():
             operating_counts[name] = operating_counts.get(name, 0) + count
@@ -472,6 +480,8 @@ def validate_official_expert_dataset(dataset_dir: Path) -> dict[str, Any]:
         if any(type(audit.get(key)) is not int or not 0 <= audit[key] <= spec["episode_steps"]
                for key in ("heating_steps", "mechanical_cooling_steps")):
             raise DatasetValidationError(f"Missing or invalid equipment counts in {row['episode_id']}.")
+        if "mechanical_cooling_audited_steps" in audit and audit["mechanical_cooling_audited_steps"] != spec["episode_steps"]:
+            raise DatasetValidationError(f"Invalid cooling audit denominator in {row['episode_id']}.")
     report = validate_and_summarize_dataset(dataset_dir)
     total_steps = spec["expected_episodes"] * spec["episode_steps"]
     if report["total_transitions"] != total_steps:
@@ -482,7 +492,7 @@ def validate_official_expert_dataset(dataset_dir: Path) -> dict[str, Any]:
     if not (
         0 < op["occupied_steps"] < total_steps and 0 < op["comfort_mode_steps"] < total_steps
         and all(0 < value < 1 for value in rates.values())
-        and all(op[key] > 0 for key in (
+        and all(op.get(key, 0) > 0 for key in (
             "heating_steps", "mechanical_cooling_steps", "ahu_starts", "ahu_stops",
             "plant_starts", "plant_stops",
         ))

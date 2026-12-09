@@ -35,6 +35,23 @@ class WrapperError(RuntimeError):
     """Raised on lifecycle violations (e.g., stepping before reset or after episode end)."""
 
 
+def _equipment_energy_for_audit(reward_info: Any) -> dict[str, float]:
+    """Summarize signed HVAC telemetry using the simulator's cost convention."""
+    return {
+        "cooling_w": sum(
+            abs(float(ahu.air_conditioning_electrical_energy_rate))
+            for ahu in reward_info.air_handler_reward_infos.values()
+        ),
+        "heating_w": sum(
+            float(boiler.natural_gas_heating_energy_rate)
+            for boiler in reward_info.boiler_reward_infos.values()
+        ) + sum(
+            max(0.0, float(pump.electricity_heating_energy_rate))
+            for pump in reward_info.heat_pump_reward_infos.values()
+        ),
+    }
+
+
 class SmartBuildingMLRLEnv:
     """Thin, zero-modification ML/RL wrapper around ``HybridActionEnvironment``."""
 
@@ -298,19 +315,7 @@ class SmartBuildingMLRLEnv:
                 "total_cost": c_loss + e_cost + g_cost,
             }
             # Audit only. These simulator outcomes never enter model features.
-            equipment_energy = {
-                "cooling_w": sum(
-                    float(ahu.air_conditioning_electrical_energy_rate)
-                    for ahu in ri.air_handler_reward_infos.values()
-                ),
-                "heating_w": sum(
-                    float(boiler.natural_gas_heating_energy_rate)
-                    for boiler in ri.boiler_reward_infos.values()
-                ) + sum(
-                    float(pump.electricity_heating_energy_rate)
-                    for pump in ri.heat_pump_reward_infos.values()
-                ),
-            }
+            equipment_energy = _equipment_energy_for_audit(ri)
 
         # Causal transition alignment: o_{t+1} receives a_t as its previous action.
         next_obs = self.obs_extractor.extract(raw_next_obs, prev_action=structured_action)

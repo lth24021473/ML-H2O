@@ -591,6 +591,7 @@ def collect_single_episode(
         "equipment_energy_audit": {
             "heating_steps": heating_steps,
             "mechanical_cooling_steps": cooling_steps,
+            "mechanical_cooling_audited_steps": T,
         },
     }
     return traj, ep_meta

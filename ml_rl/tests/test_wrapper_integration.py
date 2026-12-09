@@ -19,7 +19,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from ml_rl.envs.representation import D_AHU, D_GLOBAL, D_PLANT, D_ZONE
-from ml_rl.envs.wrapper import SmartBuildingMLRLEnv, WrapperError
+from ml_rl.envs.wrapper import SmartBuildingMLRLEnv, WrapperError, _equipment_energy_for_audit
 from submissions.registry import load_policy_class
 
 ALL_PUBLIC_BUILDINGS = (
@@ -33,6 +33,16 @@ ALL_PUBLIC_BUILDINGS = (
 
 
 class WrapperIntegrationTests(unittest.TestCase):
+    def test_equipment_audit_counts_signed_cooling_as_energy_consumption(self):
+        from smart_buildings.smart_control.proto.smart_control_reward_pb2 import RewardInfo
+
+        reward_info = RewardInfo()
+        reward_info.air_handler_reward_infos["ahu1"].air_conditioning_electrical_energy_rate = -320.0
+        reward_info.air_handler_reward_infos["ahu2"].air_conditioning_electrical_energy_rate = -80.0
+        reward_info.boiler_reward_infos["boiler"].natural_gas_heating_energy_rate = 500.0
+        reward_info.heat_pump_reward_infos["cooler"].electricity_heating_energy_rate = -120.0
+        self.assertEqual(_equipment_energy_for_audit(reward_info), {"cooling_w": 400.0, "heating_w": 500.0})
+
     def test_strict_final_ood_is_refused_by_default(self):
         with self.assertRaises(WrapperError):
             SmartBuildingMLRLEnv(building="building_ood_9502", weather="fairbanks_3")
