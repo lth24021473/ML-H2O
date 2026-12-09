@@ -1,0 +1,28 @@
+# Default experimental parameters for the independent ML/RL research track.
+schema_version: 1
+
+seeds:
+  random_seed: 42
+  occupancy_seed: 17321
+  secondary_occupancy_seeds: [49157, 77777]
+
+episodes:
+  smoke_steps: 288           # 1 day (sanity check only, never for ranking)
+  fast_dev_steps: 2016       # 7 days (fast screening only, never compare to 30-day scores)
+  validation_steps: 2016     # 7 days for tuning; 8640 for final candidate validation
+  full_official_steps: 8640  # 30 days (official competition episode length)
+
+execution:
+  workers: 1                 # Default safe single-worker mode for 16 GB RAM host
+  max_safe_workers: 1        # Do not raise without empirical RAM headroom verification
+  min_available_ram_mb: 250  # Abort safely and preserve completed scenarios below this threshold
+  blas_threads: 1
+  results_root: results/ml_rl_experiments
+
+scoring:
+  # Official competition weights (read-only; simulator reward is never modified).
+  comfort_weight: 0.6
+  energy_weight: 0.2
+  carbon_weight: 0.2
+  metric: mae_against_zero_per_step_reward
+  lower_is_better: true

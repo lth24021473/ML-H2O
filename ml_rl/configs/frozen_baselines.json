@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "frozen_at_git_commit": "10b78cf0b9197eb365b5b0ec9357279833ec722f",
+  "purpose": "Immutable baseline references for independent ML/RL evaluation. Algorithms are frozen and independent of ongoing Physics-branch work.",
+  "benchmark_protocol": {
+    "occupancy_seed": 17321,
+    "random_seed": 42,
+    "fast_dev_steps": 2016,
+    "full_official_steps": 8640,
+    "workers": 1,
+    "simulator_modified": false,
+    "reward_modified": false
+  },
+  "baselines": {
+    "pid_water": {
+      "policy_id": "pid_water",
+      "source_type": "official_baseline",
+      "path": "smart_buildings/baselines/pid_plus.py",
+      "class_name": "PIDWaterResetPolicy",
+      "source_commit": "4ab46725e00868ed9f82b40c52d2fc975589ec25",
+      "source_sha256": "74b551b3089ce8c149054805036bf28b41fa4e979eb42b87fb202c4f215e8881",
+      "default_config": {},
+      "official_30x8640_score_from_baseline_returns": 0.054141
+    },
+    "v_7": {
+      "policy_id": "v_7",
+      "source_type": "registered_submission",
+      "path": "submissions/physics/adaptive_empc/v_7.py",
+      "class_name": "TransferPolicy",
+      "source_commit": "a8d8fae0c10f4925baaa3e54eff4c509e43550a6",
+      "source_sha256": "bb8f454f17874d2e4ee8c561061bc08660e0fc8db7d9e4ce182098f7ec3af4dd",
+      "default_config": {
+        "horizon": 5,
+        "hol_steps": 4,
+        "margin_min": 0.02,
+        "margin_max": 0.28
+      },
+      "official_30x8640_score": null
+    },
+    "v_9": {
+      "policy_id": "v_9",
+      "source_type": "registered_submission",
+      "path": "submissions/physics/adaptive_empc/v_9.py",
+      "class_name": "TransferPolicy",
+      "source_commit": "03ad2f44efa6fef92361c8bf82e962f614b7dfa4",
+      "source_sha256": "9a593619f5eb442345147d26df706311e9d2bb2facf1b53600b8527fe47c4ae2",
+      "default_config": {
+        "horizon": 5,
+        "hol_steps": 4,
+        "margin_min": 0.02,
+        "margin_max": 0.28,
+        "night_hours": 6.0,
+        "night_floor": 0.6,
+        "night_value_ratio": 1.2,
+        "night_economizer": 1,
+        "bank_floor": 0.6,
+        "bank_value_ratio": 1.2,
+        "bank_end_buffer_hours": 3.0
+      },
+      "official_30x8640_score": null
+    },
+    "v_10": {
+      "policy_id": "v_10",
+      "source_type": "registered_submission",
+      "path": "submissions/hybrid/physics_ml/v_10.py",
+      "class_name": "TransferPolicy",
+      "source_commit": "8204bd82693a35eba335394192792783a969e4be",
+      "source_sha256": "c720967898b6ed9f608bd5854f2fe13ca2c2f9ef0027571025cf4aa433d1b165",
+      "default_config": {
+        "use_ml_oat": 1,
+        "oat_alpha": 1.0,
+        "oat_bank_only": 1,
+        "use_ml_res": 0,
+        "res_alpha": 0.5,
+        "use_ml_val": 0,
+        "val_alpha": 0.25,
+        "horizon": 5,
+        "hol_steps": 4,
+        "margin_min": 0.02,
+        "margin_max": 0.28,
+        "night_hours": 6.0,
+        "night_floor": 0.6,
+        "night_value_ratio": 1.2,
+        "night_economizer": 1,
+        "bank_floor": 0.6,
+        "bank_value_ratio": 1.2,
+        "bank_end_buffer_hours": 3.0
+      },
+      "official_30x8640_score": null
+    }
+  }
+}

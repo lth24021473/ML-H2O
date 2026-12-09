@@ -1,0 +1,55 @@
+# `ml_rl/` — Independent ML/RL Research Track
+
+Thư mục này chứa hạ tầng nghiên cứu độc lập cho hướng **Machine Learning & Reinforcement Learning** trong cuộc thi **NeurIPS 2026 Smart Buildings Foundation Model Competition** (tách biệt hoàn toàn với pipeline `ml/` cũ của V8/V10 và nhánh Physics).
+
+## 1. Cấu trúc hiện tại (Task 0.2)
+
+```text
+ml_rl/
+├── __init__.py
+├── README.md
+├── configs/
+│   ├── experiment_defaults.yaml   # Tham số chuẩn, seed, ngưỡng an toàn RAM
+│   ├── splits.yaml                # Phân chia 6 tầng dữ liệu + kiểm soát chống rò rỉ
+│   └── frozen_baselines.json      # Khóa mốc pid_water, v_7, v_9, v_10 (SHA-256 + commit)
+├── experiments/
+│   ├── __init__.py
+│   └── logger.py                  # ExperimentLogger tái lập, không ghi đè, hỗ trợ resume
+├── eval/
+│   ├── __init__.py
+│   ├── splits.py                  # Trình nạp split, kiểm tra data leakage đa chiều
+│   └── benchmark.py               # Benchmark 1-worker theo dõi peak RAM, hỗ trợ resume
+└── tests/
+    ├── __init__.py
+    ├── test_logger.py
+    ├── test_splits_leakage.py
+    ├── test_resume_benchmark.py
+    └── test_frozen_baselines.py
+```
+
+## 2. Quy chuẩn 6 tầng tập dữ liệu (`configs/splits.yaml`)
+
+1. **`training_set`** (20 kịch bản công khai trên `b1, b2, b4, b5`; dải seed procedural `1000..1999` dành cho mở rộng): Dùng để thu thập dữ liệu offline và huấn luyện model.
+2. **`fast_dev`** (4 kịch bản × 2.016 bước = 7 ngày trên `b7, b8`, phủ 4 khí hậu: lạnh, nóng khô, nóng ẩm, chuyển mùa): Sàng lọc nhanh. **Không bao giờ dùng làm final test hay so sánh trực tiếp với điểm 30 ngày.**
+3. **`validation_set`** (10 kịch bản trên `b7, b8`, tách biệt 100% về tòa nhà và cửa sổ thời tiết so với `training_set`): Chọn mô hình và tinh chỉnh hyperparameter.
+4. **`dev_ood`** (6 kịch bản tách rõ 3 trục: `building_generalization`, `weather_generalization`, `combined_generalization` với seed `5101..5102` + `minneapolis`): Chẩn đoán khả năng tổng quát hóa trong lúc phát triển.
+5. **`strict_final_ood`** (8 kịch bản khóa cứng với seed `9501..9504` + dải thời tiết không trùng bất kỳ tập nào khác): **Tuyệt đối không dùng để train hay tune.** Chỉ chạy ở mốc nghiệm thu cuối.
+6. **`full_official_training_benchmark`** (30 kịch bản × 8.640 bước khớp `smart_buildings/training_set.yaml`): Điểm benchmark đầy đủ so sánh với `score_leaderboard.py`.
+
+Thiết bị **ASHP** (`AirSourceHeatPump`) được tách riêng vào `stress_tests.ashp_plant_shift` vì `scenario_generator.py` chính thức chỉ sinh `Boiler`.
+
+## 3. Chạy nhanh
+
+```bash
+# Kiểm tra toàn bộ unit tests của ml_rl/
+python -m unittest discover -s ml_rl/tests -p "test_*.py" -v
+
+# Chạy Fast Development Benchmark (1 worker, hỗ trợ --resume)
+python -m ml_rl.eval.benchmark \
+    --experiment-id fast_dev_baselines_v1 \
+    --split fast_dev \
+    --policies pid_water v_7 v_9 v_10 \
+    --steps 2016 \
+    --workers 1 \
+    --output-dir results/ml_rl_experiments/fast_dev_baselines_v1
+```

@@ -1,0 +1,181 @@
+# Six-tier experimental data-split manifest for ML/RL research.
+#
+# Strict isolation guarantees:
+# - Training and Validation are strictly disjoint by building AND weather strip.
+# - Fast Dev is a 4-climate subset of Validation (screening only, never final test).
+# - Dev OOD and Strict Final OOD use disjoint procedural building seeds AND disjoint
+#   weather time windows (verified by ml_rl/eval/splits.py leakage checks).
+# - Strict Final OOD is locked for final reporting ONLY (never used for training,
+#   model selection, or hyperparameter tuning).
+# - ASHP is tracked separately as an out-of-official-distribution stress test because
+#   smart_buildings/smart_control/utils/scenario_generator.py only instantiates Boiler.
+
+schema_version: 1
+episode_duration_days: 30
+weather_buffer_days: 1
+
+reserved_seed_blocks:
+  shipped_training_buildings: [0, 1, 3001, 4007]
+  shipped_validation_buildings: [8, 9008]
+  procedural_training_range: [1000, 1999]
+  dev_ood_procedural_seeds: [5101, 5102]
+  strict_final_ood_procedural_seeds: [9501, 9502, 9503, 9504]
+
+procedural_buildings:
+  building_ood_5101:
+    split: dev_ood
+    seed: 5101
+    batch_material_seed: 5100
+    batch_index: 0
+    batch_size: 2
+    building_shape: composite
+  building_ood_5102:
+    split: dev_ood
+    seed: 5102
+    batch_material_seed: 5100
+    batch_index: 1
+    batch_size: 2
+    building_shape: composite
+  building_ood_9501:
+    split: strict_final_ood
+    seed: 9501
+    batch_material_seed: 9500
+    batch_index: 0
+    batch_size: 4
+    building_shape: composite
+  building_ood_9502:
+    split: strict_final_ood
+    seed: 9502
+    batch_material_seed: 9500
+    batch_index: 1
+    batch_size: 4
+    building_shape: composite
+  building_ood_9503:
+    split: strict_final_ood
+    seed: 9503
+    batch_material_seed: 9500
+    batch_index: 2
+    batch_size: 4
+    building_shape: composite
+  building_ood_9504:
+    split: strict_final_ood
+    seed: 9504
+    batch_material_seed: 9500
+    batch_index: 3
+    batch_size: 4
+    building_shape: composite
+
+splits:
+  training_set:
+    purpose: "Offline dataset collection and policy training (4 public buildings; expandable via reserved procedural seeds 1000..1999)."
+    allowed_for_training: true
+    allowed_for_tuning: true
+    is_final_test: false
+    default_steps: 8640
+    scenarios:
+      - {building: building_train_1, weather: atlanta_2, climate: transitional}
+      - {building: building_train_1, weather: denver_7, climate: transitional}
+      - {building: building_train_1, weather: fairbanks_1, climate: cold}
+      - {building: building_train_1, weather: phoenix_5, climate: hot_dry}
+      - {building: building_train_1, weather: singapore_8, climate: hot_humid}
+      - {building: building_train_2, weather: atlanta_3, climate: transitional}
+      - {building: building_train_2, weather: denver_8, climate: cold}
+      - {building: building_train_2, weather: fairbanks_2, climate: cold}
+      - {building: building_train_2, weather: phoenix_6, climate: hot_dry}
+      - {building: building_train_2, weather: singapore_1, climate: hot_humid}
+      - {building: building_train_4, weather: atlanta_5, climate: hot_humid}
+      - {building: building_train_4, weather: denver_2, climate: cold}
+      - {building: building_train_4, weather: fairbanks_4, climate: transitional}
+      - {building: building_train_4, weather: phoenix_8, climate: transitional}
+      - {building: building_train_4, weather: singapore_3, climate: hot_humid}
+      - {building: building_train_5, weather: atlanta_6, climate: hot_humid}
+      - {building: building_train_5, weather: denver_3, climate: transitional}
+      - {building: building_train_5, weather: fairbanks_5, climate: transitional}
+      - {building: building_train_5, weather: phoenix_1, climate: transitional}
+      - {building: building_train_5, weather: singapore_4, climate: hot_humid}
+
+  fast_dev:
+    purpose: "Rapid 7-day (2016-step) screening across 4 representative climates on held-out validation buildings (b7, b8). Never used as final test or equated to 30-day scores."
+    allowed_for_training: false
+    allowed_for_tuning: true
+    is_final_test: false
+    subset_of: validation_set
+    default_steps: 2016
+    scenarios:
+      - {building: building_train_8, weather: fairbanks_8, climate: cold, temp_7d_c: [-16.7, 0.6]}
+      - {building: building_train_8, weather: phoenix_4, climate: hot_dry, temp_7d_c: [25.0, 42.2]}
+      - {building: building_train_7, weather: singapore_6, climate: hot_humid, temp_7d_c: [24.0, 32.6]}
+      - {building: building_train_7, weather: atlanta_8, climate: transitional, temp_7d_c: [2.5, 20.0]}
+
+  validation_set:
+    purpose: "Model selection and hyperparameter tuning on 2 unseen public buildings (building_train_7, building_train_8) with weather strips disjoint from Training."
+    allowed_for_training: false
+    allowed_for_tuning: true
+    is_final_test: false
+    default_steps: 8640
+    scenarios:
+      - {building: building_train_7, weather: atlanta_8, climate: transitional}
+      - {building: building_train_7, weather: denver_5, climate: hot_dry}
+      - {building: building_train_7, weather: fairbanks_7, climate: cold}
+      - {building: building_train_7, weather: phoenix_3, climate: hot_dry}
+      - {building: building_train_7, weather: singapore_6, climate: hot_humid}
+      - {building: building_train_8, weather: atlanta_1, climate: transitional}
+      - {building: building_train_8, weather: denver_6, climate: hot_dry}
+      - {building: building_train_8, weather: fairbanks_8, climate: cold}
+      - {building: building_train_8, weather: phoenix_4, climate: hot_dry}
+      - {building: building_train_8, weather: singapore_7, climate: hot_humid}
+
+  dev_ood:
+    purpose: "Development OOD diagnostics separating building, weather, and combined generalization. May guide architecture/regularization analysis, never used as final test."
+    allowed_for_training: false
+    allowed_for_tuning: false
+    is_final_test: false
+    default_steps: 2016
+    scenarios:
+      # Axis 1: Unseen procedural buildings x seen stations (unused non-overlapping strips)
+      - {building: building_ood_5101, weather: denver_1, generalization_axis: building_generalization, climate: cold}
+      - {building: building_ood_5102, weather: phoenix_2, generalization_axis: building_generalization, climate: transitional}
+      # Axis 2: Seen/val buildings x unseen station (minneapolis)
+      - {building: building_train_7, weather: minneapolis_1, generalization_axis: weather_generalization, climate: cold}
+      - {building: building_train_8, weather: minneapolis_5, generalization_axis: weather_generalization, climate: hot_humid}
+      # Axis 3: Unseen procedural buildings x unseen station (minneapolis)
+      - {building: building_ood_5101, weather: minneapolis_2, generalization_axis: combined_generalization, climate: cold}
+      - {building: building_ood_5102, weather: minneapolis_6, generalization_axis: combined_generalization, climate: hot_humid}
+
+  strict_final_ood:
+    purpose: "LOCKED final out-of-distribution test manifest. Strictly forbidden for training, model selection, or hyperparameter tuning. Evaluated only at milestone freeze."
+    allowed_for_training: false
+    allowed_for_tuning: false
+    is_final_test: true
+    locked: true
+    default_steps: 8640
+    scenarios:
+      # Axis 1: Building generalization (4 unseen procedural buildings x unused strips of competition stations)
+      - {building: building_ood_9501, weather: fairbanks_3, generalization_axis: building_generalization, climate: cold}
+      - {building: building_ood_9502, weather: phoenix_7, generalization_axis: building_generalization, climate: hot_dry}
+      - {building: building_ood_9503, weather: singapore_5, generalization_axis: building_generalization, climate: hot_humid}
+      - {building: building_ood_9504, weather: atlanta_7, generalization_axis: building_generalization, climate: transitional}
+      # Axis 2: Weather generalization (val buildings x unused minneapolis strips disjoint from dev_ood)
+      - {building: building_train_7, weather: minneapolis_3, generalization_axis: weather_generalization, climate: transitional}
+      - {building: building_train_8, weather: minneapolis_7, generalization_axis: weather_generalization, climate: transitional}
+      # Axis 3: Combined generalization (unseen procedural buildings x unseen minneapolis strips)
+      - {building: building_ood_9501, weather: minneapolis_4, generalization_axis: combined_generalization, climate: transitional}
+      - {building: building_ood_9502, weather: minneapolis_8, generalization_axis: combined_generalization, climate: cold}
+
+  full_official_training_benchmark:
+    purpose: "Official 30-scenario x 8640-step public benchmark matching smart_buildings/training_set.yaml and score_leaderboard.py."
+    allowed_for_training: false
+    allowed_for_tuning: false
+    is_final_test: false
+    source_manifest: smart_buildings/training_set.yaml
+    default_steps: 8640
+    expected_scenarios: 30
+
+stress_tests:
+  ashp_plant_shift:
+    purpose: "Separate plant-equipment stress test (Air-Source Heat Pump instead of gas Boiler). Excluded from official-distribution OOD score because scenario_generator.py only instantiates Boiler."
+    out_of_official_distribution: true
+    equipment_override: AirSourceHeatPump
+    reference_scenarios:
+      - {building: building_ood_9503, weather: minneapolis_4}
+      - {building: building_ood_9504, weather: minneapolis_8}
