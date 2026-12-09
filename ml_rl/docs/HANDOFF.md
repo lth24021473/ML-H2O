@@ -11,7 +11,7 @@
 - **Branch:** `ML_RL`, remote `origin/ML_RL`.
 - **Checkpoint tiếp quản:** `c47b4da9d4b0f448bb95db3ae2aec72a7f2d00d5`. Task 0.1–0.4 đã có evidence và được kiểm tra lại bằng regression suite.
 - **Task hiện tại:** **Task 1.1 — Official Expert Dataset Collection**, contract v3. Lượt ở `4789d46` dừng sau một episode lỗi giải mã occupancy và được cách ly tại `results/ml_rl_datasets/diagnostics/train_bc_v9_7d_contract_v2/`.
-- **Tiến trình và checkpoint:** Lượt chính thức bắt đầu 01:30:52 ngày 2026-12-10 (UTC+7) từ `9d1bf19`. Sau khi sửa dấu của telemetry làm lạnh, tiếp tục bằng `--preset expert_7d --resume`. Các NPZ đã xác minh được giữ nguyên. Xem PID đang chạy, `results/ml_rl_datasets/train_bc_v9_7d/manifest.json`, `records/` và `collection.log` trước khi chạy resume để tránh trùng tiến trình.
+- **Tiến trình và checkpoint:** Lượt chính thức bắt đầu 01:30:52 ngày 2026-12-10 (UTC+7) từ `9d1bf19`. Lượt resume sau khi sửa telemetry bắt đầu 01:51:57 từ `7c3b7f3`, PID worker `26324` lúc kiểm tra. Validator streaming xác minh **10/20 episode, 20.160 transitions**. Xem PID hiện tại, `results/ml_rl_datasets/train_bc_v9_7d/manifest.json`, `records/` và `collection.log` trước khi chạy `--preset expert_7d --resume`.
 - **Dữ liệu local hiện có trong `results/` (`.gitignore`d, không đẩy lên Git):**
   - `results/ml_rl_experiments/task02_fast_dev_baselines/` — 16/16 Fast Dev baselines (đã chốt evidence tại `ml_rl/eval/evidence/task02_fast_dev_baselines.json`).
   - `results/ml_rl_datasets/pilot_train_v04/` — 5/5 pilot episodes × 288 bước (đã chốt evidence tại `ml_rl/eval/evidence/task04_pilot_dataset_evidence.json`).
