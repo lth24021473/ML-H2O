@@ -2,16 +2,24 @@
 
 Thư mục này chứa hạ tầng nghiên cứu độc lập cho hướng **Machine Learning & Reinforcement Learning** trong cuộc thi **NeurIPS 2026 Smart Buildings Foundation Model Competition** (tách biệt hoàn toàn với pipeline `ml/` cũ của V8/V10 và nhánh Physics).
 
-## 1. Cấu trúc hiện tại (Task 0.2 – 0.3)
+## 1. Cấu trúc hiện tại (Task 0.2 – 0.4)
 
 ```text
 ml_rl/
 ├── __init__.py
 ├── README.md
 ├── configs/
+│   ├── collection_defaults.yaml   # Cấu hình thu thập offline dataset, ngưỡng RAM động, pilot preset
 │   ├── experiment_defaults.yaml   # Tham số chuẩn, seed, ngưỡng an toàn RAM
 │   ├── splits.yaml                # Phân chia 6 tầng dữ liệu + kiểm soát chống rò rỉ
 │   └── frozen_baselines.json      # Khóa mốc pid_water, v_7, v_9, v_10 (SHA-256 + commit)
+├── data/
+│   ├── __init__.py
+│   ├── schema.py                  # EpisodeTrajectory (T+1 obs, T actions/outcomes), kiểm tra căn chỉnh
+│   ├── storage.py                 # Lưu NPZ nén zero-pickle, atomic write, SHA-256 & manifest resume
+│   ├── collector.py               # Thu thập 1-worker, teacher governance, controlled exploration
+│   ├── validator.py               # Xác minh toàn vẹn, chống rò rỉ & thống kê phân phối dataset
+│   └── dataset.py                 # Trình đọc streaming (không load hết vào RAM), padded & graph batching
 ├── docs/
 │   └── FEATURE_AND_ACTION_CONTRACT.md  # Đặc tả Feature Contract, Action Codec & Wrapper
 ├── envs/
@@ -25,7 +33,8 @@ ml_rl/
 ├── eval/
 │   ├── __init__.py
 │   ├── evidence/
-│   │   └── task02_fast_dev_baselines.json  # Bằng chứng tổng hợp Fast Dev 4x7d
+│   │   ├── task02_fast_dev_baselines.json  # Bằng chứng tổng hợp Fast Dev 4x7d
+│   │   └── task04_pilot_dataset_evidence.json  # Bằng chứng pilot collection 5x288
 │   ├── splits.py                  # Trình nạp split, kiểm tra leakage & sinh procedural
 │   └── benchmark.py               # Benchmark 1-worker theo dõi peak RAM, hỗ trợ resume
 └── tests/
@@ -35,7 +44,12 @@ ml_rl/
     ├── test_resume_benchmark.py
     ├── test_frozen_baselines.py
     ├── test_representation_and_codec.py
-    └── test_wrapper_integration.py
+    ├── test_wrapper_integration.py
+    ├── test_dataset_schema.py
+    ├── test_dataset_storage.py
+    ├── test_dataset_collector.py
+    ├── test_dataset_leakage.py
+    └── test_dataset_integration.py
 ```
 
 ## 2. Quy chuẩn 6 tầng tập dữ liệu (`configs/splits.yaml`)

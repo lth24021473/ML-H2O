@@ -1,0 +1,59 @@
+# Default configuration for reproducible offline dataset collection (Task 0.4).
+schema_version: 1
+
+teachers:
+  # Only pure-physics frozen teachers with zero learned weights are permitted.
+  # Legacy v_8 / v_10 are explicitly disallowed because their OAT Ridge weights
+  # were fitted on weather strips overlapping dev_ood and strict_final_ood.
+  primary_bc_teacher: v_9
+  allowed_teachers: [v_9, v_7, pid_water]
+  disallowed_teachers: [v_8, v_10, v8_ml, v10_phys, v10_oat, v10_oat_bank, v10_res, v10_val, v10_all]
+
+splits:
+  # Only training_set (and registered procedural training buildings in seed block 1000..1999)
+  # are eligible for offline training dataset collection.
+  allowed_splits: [training_set]
+  forbidden_splits: [fast_dev, validation_set, dev_ood, strict_final_ood]
+  procedural_training_seed_range: [1000, 1999]
+
+execution:
+  workers: 1
+  random_seed: 42
+  occupancy_seed: 17321
+  storage_format: npz_compressed
+  allow_pickle: false
+  datasets_root: results/ml_rl_datasets
+  # Building-size-aware RAM safety thresholds (MiB), calibrated from Task 0.3 measurements:
+  # b8 (30z) ~433 MB, b2 (85z) ~735 MB, building_ood_5101 (101z) ~1854 MB.
+  ram_safety:
+    default_min_avail_ram_mb: 700
+    large_zone_threshold: 65
+    large_min_avail_ram_mb: 1100
+    xlarge_zone_threshold: 90
+    xlarge_min_avail_ram_mb: 2100
+
+exploration:
+  # Disabled by default for expert Behavior Cloning datasets.
+  enabled: false
+  dataset_kind: expert
+  ou_theta: 0.25
+  max_action_delta: 0.35
+  discrete_flip_prob: 0.0
+  noise_std:
+    ahu_temp: 0.0
+    ahu_pressure: 0.0
+    ahu_recirc: 0.0
+    plant_water: 0.0
+    plant_dp: 0.0
+    zone_damper: 0.0
+    zone_reheat: 0.0
+
+pilot_preset:
+  dataset_id: pilot_train_v04
+  episode_steps: 288
+  scenarios:
+    - {building: building_train_1, weather: fairbanks_1, teacher: v_9, climate: cold}
+    - {building: building_train_1, weather: phoenix_5, teacher: v_9, climate: hot_dry}
+    - {building: building_train_4, weather: singapore_3, teacher: v_9, climate: hot_humid}
+    - {building: building_train_5, weather: denver_3, teacher: v_9, climate: transitional}
+    - {building: building_train_1, weather: fairbanks_1, teacher: v_7, climate: cold}

@@ -39,12 +39,12 @@ class WrapperIntegrationTests(unittest.TestCase):
 
     def test_direct_config_dir_alias_cannot_bypass_strict_final_ood(self):
         with tempfile.TemporaryDirectory() as tmp:
-            # Case 1: Renamed directory carrying a locked strict_final_ood weather window (fairbanks_3: 2023-03-01)
+            # Case 1: Renamed directory carrying a locked strict_final_ood weather window (fairbanks_3: 2023-03-26)
             alias_dir_1 = Path(tmp) / "fake_train_building" / "fake_weather"
             alias_dir_1.mkdir(parents=True)
             (alias_dir_1 / "config.gin").write_text(
                 "weather_csv_path = 'smart_buildings/weather/csv/fairbanks.csv'\n"
-                "start_timestamp = '2023-03-01 06:00'\n"
+                "start_timestamp = '2023-03-26 06:00'\n"
                 "num_days_in_episode = 30\n",
                 encoding="utf-8",
             )

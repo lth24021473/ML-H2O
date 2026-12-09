@@ -1,0 +1,249 @@
+{
+  "passed": true,
+  "dataset_id": "pilot_train_v04",
+  "dataset_kind": "expert",
+  "schema_version": 1,
+  "manifest_sha256": "1ef24e3407392f829831c3e334959e24e63d2a2e31c1a19cc0cdfa6fbb3042c8",
+  "feature_contract_sha256": "be3d4e2a2ac9e278290f41725deb2ff42e39e9cc63b3234d0d9c6cac7ab8bed1",
+  "simulator_fingerprint": "3efd0834e98e744293f927d8edeb8eda252e81f872b1ece4e7f269570639d40c",
+  "splits_manifest_sha256": "ef3398b049ecb55f50c80a7876a81a00221f34b72b462abe7e2f695a37cbb99b",
+  "validated_episodes": 5,
+  "total_transitions": 1440,
+  "total_ahu_samples": 7488,
+  "total_zone_samples": 72000,
+  "discrete_balance": {
+    "ahu_on_rate": 0.012821,
+    "ahu_off_rate": 0.987179,
+    "plant_on_rate": 0.010417,
+    "plant_off_rate": 0.989583
+  },
+  "continuous_action_stats": {
+    "ahu_supply_air_temp": {
+      "mean": 0.99373,
+      "std": 0.110803,
+      "min": -1.0,
+      "p05": 1.0,
+      "p50": 1.0,
+      "p95": 1.0,
+      "max": 1.0,
+      "boundary_frac": 0.999599
+    },
+    "ahu_static_pressure": {
+      "mean": -0.997165,
+      "std": 0.02668,
+      "min": -1.0,
+      "p05": -1.0,
+      "p50": -1.0,
+      "p95": -1.0,
+      "max": -0.214034,
+      "boundary_frac": 0.987179
+    },
+    "ahu_recirculation": {
+      "mean": 0.4,
+      "std": 0.0,
+      "min": 0.4,
+      "p05": 0.4,
+      "p50": 0.4,
+      "p95": 0.4,
+      "max": 0.4,
+      "boundary_frac": 0.0
+    },
+    "plant_supply_water_temp": {
+      "mean": -0.973656,
+      "std": 0.215225,
+      "min": -1.0,
+      "p05": -1.0,
+      "p50": -1.0,
+      "p95": -1.0,
+      "max": 1.0,
+      "boundary_frac": 0.991667
+    },
+    "plant_differential_pressure": {
+      "mean": -0.993239,
+      "std": 0.088445,
+      "min": -1.0,
+      "p05": -1.0,
+      "p50": -1.0,
+      "p95": -1.0,
+      "max": 1.0,
+      "boundary_frac": 0.990972
+    },
+    "zone_damper": {
+      "mean": -0.990562,
+      "std": 0.101248,
+      "min": -1.0,
+      "p05": -1.0,
+      "p50": -1.0,
+      "p95": -1.0,
+      "max": 1.0,
+      "boundary_frac": 0.987583
+    },
+    "zone_reheat": {
+      "mean": -0.991979,
+      "std": 0.09191,
+      "min": -1.0,
+      "p05": -1.0,
+      "p50": -1.0,
+      "p95": -1.0,
+      "max": 1.0,
+      "boundary_frac": 0.990944
+    }
+  },
+  "reward_and_cost_stats": {
+    "mean_benchmark_score": 0.00106081,
+    "mean_comfort_loss": 3.41e-06,
+    "mean_energy_cost": 0.00036416,
+    "mean_carbon_cost": 0.00069324,
+    "p95_comfort_loss": 0.0,
+    "comfort_violation_step_rate": 0.506944
+  },
+  "coverage": {
+    "by_climate_transitions": {
+      "cold": 576,
+      "hot_dry": 288,
+      "hot_humid": 288,
+      "transitional": 288
+    },
+    "by_teacher_transitions": {
+      "v_9": 1152,
+      "v_7": 288
+    },
+    "by_building": {
+      "building_train_1": {
+        "num_ahus": 4,
+        "num_zones": 39,
+        "episodes": 3,
+        "transitions": 864,
+        "total_bytes": 1354567,
+        "max_peak_ram_mb": 706.73
+      },
+      "building_train_4": {
+        "num_ahus": 6,
+        "num_zones": 54,
+        "episodes": 1,
+        "transitions": 288,
+        "total_bytes": 614316,
+        "max_peak_ram_mb": 706.73
+      },
+      "building_train_5": {
+        "num_ahus": 8,
+        "num_zones": 79,
+        "episodes": 1,
+        "transitions": 288,
+        "total_bytes": 909898,
+        "max_peak_ram_mb": 706.73
+      }
+    },
+    "comfort_mode_step_rate": 0.0,
+    "occupied_step_rate": 0.0
+  },
+  "resources": {
+    "total_artifact_bytes": 2878781,
+    "bytes_per_transition": 1999.15,
+    "total_runtime_seconds": 173.165,
+    "transitions_per_second": 8.316,
+    "max_peak_ram_mb": 706.73
+  },
+  "episodes": [
+    {
+      "episode_id": "building_train_1__fairbanks_1__v_9__expert__occ17321__r42",
+      "building": "building_train_1",
+      "weather": "fairbanks_1",
+      "climate": "cold",
+      "teacher_policy_id": "v_9",
+      "num_ahus": 4,
+      "num_zones": 39,
+      "episode_steps": 288,
+      "mean_benchmark_score": 0.00195758,
+      "mean_comfort_loss": 0.0,
+      "mean_energy_cost": 0.00057813,
+      "mean_carbon_cost": 0.00137945,
+      "ahu_on_rate": 0.0165,
+      "plant_on_rate": 0.0174,
+      "runtime_seconds": 32.837,
+      "peak_ram_mb": 558.62,
+      "artifact_size_bytes": 452340,
+      "trajectory_sha256": "7d0a9935bfa2d5a26caefd97e79fe299433442208408e8ea576f664e35cf11b9"
+    },
+    {
+      "episode_id": "building_train_1__phoenix_5__v_9__expert__occ17321__r42",
+      "building": "building_train_1",
+      "weather": "phoenix_5",
+      "climate": "hot_dry",
+      "teacher_policy_id": "v_9",
+      "num_ahus": 4,
+      "num_zones": 39,
+      "episode_steps": 288,
+      "mean_benchmark_score": 0.00042736,
+      "mean_comfort_loss": 0.0,
+      "mean_energy_cost": 0.0003511,
+      "mean_carbon_cost": 7.626e-05,
+      "ahu_on_rate": 0.0104,
+      "plant_on_rate": 0.0,
+      "runtime_seconds": 28.753,
+      "peak_ram_mb": 570.32,
+      "artifact_size_bytes": 449946,
+      "trajectory_sha256": "2a9ca969b59b9d45cd82b5dfc411f3dd229ca16175f8f9ef9186523f6ab1fc59"
+    },
+    {
+      "episode_id": "building_train_4__singapore_3__v_9__expert__occ17321__r42",
+      "building": "building_train_4",
+      "weather": "singapore_3",
+      "climate": "hot_humid",
+      "teacher_policy_id": "v_9",
+      "num_ahus": 6,
+      "num_zones": 54,
+      "episode_steps": 288,
+      "mean_benchmark_score": 0.0001176,
+      "mean_comfort_loss": 0.0,
+      "mean_energy_cost": 9.674e-05,
+      "mean_carbon_cost": 2.086e-05,
+      "ahu_on_rate": 0.0069,
+      "plant_on_rate": 0.0,
+      "runtime_seconds": 43.072,
+      "peak_ram_mb": 706.73,
+      "artifact_size_bytes": 614316,
+      "trajectory_sha256": "484f7940f3f05514dcd1581e77527cbce0a450a93f8a38407e343d4c20f58d05"
+    },
+    {
+      "episode_id": "building_train_5__denver_3__v_9__expert__occ17321__r42",
+      "building": "building_train_5",
+      "weather": "denver_3",
+      "climate": "transitional",
+      "teacher_policy_id": "v_9",
+      "num_ahus": 8,
+      "num_zones": 79,
+      "episode_steps": 288,
+      "mean_benchmark_score": 0.00084145,
+      "mean_comfort_loss": 1.705e-05,
+      "mean_energy_cost": 0.00021546,
+      "mean_carbon_cost": 0.00060894,
+      "ahu_on_rate": 0.0148,
+      "plant_on_rate": 0.0174,
+      "runtime_seconds": 40.805,
+      "peak_ram_mb": 706.73,
+      "artifact_size_bytes": 909898,
+      "trajectory_sha256": "864a7364c26928830ead77244b252865baf36b2ffaafb0ded52001673bd145f5"
+    },
+    {
+      "episode_id": "building_train_1__fairbanks_1__v_7__expert__occ17321__r42",
+      "building": "building_train_1",
+      "weather": "fairbanks_1",
+      "climate": "cold",
+      "teacher_policy_id": "v_7",
+      "num_ahus": 4,
+      "num_zones": 39,
+      "episode_steps": 288,
+      "mean_benchmark_score": 0.00196007,
+      "mean_comfort_loss": 0.0,
+      "mean_energy_cost": 0.00057937,
+      "mean_carbon_cost": 0.0013807,
+      "ahu_on_rate": 0.0165,
+      "plant_on_rate": 0.0174,
+      "runtime_seconds": 27.698,
+      "peak_ram_mb": 706.73,
+      "artifact_size_bytes": 452281,
+      "trajectory_sha256": "1f31a0cf4cdcfd077ce371a4e6334fa108bbd5bc7b3683a76089f9229a0c613a"
+    }
+  ]
+}
