@@ -15,9 +15,11 @@ if str(ROOT) not in sys.path:
 from submissions.registry import (
     DEFAULT_REGISTRY_PATH,
     RegistryError,
+    compute_sha256,
     discover_policy_map,
     list_policy_ids,
     load_policy_class,
+    load_policy_module,
     load_registry,
     resolve_policy_path,
     resolve_tuning_var,
@@ -171,6 +173,58 @@ class RegistryValidationTests(unittest.TestCase):
         self.assertEqual(build_v10.V9, resolve_policy_path("v_9"))
         self.assertEqual(build_v10.V8_ML, resolve_policy_path("v_8"))
         self.assertEqual(build_v10.OUTPUT, resolve_policy_path("v_10"))
+
+        # Every tuned V10 alias in POLICY_MAP must actually apply its own _TUNE config
+        expected_v10_tunes = {
+            "v10_phys": (0, 0, 0, 0),
+            "v10_oat": (1, 0, 0, 0),
+            "v10_oat_bank": (1, 0, 0, 1),
+            "v10_res": (0, 1, 0, 0),
+            "v10_val": (0, 0, 1, 0),
+            "v10_all": (1, 1, 1, 0),
+        }
+        for alias, (oat, res, val, bank_only) in expected_v10_tunes.items():
+            self.assertIn(alias, evaluate.POLICY_MAP)
+            cls = evaluate.POLICY_MAP[alias]
+            self.assertEqual(cls.name, alias)
+            mod = sys.modules[cls.__module__]
+            self.assertEqual(mod._TUNE["use_ml_oat"], oat, alias)
+            self.assertEqual(mod._TUNE["use_ml_res"], res, alias)
+            self.assertEqual(mod._TUNE["use_ml_val"], val, alias)
+            self.assertEqual(mod._TUNE["oat_bank_only"], bank_only, alias)
+
+        # Ensure default v_10 module was not mutated by loading aliases
+        v10_mod = sys.modules[evaluate.POLICY_MAP["v_10"].__module__]
+        self.assertEqual(v10_mod._TUNE["use_ml_oat"], 1)
+        self.assertEqual(v10_mod._TUNE["oat_bank_only"], 1)
+        self.assertEqual(v10_mod._TUNE["use_ml_res"], 0)
+        self.assertEqual(v10_mod._TUNE["use_ml_val"], 0)
+
+    def test_canonical_sha256_is_eol_independent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p_lf = Path(tmp) / "lf.py"
+            p_crlf = Path(tmp) / "crlf.py"
+            p_lf.write_bytes(b"line1\nline2\n")
+            p_crlf.write_bytes(b"line1\r\nline2\r\n")
+            self.assertEqual(compute_sha256(p_lf), compute_sha256(p_crlf))
+            self.assertNotEqual(
+                compute_sha256(p_lf, normalize_eol=False),
+                compute_sha256(p_crlf, normalize_eol=False),
+            )
+
+    def test_load_policy_module_applies_alias_tuning_without_env_leak(self):
+        import os
+
+        before = os.environ.get("V10_TUNE")
+        phys_mod = load_policy_module("v10_phys")
+        all_mod = load_policy_module("v10_all")
+        self.assertEqual(phys_mod._TUNE["use_ml_oat"], 0)
+        self.assertEqual(phys_mod._TUNE["use_ml_res"], 0)
+        self.assertEqual(phys_mod._TUNE["use_ml_val"], 0)
+        self.assertEqual(all_mod._TUNE["use_ml_oat"], 1)
+        self.assertEqual(all_mod._TUNE["use_ml_res"], 1)
+        self.assertEqual(all_mod._TUNE["use_ml_val"], 1)
+        self.assertEqual(os.environ.get("V10_TUNE"), before)
 
 
 if __name__ == "__main__":

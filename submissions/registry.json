@@ -4,7 +4,8 @@
     "Single source of truth for submission policy paths, metadata, hashes, and benchmark evidence.",
     "Local public-simulator results are NOT Kaggle leaderboard scores and must not be equated with them.",
     "No policy is labelled Best until a complete, comparable 30-scenario x 8640-step benchmark exists.",
-    "v_8 refers to the committed Hybrid Offline ML + Physics EMPC policy; v_8_mixing refers to the archived historical physics-only return-air mixing fix restored from git blob 2d604ed10a0034c01749d6d13e5e66ed5081e850."
+    "v_8 refers to the committed Hybrid Offline ML + Physics EMPC policy; v_8_mixing refers to the archived historical physics-only return-air mixing fix restored from git blob 2d604ed10a0034c01749d6d13e5e66ed5081e850.",
+    "source_sha256 is canonical LF-normalized SHA-256 (matching Git blobs across Windows/Linux/macOS); source_sha256_crlf is preserved for Windows historical manifest traceability."
   ],
   "best_trackers": {
     "best_physics": {
@@ -109,14 +110,15 @@
       "key_changes": "Initial 2R2C thermal state observer (T_air, T_mass) and short-horizon MPC.",
       "ml_weights": null,
       "tuning_env_var": "V1_TUNE",
-      "source_sha256": "7a541478f4846709d7ad960c77527fa53fa7c9a17171cbe8df79ad0d94fed126",
+      "source_sha256": "ee440cc3aaf5efb0debf36640bfd27c3c39604b48e0ff066a9f2c3c8a5ef192d",
       "source_commit": "eafc90b2176db05db53ec256f784408b5f0039a6",
       "status": "Archived",
       "benchmark_evidence": {
         "local_screening_b8_5x7d_seed17321": 0.03236303,
         "full_30x8640": null,
         "kaggle_public_lb": null
-      }
+      },
+      "source_sha256_crlf": "7a541478f4846709d7ad960c77527fa53fa7c9a17171cbe8df79ad0d94fed126"
     },
     {
       "id": "v_2",
@@ -127,14 +129,15 @@
       "key_changes": "Implicit 2R2C discretization; integrated electricity tariff, carbon intensity, and pump power into objective.",
       "ml_weights": null,
       "tuning_env_var": "V2_TUNE",
-      "source_sha256": "a59fd4bd92abfbfa2cf96ff5e0576138f4b56e5cfac1e737aafe61e5ffe244be",
+      "source_sha256": "4dd22347d3de2ff9f2c5f6eb0ffc44c89b47a40119f7a75b89aeda1fff3c9d16",
       "source_commit": "d601da244ec6099df157cacd89f28370a2fe0e70",
       "status": "Archived",
       "benchmark_evidence": {
         "local_screening_b8_5x7d_seed17321": 0.00823279,
         "full_30x8640": null,
         "kaggle_public_lb": null
-      }
+      },
+      "source_sha256_crlf": "a59fd4bd92abfbfa2cf96ff5e0576138f4b56e5cfac1e737aafe61e5ffe244be"
     },
     {
       "id": "v_3",
@@ -145,14 +148,15 @@
       "key_changes": "Retains hot-water tank temperature during active heating instead of draining early; adds tuning switches.",
       "ml_weights": null,
       "tuning_env_var": "V3_TUNE",
-      "source_sha256": "855fa5c3dd897a8777544df872106febc2143c24329e668923261acd20af0723",
+      "source_sha256": "d8492048d103dbb51046314db99a3d825f83cd8ac5e1708c134466355826a4e6",
       "source_commit": "78c3fa3d00670a4d7d68e555f297fd25ad954dcb",
       "status": "Archived",
       "benchmark_evidence": {
         "local_screening_b8_5x7d_seed17321": 0.00778181,
         "full_30x8640": null,
         "kaggle_public_lb": null
-      }
+      },
+      "source_sha256_crlf": "855fa5c3dd897a8777544df872106febc2143c24329e668923261acd20af0723"
     },
     {
       "id": "v_4",
@@ -163,14 +167,15 @@
       "key_changes": "Compensates 1-step observation lag via action history; multi-step closed-loop rollout with morning pre-conditioning.",
       "ml_weights": null,
       "tuning_env_var": "V4_TUNE",
-      "source_sha256": "ffc2ce9df9e3865410c6508663cb2657350fdbdbd6c8f415158dd49592f9b419",
+      "source_sha256": "989c4c65e644e01a3c85717b1406a1e1e8413c72bccc4389167b365eb141afb8",
       "source_commit": "78c3fa3d00670a4d7d68e555f297fd25ad954dcb",
       "status": "Archived",
       "benchmark_evidence": {
         "local_screening_b8_5x7d_seed17321": 0.00675653,
         "full_30x8640": null,
         "kaggle_public_lb": null
-      }
+      },
+      "source_sha256_crlf": "ffc2ce9df9e3865410c6508663cb2657350fdbdbd6c8f415158dd49592f9b419"
     },
     {
       "id": "v_5",
@@ -181,14 +186,15 @@
       "key_changes": "Inter-zone thermal adjacency graph from floorplan, regularized online RLS, error-adaptive comfort margin, analytical DSPR.",
       "ml_weights": null,
       "tuning_env_var": "V5_TUNE",
-      "source_sha256": "e6b8ce9fbfcb800bf4ff6bbcb9cb0a27e11c832548953404b35f43d9aad2f08c",
+      "source_sha256": "c576882dc5d51421aac8736b082122858943cfda1b03424ad3f6f4d0934ff647",
       "source_commit": "b92fd72853610e08eafe603fdc463b5c4e403ce1",
       "status": "Archived",
       "benchmark_evidence": {
         "local_screening_b8_5x7d_seed17321": 0.00670804,
         "full_30x8640": null,
         "kaggle_public_lb": null
-      }
+      },
+      "source_sha256_crlf": "e6b8ce9fbfcb800bf4ff6bbcb9cb0a27e11c832548953404b35f43d9aad2f08c"
     },
     {
       "id": "v_6",
@@ -199,14 +205,15 @@
       "key_changes": "Causal diurnal+trend OAT forecast, joint boiler/pump optimization, morning warm-up scheduling.",
       "ml_weights": null,
       "tuning_env_var": "V6_TUNE",
-      "source_sha256": "cbd3a2966695c8c1be798b849039797cf431af2d24367ea751c98e5efc26edc9",
+      "source_sha256": "3b429422ba1c99e70507267af41f4552d0d2999ba5302b02847b7a08f6c29ddc",
       "source_commit": "62b46873921121a7fb008b407b8c9c59c29a3bda",
       "status": "Archived",
       "benchmark_evidence": {
         "local_screening_b8_5x7d_seed17321": 0.00664211,
         "full_30x8640": null,
         "kaggle_public_lb": null
-      }
+      },
+      "source_sha256_crlf": "cbd3a2966695c8c1be798b849039797cf431af2d24367ea751c98e5efc26edc9"
     },
     {
       "id": "v_7",
@@ -217,7 +224,7 @@
       "key_changes": "Vectorized morning pre-conditioning, MPC candidate pruning (~2x speedup over v_6).",
       "ml_weights": null,
       "tuning_env_var": "V7_TUNE",
-      "source_sha256": "dd2d7744fa96b9be3d38e38815bae540d82059f7a0a7bd2d49628b083c1b1a53",
+      "source_sha256": "bb8f454f17874d2e4ee8c561061bc08660e0fc8db7d9e4ce182098f7ec3af4dd",
       "source_commit": "a8d8fae0c10f4925baaa3e54eff4c509e43550a6",
       "status": "Stable",
       "benchmark_evidence": {
@@ -225,7 +232,8 @@
         "local_holdout_b7_b8_4x7d": 0.00357495,
         "full_30x8640": null,
         "kaggle_public_lb": null
-      }
+      },
+      "source_sha256_crlf": "dd2d7744fa96b9be3d38e38815bae540d82059f7a0a7bd2d49628b083c1b1a53"
     },
     {
       "id": "v_8",
@@ -244,7 +252,7 @@
         }
       },
       "tuning_env_var": "V8_TUNE",
-      "source_sha256": "b14a28e58be50d273532186bf36983cc9d0b782b510df40ea4fbec27c4a4bdf1",
+      "source_sha256": "0b81b30294a9f312d02aab000ee1b337dbe0364eca810e9e67b9202928c91652",
       "source_commit": "167c0032e53b6bde56ec86eddfb38733c31bbb30",
       "status": "Archived",
       "benchmark_evidence": {
@@ -252,7 +260,8 @@
         "local_screening_b8_5x7d_seed17321": 0.00665455,
         "full_30x8640": null,
         "kaggle_public_lb": null
-      }
+      },
+      "source_sha256_crlf": "b14a28e58be50d273532186bf36983cc9d0b782b510df40ea4fbec27c4a4bdf1"
     },
     {
       "id": "v_9",
@@ -272,7 +281,8 @@
         "local_full_b8_3x30d_seed17321": 0.00567955,
         "full_30x8640": null,
         "kaggle_public_lb": null
-      }
+      },
+      "source_sha256_crlf": "6ef5f3f6008c0fdf0d3c96105462f8a2ad0e39473112b68a2e00b4bc1ecc8e94"
     },
     {
       "id": "v_10",
@@ -300,7 +310,8 @@
         "local_full_b8_2x30d_seed17321": 0.00594942,
         "full_30x8640": null,
         "kaggle_public_lb": null
-      }
+      },
+      "source_sha256_crlf": "4ed78a04b079b5ecb7d46c60af33da9e7bc0ffc48191865a00235eda539cdbb8"
     },
     {
       "id": "v_8_mixing",
@@ -311,7 +322,7 @@
       "key_changes": "Fixes return-air temperature mixing to use each candidate's selected zone airflow rather than previous-step airflow. Restored from local git dangling blob matching results/v8_mixing/manifest.json; distinct from Hybrid v_8 (V8-ML).",
       "ml_weights": null,
       "tuning_env_var": "V8_TUNE",
-      "source_sha256": "cc236fd9082cda7b726efe886061792cda895221041e08b77b16643224fece4e",
+      "source_sha256": "e821d1256e388b1c92ddfa77068ca30fafbfe50ab605ea03aecd3a93840cf4ad",
       "source_commit": "restored-from-git-blob:2d604ed10a0034c01749d6d13e5e66ed5081e850",
       "status": "Archived",
       "benchmark_evidence": {
@@ -319,7 +330,8 @@
         "local_full_b8_3x30d_seed17321": 0.00576325,
         "full_30x8640": null,
         "kaggle_public_lb": null
-      }
+      },
+      "source_sha256_crlf": "cc236fd9082cda7b726efe886061792cda895221041e08b77b16643224fece4e"
     },
     {
       "id": "v_9_bank",
@@ -330,14 +342,15 @@
       "key_changes": "Adds proactive occupied-hour outdoor-air cooling bank; verified behaviorally identical to promoted v_9.",
       "ml_weights": null,
       "tuning_env_var": "V9BANK_TUNE",
-      "source_sha256": "3ae16e5a8d3d162430a8ee67f0f87c36fe6adadbf5b77f62f86c1ff9c00288ae",
+      "source_sha256": "1ab4a6e28692444f8ff134a14901cf6d568144675186aea1ec9e6ced40e05643",
       "source_commit": "8204bd82693a35eba335394192792783a969e4be",
       "status": "Archived",
       "benchmark_evidence": {
         "local_dev_b8_5x7d_seed17321": 0.00661908,
         "full_30x8640": null,
         "kaggle_public_lb": null
-      }
+      },
+      "source_sha256_crlf": "3ae16e5a8d3d162430a8ee67f0f87c36fe6adadbf5b77f62f86c1ff9c00288ae"
     },
     {
       "id": "v_9_model",
@@ -348,14 +361,15 @@
       "key_changes": "Tests warm outdoor-air free heating branch.",
       "ml_weights": null,
       "tuning_env_var": "V9MODEL_TUNE",
-      "source_sha256": "1713f85a038ce7677f8afcdf9dfcfeb6ee38a94e7207aba26f6df42ef13b07c7",
+      "source_sha256": "c45571947119bcbc079b331ceeda335b6ca0b47a2408dfc1f26709f1e7b65ba2",
       "source_commit": "8204bd82693a35eba335394192792783a969e4be",
       "status": "Archived",
       "benchmark_evidence": {
         "local_ablation_2pairs_vs_v8_mixing_pct": 0.0,
         "full_30x8640": null,
         "kaggle_public_lb": null
-      }
+      },
+      "source_sha256_crlf": "1713f85a038ce7677f8afcdf9dfcfeb6ee38a94e7207aba26f6df42ef13b07c7"
     },
     {
       "id": "v_9_night",
@@ -366,14 +380,15 @@
       "key_changes": "First prototype for overnight outdoor-air cooling storage.",
       "ml_weights": null,
       "tuning_env_var": "V9NIGHT_TUNE",
-      "source_sha256": "32bc95fa91fe9e91d28e38a4220ad4a35ef362727d2c3bcd8a3d6e40d3eb6bfe",
+      "source_sha256": "861a38ba49aaf8eddeefea06448414b2c646e4f96e25ba938f216b19be1bf7f6",
       "source_commit": "8204bd82693a35eba335394192792783a969e4be",
       "status": "Archived",
       "benchmark_evidence": {
         "local_ablation_3pairs_vs_v8_mixing_pct": 0.4555,
         "full_30x8640": null,
         "kaggle_public_lb": null
-      }
+      },
+      "source_sha256_crlf": "32bc95fa91fe9e91d28e38a4220ad4a35ef362727d2c3bcd8a3d6e40d3eb6bfe"
     },
     {
       "id": "v_9_pulse",
@@ -384,14 +399,15 @@
       "key_changes": "Tests discrete in-band cooling pulses to amortize fan overhead (rejected).",
       "ml_weights": null,
       "tuning_env_var": "V9PULSE_TUNE",
-      "source_sha256": "3d2c277518d9b01e7abdc1d0dcfa6a280aed0092039cc1b02b958e87ce7ae1dd",
+      "source_sha256": "bd59fb8225da97ca651a3981df99c76f76eab01b64b5964ff5f9b33365fd5fb5",
       "source_commit": "8204bd82693a35eba335394192792783a969e4be",
       "status": "Archived",
       "benchmark_evidence": {
         "local_ablation_3pairs_vs_v8_mixing_pct": -0.0077,
         "full_30x8640": null,
         "kaggle_public_lb": null
-      }
+      },
+      "source_sha256_crlf": "3d2c277518d9b01e7abdc1d0dcfa6a280aed0092039cc1b02b958e87ce7ae1dd"
     },
     {
       "id": "v_9_schedule",
@@ -402,14 +418,15 @@
       "key_changes": "Schedules start delay for overnight thermal storage based on causal OAT forecast.",
       "ml_weights": null,
       "tuning_env_var": "V9SCHEDULE_TUNE",
-      "source_sha256": "2d6513309296a2de384d67d34234a79e071baa80d3b8bd629c048f1f32d20d17",
+      "source_sha256": "5ae10b649b861e9cf2148fb3a0bf71cd341bdf10136fc71f3cc1e9bf2fc191c5",
       "source_commit": "8204bd82693a35eba335394192792783a969e4be",
       "status": "Archived",
       "benchmark_evidence": {
         "local_ablation_1pair_vs_v8_mixing_pct": 0.4274,
         "full_30x8640": null,
         "kaggle_public_lb": null
-      }
+      },
+      "source_sha256_crlf": "2d6513309296a2de384d67d34234a79e071baa80d3b8bd629c048f1f32d20d17"
     },
     {
       "id": "v_9_temper",
@@ -420,14 +437,15 @@
       "key_changes": "Adds economically priced limited reheat for cold-edge rooms during occupied free-cooling banking.",
       "ml_weights": null,
       "tuning_env_var": "V9TEMPER_TUNE",
-      "source_sha256": "b5d7bfacd58c2d546e10597e93fb0ec80f6b71189c9dce345e9d0a9e34e95f5d",
+      "source_sha256": "90d6fe4c1566832eecf43beea19151b900e1231bc4081349cb5b49c59e8c6f7c",
       "source_commit": "8204bd82693a35eba335394192792783a969e4be",
       "status": "Experimental",
       "benchmark_evidence": {
         "local_ablation_1pair_vs_v8_mixing_pct": 4.241,
         "full_30x8640": null,
         "kaggle_public_lb": null
-      }
+      },
+      "source_sha256_crlf": "b5d7bfacd58c2d546e10597e93fb0ec80f6b71189c9dce345e9d0a9e34e95f5d"
     },
     {
       "id": "v_9_water",
@@ -438,14 +456,15 @@
       "key_changes": "Tests bundled heating pulses to reduce AHU overhead (rejected).",
       "ml_weights": null,
       "tuning_env_var": "V9WATER_TUNE",
-      "source_sha256": "b8815bcf8f5226f880461246d0892343d2d97885ed15bd62d33ccc52449eaff5",
+      "source_sha256": "5b95231a441295e6b53289b5bd9424902d701055a7722a00b472c508bbd270ce",
       "source_commit": "8204bd82693a35eba335394192792783a969e4be",
       "status": "Archived",
       "benchmark_evidence": {
         "local_ablation_2pairs_vs_v8_mixing_pct": -0.0024,
         "full_30x8640": null,
         "kaggle_public_lb": null
-      }
+      },
+      "source_sha256_crlf": "b8815bcf8f5226f880461246d0892343d2d97885ed15bd62d33ccc52449eaff5"
     }
   ]
 }

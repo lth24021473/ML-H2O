@@ -6,6 +6,7 @@ import hashlib
 import importlib.util
 import inspect
 import json
+import os
 from pathlib import Path
 import sys
 from types import ModuleType
@@ -40,9 +41,16 @@ class RegistryError(ValueError):
     """Raised when submissions/registry.json or a registered policy is invalid."""
 
 
-def compute_sha256(path: Path) -> str:
-    """Return the hex SHA-256 digest of a file's raw bytes."""
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def compute_sha256(path: Path, *, normalize_eol: bool = True) -> str:
+    """Return the hex SHA-256 digest of a file.
+
+    When ``normalize_eol=True`` (default), CRLF is normalized to LF so digests
+    match Git blobs identically across Windows, Linux, and macOS checkouts.
+    """
+    raw = path.read_bytes()
+    if normalize_eol:
+        raw = raw.replace(b"\r\n", b"\n")
+    return hashlib.sha256(raw).hexdigest()
 
 
 def _resolve_repo_relative(rel_path: str, repo_root: Path) -> Path:
@@ -307,22 +315,48 @@ def load_policy_module(
     registry_path: Path | None = None,
     repo_root: Path | None = None,
     module_name: str | None = None,
+    tuning_override: dict[str, Any] | None = None,
 ) -> ModuleType:
-    """Import a registered policy module by ID or alias without silent fallbacks."""
-    path = resolve_policy_path(policy_id, registry_path=registry_path, repo_root=repo_root)
+    """Import a registered policy module by ID or alias without silent fallbacks.
+
+    If ``policy_id`` is a configured alias carrying ``alias_tuning`` (such as
+    ``v10_phys`` or ``v10_all``), or if ``tuning_override`` is supplied, the
+    corresponding ``*_TUNE`` environment variable is applied while executing
+    the module in an isolated namespace and restored afterwards.
+    """
+    root = Path(repo_root) if repo_root is not None else REPO_ROOT
+    entry = resolve_policy_entry(policy_id, registry_path=registry_path, repo_root=root)
+    path = _resolve_repo_relative(entry["path"], root)
     mod_name = module_name or f"submissions._loaded.{policy_id}"
     spec = importlib.util.spec_from_file_location(mod_name, path)
     if spec is None or spec.loader is None:
         raise RegistryError(f"Unable to build import spec for policy {policy_id!r} at {path}")
     module = importlib.util.module_from_spec(spec)
     sys.modules[mod_name] = module
+
+    effective_tuning: dict[str, Any] | None = None
+    if "alias_tuning" in entry:
+        effective_tuning = dict(entry["alias_tuning"])
+    if tuning_override is not None:
+        effective_tuning = {**(effective_tuning or {}), **tuning_override}
+
+    tuning_var = entry.get("tuning_env_var") or f"{entry['id'].replace('_', '').upper()}_TUNE"
+    previous_env = os.environ.get(tuning_var)
     try:
+        if effective_tuning is not None:
+            os.environ[tuning_var] = json.dumps(effective_tuning, sort_keys=True)
         spec.loader.exec_module(module)
     except Exception as exc:
         sys.modules.pop(mod_name, None)
         raise RegistryError(
             f"Failed to import policy {policy_id!r} from {path}: {exc}"
         ) from exc
+    finally:
+        if effective_tuning is not None:
+            if previous_env is None:
+                os.environ.pop(tuning_var, None)
+            else:
+                os.environ[tuning_var] = previous_env
     return module
 
 
@@ -332,12 +366,14 @@ def load_policy_class(
     registry_path: Path | None = None,
     repo_root: Path | None = None,
     verify_interface: bool = True,
+    tuning_override: dict[str, Any] | None = None,
 ) -> type[Any]:
     """Load and validate TransferPolicy for a registered policy ID or alias."""
     module = load_policy_module(
         policy_id,
         registry_path=registry_path,
         repo_root=repo_root,
+        tuning_override=tuning_override,
     )
     if not hasattr(module, "TransferPolicy"):
         raise RegistryError(
@@ -346,6 +382,7 @@ def load_policy_class(
     policy_cls = getattr(module, "TransferPolicy")
     if verify_interface:
         validate_policy_interface(policy_cls, policy_id)
+    policy_cls.name = policy_id
     return policy_cls
 
 
@@ -379,7 +416,15 @@ def discover_policy_map(
         for alias, spec in data.get("aliases", {}).items():
             if alias in reserved_keys or alias in discovered:
                 raise RegistryError(f"Policy alias {alias!r} collides with an existing key")
-            target = spec if isinstance(spec, str) else spec["target"]
-            discovered[alias] = discovered[target]
+            if isinstance(spec, dict) and "tuning" in spec:
+                discovered[alias] = load_policy_class(
+                    alias,
+                    registry_path=registry_path,
+                    repo_root=repo_root,
+                    verify_interface=True,
+                )
+            else:
+                target = spec if isinstance(spec, str) else spec["target"]
+                discovered[alias] = discovered[target]
 
     return discovered

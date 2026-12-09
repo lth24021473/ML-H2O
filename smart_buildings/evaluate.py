@@ -115,28 +115,14 @@ def _discover_submission_policies(submissions_dir: Path) -> dict[str, type[Any]]
             "All submission policies must be registered in submissions/registry.json."
         )
 
-    from submissions.registry import discover_policy_map, load_registry
+    from submissions.registry import discover_policy_map
 
-    data = load_registry(registry_path, repo_root=PROJECT_ROOT, verify_paths=True)
-    discovered = discover_policy_map(
+    return discover_policy_map(
         registry_path=registry_path,
         repo_root=PROJECT_ROOT,
-        include_aliases=False,
+        include_aliases=True,
         reserved_keys=frozenset(POLICY_MAP),
     )
-    # Expose pure aliases (without tuning overrides) directly in POLICY_MAP.
-    for alias, spec in data.get("aliases", {}).items():
-        if isinstance(spec, dict):
-            if "tuning" in spec:
-                continue
-            target = spec["target"]
-        else:
-            target = spec
-        if alias in POLICY_MAP or alias in discovered:
-            continue
-        discovered[alias] = discovered[target]
-
-    return discovered
 
 
 POLICY_MAP.update(_discover_submission_policies(DEFAULT_SUBMISSIONS_DIR))
