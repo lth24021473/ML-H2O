@@ -20,7 +20,17 @@
       "source_commit": "4ab46725e00868ed9f82b40c52d2fc975589ec25",
       "source_sha256": "74b551b3089ce8c149054805036bf28b41fa4e979eb42b87fb202c4f215e8881",
       "default_config": {},
-      "official_30x8640_score_from_baseline_returns": 0.054141
+      "official_30x8640_score_from_baseline_returns": 0.054141,
+      "fast_dev_4x7d_screening_seed17321": {
+        "experiment_id": "task02_fast_dev_baselines",
+        "episode_steps": 2016,
+        "mean_benchmark_score": 0.07578583,
+        "mean_comfort_loss": 0.04510531,
+        "mean_energy_cost": 0.01759517,
+        "mean_carbon_cost": 0.01308534,
+        "mean_policy_inference_ms": 0.47,
+        "max_peak_ram_mb": 455.35
+      }
     },
     "v_7": {
       "policy_id": "v_7",
@@ -35,7 +45,17 @@
         "margin_min": 0.02,
         "margin_max": 0.28
       },
-      "official_30x8640_score": null
+      "official_30x8640_score": null,
+      "fast_dev_4x7d_screening_seed17321": {
+        "experiment_id": "task02_fast_dev_baselines",
+        "episode_steps": 2016,
+        "mean_benchmark_score": 0.00794016,
+        "mean_comfort_loss": 8.615e-05,
+        "mean_energy_cost": 0.00391493,
+        "mean_carbon_cost": 0.00393908,
+        "mean_policy_inference_ms": 6.22,
+        "max_peak_ram_mb": 459.46
+      }
     },
     "v_9": {
       "policy_id": "v_9",
@@ -57,7 +77,17 @@
         "bank_value_ratio": 1.2,
         "bank_end_buffer_hours": 3.0
       },
-      "official_30x8640_score": null
+      "official_30x8640_score": null,
+      "fast_dev_4x7d_screening_seed17321": {
+        "experiment_id": "task02_fast_dev_baselines",
+        "episode_steps": 2016,
+        "mean_benchmark_score": 0.00793339,
+        "mean_comfort_loss": 8.669e-05,
+        "mean_energy_cost": 0.00391084,
+        "mean_carbon_cost": 0.00393586,
+        "mean_policy_inference_ms": 5.77,
+        "max_peak_ram_mb": 461.38
+      }
     },
     "v_10": {
       "policy_id": "v_10",
@@ -86,7 +116,17 @@
         "bank_value_ratio": 1.2,
         "bank_end_buffer_hours": 3.0
       },
-      "official_30x8640_score": null
+      "official_30x8640_score": null,
+      "fast_dev_4x7d_screening_seed17321": {
+        "experiment_id": "task02_fast_dev_baselines",
+        "episode_steps": 2016,
+        "mean_benchmark_score": 0.00793339,
+        "mean_comfort_loss": 8.669e-05,
+        "mean_energy_cost": 0.00391084,
+        "mean_carbon_cost": 0.00393586,
+        "mean_policy_inference_ms": 5.19,
+        "max_peak_ram_mb": 470.35
+      }
     }
   }
 }
