@@ -19,7 +19,18 @@ reserved_seed_blocks:
   shipped_validation_buildings: [8, 9008]
   procedural_training_range: [1000, 1999]
   dev_ood_procedural_seeds: [5101, 5102]
-  strict_final_ood_procedural_seeds: [9501, 9502, 9503, 9504]
+  strict_final_ood_procedural_seeds: [9502, 9504, 9505, 9506]
+
+legacy_ml_leakage_policy:
+  disallow_reusing_legacy_ml_artifacts: true
+  reason: >
+    Legacy ml/collect_data.py built oat_dataset.npz (used by v_8/v_10 OAT Ridge)
+    by excluding only building_train_7 and building_train_8 weather strips; it did
+    NOT exclude dev_ood (denver_1, phoenix_2) or strict_final_ood (fairbanks_3,
+    phoenix_7, singapore_5, atlanta_7) weather strips from the 5 competition CSVs.
+    Therefore ml_rl must NEVER reuse ml/artifacts/* or use v_10 as a leak-free
+    teacher on OOD weather evaluation; use pure-physics v_7 or v_9 (zero learned
+    weights) and collect fresh transitions strictly from training_set.
 
 procedural_buildings:
   building_ood_5101:
@@ -36,30 +47,30 @@ procedural_buildings:
     batch_index: 1
     batch_size: 2
     building_shape: composite
-  building_ood_9501:
-    split: strict_final_ood
-    seed: 9501
-    batch_material_seed: 9500
-    batch_index: 0
-    batch_size: 4
-    building_shape: composite
   building_ood_9502:
     split: strict_final_ood
     seed: 9502
     batch_material_seed: 9500
-    batch_index: 1
-    batch_size: 4
-    building_shape: composite
-  building_ood_9503:
-    split: strict_final_ood
-    seed: 9503
-    batch_material_seed: 9500
-    batch_index: 2
+    batch_index: 0
     batch_size: 4
     building_shape: composite
   building_ood_9504:
     split: strict_final_ood
     seed: 9504
+    batch_material_seed: 9500
+    batch_index: 1
+    batch_size: 4
+    building_shape: composite
+  building_ood_9505:
+    split: strict_final_ood
+    seed: 9505
+    batch_material_seed: 9500
+    batch_index: 2
+    batch_size: 4
+    building_shape: composite
+  building_ood_9506:
+    split: strict_final_ood
+    seed: 9506
     batch_material_seed: 9500
     batch_index: 3
     batch_size: 4
@@ -151,16 +162,16 @@ splits:
     default_steps: 8640
     scenarios:
       # Axis 1: Building generalization (4 unseen procedural buildings x unused strips of competition stations)
-      - {building: building_ood_9501, weather: fairbanks_3, generalization_axis: building_generalization, climate: cold}
-      - {building: building_ood_9502, weather: phoenix_7, generalization_axis: building_generalization, climate: hot_dry}
-      - {building: building_ood_9503, weather: singapore_5, generalization_axis: building_generalization, climate: hot_humid}
-      - {building: building_ood_9504, weather: atlanta_7, generalization_axis: building_generalization, climate: transitional}
+      - {building: building_ood_9502, weather: fairbanks_3, generalization_axis: building_generalization, climate: cold}
+      - {building: building_ood_9504, weather: phoenix_7, generalization_axis: building_generalization, climate: hot_dry}
+      - {building: building_ood_9505, weather: singapore_5, generalization_axis: building_generalization, climate: hot_humid}
+      - {building: building_ood_9506, weather: atlanta_7, generalization_axis: building_generalization, climate: transitional}
       # Axis 2: Weather generalization (val buildings x unused minneapolis strips disjoint from dev_ood)
       - {building: building_train_7, weather: minneapolis_3, generalization_axis: weather_generalization, climate: transitional}
       - {building: building_train_8, weather: minneapolis_7, generalization_axis: weather_generalization, climate: transitional}
       # Axis 3: Combined generalization (unseen procedural buildings x unseen minneapolis strips)
-      - {building: building_ood_9501, weather: minneapolis_4, generalization_axis: combined_generalization, climate: transitional}
-      - {building: building_ood_9502, weather: minneapolis_8, generalization_axis: combined_generalization, climate: cold}
+      - {building: building_ood_9502, weather: minneapolis_4, generalization_axis: combined_generalization, climate: transitional}
+      - {building: building_ood_9504, weather: minneapolis_8, generalization_axis: combined_generalization, climate: cold}
 
   full_official_training_benchmark:
     purpose: "Official 30-scenario x 8640-step public benchmark matching smart_buildings/training_set.yaml and score_leaderboard.py."
@@ -177,5 +188,5 @@ stress_tests:
     out_of_official_distribution: true
     equipment_override: AirSourceHeatPump
     reference_scenarios:
-      - {building: building_ood_9503, weather: minneapolis_4}
-      - {building: building_ood_9504, weather: minneapolis_8}
+      - {building: building_ood_9505, weather: minneapolis_4}
+      - {building: building_ood_9506, weather: minneapolis_8}

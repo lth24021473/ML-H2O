@@ -161,6 +161,72 @@ class ExperimentLoggerTests(unittest.TestCase):
             self.assertTrue(s_full["is_valid_full_official_benchmark"])
             self.assertEqual(s_full["status"], "completed")
 
+    def test_resume_rejects_changes_in_policy_config_simulator_seed_dataset_or_steps(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "exp_strict_resume"
+            base = dict(
+                experiment_id="exp_strict_resume",
+                output_dir=out,
+                split_name="fast_dev",
+                dataset_manifest_sha256="manifest_v1",
+                expected_scenarios=[("b8", "fairbanks_8")],
+                policies={
+                    "v_10": {
+                        "source_sha256": "sha_v10",
+                        "policy_config": {"use_ml_oat": 1, "use_ml_res": 0},
+                    }
+                },
+                episode_steps=2016,
+                random_seed=42,
+                occupancy_seed=17321,
+                configuration={"workers": 1, "min_available_ram_mb": 250, "splits_path": "a.yaml"},
+                simulator_fingerprint="sim_fp_v1",
+            )
+            logger = ExperimentLogger(**base)
+            logger.log_scenario_result(
+                {
+                    **_sample_record(
+                        exp_id="exp_strict_resume",
+                        pid="v_10",
+                        sha="sha_v10",
+                        manifest_sha="manifest_v1",
+                        building="b8",
+                        weather="fairbanks_8",
+                        steps=2016,
+                    ),
+                    "policy_config_sha256": logger.policies["v_10"]["policy_config_sha256"],
+                    "configuration": {"workers": 1, "min_available_ram_mb": 250, "splits_path": "a.yaml"},
+                }
+            )
+            # Operational-only change (min_available_ram_mb) IS allowed and reuses completed record
+            resumed_ok = ExperimentLogger(
+                **{
+                    **base,
+                    "configuration": {
+                        "workers": 1,
+                        "min_available_ram_mb": 300,
+                        "splits_path": "a.yaml",
+                    },
+                },
+                resume=True,
+            )
+            self.assertIsNotNone(resumed_ok.load_completed_record("v_10", "b8", "fairbanks_8"))
+
+            # Every semantic change MUST reject resume
+            mutations = [
+                ("policy_config", {"policies": {"v_10": {"source_sha256": "sha_v10", "policy_config": {"use_ml_oat": 1, "use_ml_res": 1}}}}),
+                ("simulator_fingerprint", {"simulator_fingerprint": "sim_fp_v2"}),
+                ("random_seed", {"random_seed": 99}),
+                ("occupancy_seed", {"occupancy_seed": 99999}),
+                ("dataset_manifest_sha256", {"dataset_manifest_sha256": "manifest_v2"}),
+                ("episode_steps", {"episode_steps": 8640}),
+                ("semantic_configuration", {"configuration": {"workers": 1, "min_available_ram_mb": 250, "splits_path": "b.yaml"}}),
+            ]
+            for label, override in mutations:
+                with self.subTest(change=label):
+                    with self.assertRaises(ExperimentError):
+                        ExperimentLogger(**{**base, **override}, resume=True)
+
 
 if __name__ == "__main__":
     unittest.main()

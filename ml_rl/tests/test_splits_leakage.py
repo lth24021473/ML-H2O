@@ -15,7 +15,14 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from ml_rl import DEFAULT_SPLITS_PATH
-from ml_rl.eval.splits import LeakageError, load_splits_manifest, verify_no_data_leakage
+from ml_rl.eval.splits import (
+    LeakageError,
+    get_procedural_building_status,
+    load_splits_manifest,
+    materialize_scenario,
+    verify_no_data_leakage,
+    verify_procedural_floor_areas,
+)
 
 
 class SplitLeakageTests(unittest.TestCase):
@@ -48,6 +55,41 @@ class SplitLeakageTests(unittest.TestCase):
         with self.assertRaises(LeakageError):
             verify_no_data_leakage(bad)
 
+    def test_all_declared_procedural_buildings_pass_floor_area_check(self):
+        report = verify_procedural_floor_areas(DEFAULT_SPLITS_PATH)
+        self.assertEqual(
+            set(report.keys()),
+            {
+                "building_ood_5101",
+                "building_ood_5102",
+                "building_ood_9502",
+                "building_ood_9504",
+                "building_ood_9505",
+                "building_ood_9506",
+            },
+        )
+        for info in report.values():
+            self.assertTrue(info["floor_area_valid"])
+
+    def test_dev_ood_procedural_materialization_reproduces_on_clean_dir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            gen_root = Path(tmp) / "gen"
+            cfg_dir = materialize_scenario(
+                "building_ood_5101",
+                "denver_1",
+                generated_scenarios_dir=gen_root,
+                splits_path=DEFAULT_SPLITS_PATH,
+            )
+            self.assertTrue((cfg_dir / "config.gin").is_file())
+            self.assertTrue((cfg_dir / "floor_plan.npy").is_file())
+            self.assertTrue((cfg_dir / "zone_map.npy").is_file())
+            status = get_procedural_building_status(
+                splits_path=DEFAULT_SPLITS_PATH,
+                generated_scenarios_dir=gen_root,
+            )
+            self.assertTrue(status["building_ood_5101"]["generated_on_disk"])
+            self.assertFalse(status["building_ood_9502"]["generated_on_disk"])
+
     def test_detects_weather_time_window_leakage_between_splits(self):
         def mutate(d):
             # Reuse a training weather strip inside strict_final_ood
@@ -60,7 +102,7 @@ class SplitLeakageTests(unittest.TestCase):
 
     def test_detects_duplicate_procedural_building_seed(self):
         def mutate(d):
-            d["procedural_buildings"]["building_ood_9501"]["seed"] = 5101
+            d["procedural_buildings"]["building_ood_9502"]["seed"] = 5101
 
         bad = self._write_mutated(mutate)
         with self.assertRaises(LeakageError) as ctx:
@@ -69,7 +111,7 @@ class SplitLeakageTests(unittest.TestCase):
 
     def test_detects_ood_seed_inside_procedural_training_range(self):
         def mutate(d):
-            d["procedural_buildings"]["building_ood_9501"]["seed"] = 1234
+            d["procedural_buildings"]["building_ood_9502"]["seed"] = 1234
 
         bad = self._write_mutated(mutate)
         with self.assertRaises(LeakageError) as ctx:
@@ -84,6 +126,41 @@ class SplitLeakageTests(unittest.TestCase):
         with self.assertRaises(LeakageError):
             verify_no_data_leakage(bad)
 
+    def test_all_declared_procedural_buildings_pass_floor_area_check(self):
+        report = verify_procedural_floor_areas(DEFAULT_SPLITS_PATH)
+        self.assertEqual(
+            set(report.keys()),
+            {
+                "building_ood_5101",
+                "building_ood_5102",
+                "building_ood_9502",
+                "building_ood_9504",
+                "building_ood_9505",
+                "building_ood_9506",
+            },
+        )
+        for info in report.values():
+            self.assertTrue(info["floor_area_valid"])
+
+    def test_dev_ood_procedural_materialization_reproduces_on_clean_dir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            gen_root = Path(tmp) / "gen"
+            cfg_dir = materialize_scenario(
+                "building_ood_5101",
+                "denver_1",
+                generated_scenarios_dir=gen_root,
+                splits_path=DEFAULT_SPLITS_PATH,
+            )
+            self.assertTrue((cfg_dir / "config.gin").is_file())
+            self.assertTrue((cfg_dir / "floor_plan.npy").is_file())
+            self.assertTrue((cfg_dir / "zone_map.npy").is_file())
+            status = get_procedural_building_status(
+                splits_path=DEFAULT_SPLITS_PATH,
+                generated_scenarios_dir=gen_root,
+            )
+            self.assertTrue(status["building_ood_5101"]["generated_on_disk"])
+            self.assertFalse(status["building_ood_9502"]["generated_on_disk"])
+
     def test_detects_fast_dev_outside_validation_set(self):
         def mutate(d):
             d["splits"]["fast_dev"]["scenarios"][0] = {
@@ -95,6 +172,41 @@ class SplitLeakageTests(unittest.TestCase):
         bad = self._write_mutated(mutate)
         with self.assertRaises(LeakageError):
             verify_no_data_leakage(bad)
+
+    def test_all_declared_procedural_buildings_pass_floor_area_check(self):
+        report = verify_procedural_floor_areas(DEFAULT_SPLITS_PATH)
+        self.assertEqual(
+            set(report.keys()),
+            {
+                "building_ood_5101",
+                "building_ood_5102",
+                "building_ood_9502",
+                "building_ood_9504",
+                "building_ood_9505",
+                "building_ood_9506",
+            },
+        )
+        for info in report.values():
+            self.assertTrue(info["floor_area_valid"])
+
+    def test_dev_ood_procedural_materialization_reproduces_on_clean_dir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            gen_root = Path(tmp) / "gen"
+            cfg_dir = materialize_scenario(
+                "building_ood_5101",
+                "denver_1",
+                generated_scenarios_dir=gen_root,
+                splits_path=DEFAULT_SPLITS_PATH,
+            )
+            self.assertTrue((cfg_dir / "config.gin").is_file())
+            self.assertTrue((cfg_dir / "floor_plan.npy").is_file())
+            self.assertTrue((cfg_dir / "zone_map.npy").is_file())
+            status = get_procedural_building_status(
+                splits_path=DEFAULT_SPLITS_PATH,
+                generated_scenarios_dir=gen_root,
+            )
+            self.assertTrue(status["building_ood_5101"]["generated_on_disk"])
+            self.assertFalse(status["building_ood_9502"]["generated_on_disk"])
 
 
 if __name__ == "__main__":

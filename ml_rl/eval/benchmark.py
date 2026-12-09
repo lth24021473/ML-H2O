@@ -24,15 +24,23 @@ from ml_rl import (
 )
 from ml_rl.eval.splits import (
     get_split_scenarios,
+    materialize_scenario,
     splits_manifest_sha256,
     verify_no_data_leakage,
 )
 from ml_rl.experiments.logger import (
     ExperimentError,
     ExperimentLogger,
+    canonical_config_sha256,
+    compute_simulator_fingerprint,
     get_memory_stats_mb,
 )
-from submissions.registry import compute_sha256, load_policy_class, resolve_policy_path
+from submissions.registry import (
+    compute_sha256,
+    load_policy_class,
+    load_policy_module,
+    resolve_policy_path,
+)
 
 OFFICIAL_BASELINE_SOURCES = {
     "pid_water": ("smart_buildings/baselines/pid_plus.py", "PIDWaterResetPolicy"),
@@ -44,24 +52,32 @@ OFFICIAL_BASELINE_SOURCES = {
 
 
 def resolve_policy_metadata(policy_id: str, *, repo_root: Path = REPO_ROOT) -> dict[str, Any]:
-    """Return canonical source path and LF SHA-256 for a baseline or submission policy."""
+    """Return canonical source path, LF SHA-256, and effective policy config."""
     if policy_id in OFFICIAL_BASELINE_SOURCES:
         rel_path, cls_name = OFFICIAL_BASELINE_SOURCES[policy_id]
         abs_path = (repo_root / rel_path).resolve()
+        policy_cfg: dict[str, Any] = {}
         return {
             "policy_id": policy_id,
             "source_type": "official_baseline",
             "path": rel_path,
             "class_name": cls_name,
             "source_sha256": compute_sha256(abs_path, normalize_eol=True),
+            "policy_config": policy_cfg,
+            "policy_config_sha256": canonical_config_sha256(policy_cfg),
         }
     path = resolve_policy_path(policy_id, repo_root=repo_root)
+    mod = load_policy_module(policy_id, repo_root=repo_root)
+    raw_tune = getattr(mod, "_TUNE", None)
+    policy_cfg = dict(raw_tune) if isinstance(raw_tune, dict) else {}
     return {
         "policy_id": policy_id,
         "source_type": "registered_submission",
         "path": path.relative_to(repo_root.resolve()).as_posix(),
         "class_name": "TransferPolicy",
         "source_sha256": compute_sha256(path, normalize_eol=True),
+        "policy_config": policy_cfg,
+        "policy_config_sha256": canonical_config_sha256(policy_cfg),
     }
 
 
@@ -85,6 +101,8 @@ def evaluate_single_scenario(
     occupancy_seed: int,
     random_seed: int,
     scenarios_dir: Path | None = None,
+    generated_scenarios_dir: Path | None = None,
+    splits_path: Path = DEFAULT_SPLITS_PATH,
 ) -> dict[str, Any]:
     """Run one deterministic episode on the unmodified official simulator."""
     for env_var in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS", "NUMBA_NUM_THREADS"):
@@ -97,11 +115,15 @@ def evaluate_single_scenario(
 
     logging.set_verbosity(logging.ERROR)
 
-    base_dir = scenarios_dir or (REPO_ROOT / "smart_buildings" / "training_scenarios")
-    config_dir = base_dir / building / weather
+    config_dir = materialize_scenario(
+        building,
+        weather,
+        scenarios_dir=scenarios_dir,
+        generated_scenarios_dir=generated_scenarios_dir,
+        splits_path=splits_path,
+        repo_root=REPO_ROOT,
+    )
     gin_path = config_dir / "config.gin"
-    if not gin_path.is_file():
-        raise FileNotFoundError(f"Scenario config.gin not found: {gin_path}")
 
     random.seed(random_seed)
     np.random.seed(random_seed)
@@ -257,6 +279,7 @@ def run_benchmark(
     had_failure = False
     for pid in policy_ids:
         p_sha = policy_meta[pid]["source_sha256"]
+        p_cfg_sha = policy_meta[pid]["policy_config_sha256"]
         for building, weather in scenario_pairs:
             cached = logger.load_completed_record(pid, building, weather)
             if cached is not None:
@@ -292,8 +315,10 @@ def run_benchmark(
                 record = {
                     "experiment_id": experiment_id,
                     "git_commit": logger.git_commit,
+                    "simulator_fingerprint": logger.simulator_fingerprint,
                     "policy_id": pid,
                     "policy_source_sha256": p_sha,
+                    "policy_config_sha256": p_cfg_sha,
                     "dataset_manifest_sha256": manifest_hash,
                     "configuration": logger.configuration,
                     "random_seed": random_seed,

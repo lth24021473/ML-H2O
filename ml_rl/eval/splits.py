@@ -12,6 +12,8 @@ import yaml
 
 from ml_rl import DEFAULT_SPLITS_PATH, REPO_ROOT
 
+DEFAULT_GENERATED_SCENARIOS_DIR = REPO_ROOT / "results" / "ml_rl_generated_scenarios"
+
 REQUIRED_SPLITS = frozenset(
     {
         "training_set",
@@ -336,3 +338,147 @@ def verify_no_data_leakage(
         "weather_buffer_days": buffer_days,
         "disjoint_weather_splits_checked": list(disjoint_splits),
     }
+
+
+def build_procedural_building_config(
+    building_name: str,
+    *,
+    splits_path: Path = DEFAULT_SPLITS_PATH,
+    repo_root: Path = REPO_ROOT,
+) -> dict[str, Any]:
+    """Deterministically reconstruct a declared procedural building config dict."""
+    from smart_buildings.run_floor_generator import build_config
+    from smart_buildings.smart_control.utils.materials import draw_materials
+
+    data = load_splits_manifest(splits_path, repo_root=repo_root)
+    proc_specs = data.get("procedural_buildings", {})
+    if building_name not in proc_specs:
+        raise LeakageError(
+            f"Building {building_name!r} is not declared in procedural_buildings of {splits_path}"
+        )
+    spec = proc_specs[building_name]
+    mats = draw_materials(
+        random.Random(int(spec["batch_material_seed"])),
+        int(spec["batch_size"]),
+    )[int(spec["batch_index"])]
+    return build_config(
+        seed=int(spec["seed"]),
+        name=building_name,
+        building_shape=str(spec.get("building_shape", "composite")),
+        materials=mats,
+    )
+
+
+def verify_procedural_floor_areas(
+    splits_path: Path = DEFAULT_SPLITS_PATH,
+    *,
+    repo_root: Path = REPO_ROOT,
+) -> dict[str, dict[str, Any]]:
+    """Verify every declared procedural building passes simulator minimum zone-area checks."""
+    from smart_buildings.smart_control.utils.scenario_generator import (
+        check_zone_floor_areas,
+        scenario_config_from_dict,
+    )
+
+    data = load_splits_manifest(splits_path, repo_root=repo_root)
+    proc_specs = data.get("procedural_buildings", {})
+    report: dict[str, dict[str, Any]] = {}
+    for b_name, spec in sorted(proc_specs.items()):
+        cfg = build_procedural_building_config(b_name, splits_path=splits_path, repo_root=repo_root)
+        check_zone_floor_areas(scenario_config_from_dict(cfg))
+        fp = cfg["floor_plan"]
+        report[b_name] = {
+            "split": spec["split"],
+            "seed": int(spec["seed"]),
+            "floor_area_valid": True,
+            "width": int(fp["width"]),
+            "height": int(fp["height"]),
+            "num_floors": int(fp["num_floors"]),
+        }
+    return report
+
+
+def materialize_scenario(
+    building: str,
+    weather: str,
+    *,
+    scenarios_dir: Path | None = None,
+    generated_scenarios_dir: Path | None = None,
+    splits_path: Path = DEFAULT_SPLITS_PATH,
+    repo_root: Path = REPO_ROOT,
+) -> Path:
+    """Resolve or deterministically generate ``config.gin`` for any shipped or procedural scenario.
+
+    - If the scenario already exists under ``scenarios_dir`` (default:
+      ``smart_buildings/training_scenarios``), return it directly without modifying it.
+    - Otherwise, deterministically generate the building + weather scenario into
+      ``generated_scenarios_dir`` (default: ``results/ml_rl_generated_scenarios``),
+      so clean clones can reproduce procedural and cross-product scenarios without
+      mutating shipped directories.
+    """
+    shipped_base = scenarios_dir or (repo_root / "smart_buildings" / "training_scenarios")
+    shipped_dir = shipped_base / building / weather
+    if (shipped_dir / "config.gin").is_file():
+        return shipped_dir
+
+    gen_base = generated_scenarios_dir or (repo_root / "results" / "ml_rl_generated_scenarios")
+    gen_dir = gen_base / building / weather
+    if (gen_dir / "config.gin").is_file():
+        return gen_dir
+
+    from smart_buildings.smart_control.utils.scenario_generator import (
+        generate_scenario_from_config,
+        load_weather_config,
+        scenario_config_from_dict,
+    )
+
+    shipped_building_yaml = repo_root / "smart_buildings" / "buildings" / f"{building}.yaml"
+    if shipped_building_yaml.is_file():
+        building_cfg = yaml.safe_load(shipped_building_yaml.read_text(encoding="utf-8"))
+    else:
+        building_cfg = build_procedural_building_config(
+            building, splits_path=splits_path, repo_root=repo_root
+        )
+
+    weather_yaml = repo_root / "smart_buildings" / "weather" / f"{weather}.yaml"
+    if not weather_yaml.is_file():
+        raise FileNotFoundError(f"Weather preset YAML not found: {weather_yaml}")
+
+    scenario_cfg = scenario_config_from_dict(building_cfg)
+    scenario_cfg.weather = load_weather_config(str(weather_yaml))
+    scenario_cfg.output_base_dir = str(gen_base / building)
+    scenario_cfg.name = weather
+
+    gen_dir.parent.mkdir(parents=True, exist_ok=True)
+    result = generate_scenario_from_config(scenario_cfg)
+    resolved_dir = Path(result["output_dir"])
+    if not (resolved_dir / "config.gin").is_file():
+        raise RuntimeError(f"Failed to materialize scenario config.gin at {resolved_dir}")
+    return resolved_dir
+
+
+def get_procedural_building_status(
+    *,
+    splits_path: Path = DEFAULT_SPLITS_PATH,
+    generated_scenarios_dir: Path | None = None,
+    repo_root: Path = REPO_ROOT,
+) -> dict[str, dict[str, Any]]:
+    """Report lifecycle state (declared vs generated on disk) for each procedural building."""
+    data = load_splits_manifest(splits_path, repo_root=repo_root)
+    gen_base = generated_scenarios_dir or (repo_root / "results" / "ml_rl_generated_scenarios")
+    status: dict[str, dict[str, Any]] = {}
+    for b_name, spec in sorted(data.get("procedural_buildings", {}).items()):
+        b_dir = gen_base / b_name
+        generated_weathers = (
+            sorted(p.name for p in b_dir.iterdir() if p.is_dir() and (p / "config.gin").is_file())
+            if b_dir.is_dir()
+            else []
+        )
+        status[b_name] = {
+            "split": spec["split"],
+            "seed": int(spec["seed"]),
+            "declared": True,
+            "generated_on_disk": len(generated_weathers) > 0,
+            "generated_weathers": generated_weathers,
+        }
+    return status

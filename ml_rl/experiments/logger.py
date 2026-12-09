@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ctypes
 from datetime import datetime, timezone
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -16,6 +17,16 @@ from ml_rl import REPO_ROOT
 
 OFFICIAL_FULL_STEPS = 8640
 OFFICIAL_FULL_SCENARIOS = 30
+SIMULATOR_FINGERPRINT_FILES = (
+    "smart_buildings/evaluate.py",
+    "score_leaderboard.py",
+    "smart_buildings/smart_control/environment/hybrid_action_environment.py",
+    "smart_buildings/smart_control/reward/setpoint_energy_carbon_regret.py",
+    "smart_buildings/smart_control/simulator/hvac_floorplan_based.py",
+    "smart_buildings/smart_control/simulator/simulator_flexible_floor_plan.py",
+    "smart_buildings/smart_control/utils/scenario_generator.py",
+)
+OPERATIONAL_CONFIG_KEYS = frozenset({"min_available_ram_mb", "workers"})
 VALID_STATUSES = frozenset({"completed", "failed", "interrupted"})
 REQUIRED_RECORD_FIELDS = frozenset(
     {
@@ -50,6 +61,33 @@ class ExperimentError(RuntimeError):
 
 def utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def canonical_config_sha256(cfg: Any) -> str:
+    """Return a deterministic SHA-256 digest of a JSON-serializable config object."""
+    blob = json.dumps(cfg if cfg is not None else {}, sort_keys=True, separators=(",", ":")).encode(
+        "utf-8"
+    )
+    return hashlib.sha256(blob).hexdigest()
+
+
+def compute_simulator_fingerprint(repo_root: Path = REPO_ROOT) -> str:
+    """Compute canonical LF-normalized SHA-256 over core simulator/reward/eval files."""
+    hasher = hashlib.sha256()
+    for rel in SIMULATOR_FINGERPRINT_FILES:
+        path = repo_root / rel
+        if not path.is_file():
+            raise ExperimentError(f"Missing simulator fingerprint file: {path}")
+        raw = path.read_bytes().replace(b"\r\n", b"\n")
+        hasher.update(rel.encode("utf-8"))
+        hasher.update(b"\0")
+        hasher.update(hashlib.sha256(raw).hexdigest().encode("ascii"))
+        hasher.update(b"\n")
+    return hasher.hexdigest()
+
+
+def _semantic_configuration(cfg: dict[str, Any]) -> dict[str, Any]:
+    return {k: v for k, v in cfg.items() if k not in OPERATIONAL_CONFIG_KEYS}
 
 
 def get_git_commit(repo_root: Path = REPO_ROOT) -> str:
@@ -170,6 +208,7 @@ class ExperimentLogger:
         configuration: dict[str, Any] | None = None,
         resume: bool = False,
         git_commit: str | None = None,
+        simulator_fingerprint: str | None = None,
     ) -> None:
         if not experiment_id or not experiment_id.strip():
             raise ExperimentError("experiment_id must be non-empty.")
@@ -190,12 +229,20 @@ class ExperimentLogger:
         self.split_name = split_name
         self.dataset_manifest_sha256 = dataset_manifest_sha256
         self.expected_scenarios = [(b, w) for b, w in expected_scenarios]
-        self.policies = {k: dict(v) for k, v in policies.items()}
+        self.policies = {}
+        for k, v in policies.items():
+            entry = dict(v)
+            if "policy_config_sha256" not in entry:
+                entry["policy_config_sha256"] = canonical_config_sha256(
+                    entry.get("policy_config", {})
+                )
+            self.policies[k] = entry
         self.episode_steps = int(episode_steps)
         self.random_seed = int(random_seed)
         self.occupancy_seed = int(occupancy_seed)
         self.configuration = dict(configuration or {})
         self.git_commit = git_commit or get_git_commit()
+        self.simulator_fingerprint = simulator_fingerprint or compute_simulator_fingerprint()
 
         if self.manifest_path.exists():
             if not resume:
@@ -217,6 +264,7 @@ class ExperimentLogger:
                 "experiment_id": self.experiment_id,
                 "created_utc": utc_now_iso(),
                 "git_commit": self.git_commit,
+                "simulator_fingerprint": self.simulator_fingerprint,
                 "split_name": self.split_name,
                 "dataset_manifest_sha256": self.dataset_manifest_sha256,
                 "episode_steps": self.episode_steps,
@@ -237,6 +285,7 @@ class ExperimentLogger:
             "experiment_id": self.experiment_id,
             "split_name": self.split_name,
             "dataset_manifest_sha256": self.dataset_manifest_sha256,
+            "simulator_fingerprint": self.simulator_fingerprint,
             "episode_steps": self.episode_steps,
             "random_seed": self.random_seed,
             "occupancy_seed": self.occupancy_seed,
@@ -250,13 +299,30 @@ class ExperimentLogger:
                     f"Cannot resume experiment {self.experiment_id!r}: mismatch on {key!r} "
                     f"(existing={existing.get(key)!r}, requested={expected_val!r})"
                 )
+        prev_sem_cfg = _semantic_configuration(existing.get("configuration", {}))
+        curr_sem_cfg = _semantic_configuration(self.configuration)
+        if prev_sem_cfg != curr_sem_cfg:
+            raise ExperimentError(
+                f"Cannot resume experiment {self.experiment_id!r}: semantic configuration changed "
+                f"(existing={prev_sem_cfg!r}, requested={curr_sem_cfg!r})"
+            )
         for pid, pinfo in self.policies.items():
             if pid in existing.get("policies", {}):
-                prev_sha = existing["policies"][pid].get("source_sha256")
+                prev_policy = existing["policies"][pid]
+                prev_sha = prev_policy.get("source_sha256")
                 if prev_sha != pinfo.get("source_sha256"):
                     raise ExperimentError(
                         f"Cannot resume experiment {self.experiment_id!r}: policy {pid!r} "
                         f"SHA-256 changed ({prev_sha} != {pinfo.get('source_sha256')})"
+                    )
+                prev_cfg_sha = prev_policy.get(
+                    "policy_config_sha256",
+                    canonical_config_sha256(prev_policy.get("policy_config", {})),
+                )
+                if prev_cfg_sha != pinfo["policy_config_sha256"]:
+                    raise ExperimentError(
+                        f"Cannot resume experiment {self.experiment_id!r}: policy {pid!r} "
+                        f"configuration changed ({prev_cfg_sha} != {pinfo['policy_config_sha256']})"
                     )
             else:
                 existing.setdefault("policies", {})[pid] = pinfo
@@ -275,13 +341,23 @@ class ExperimentLogger:
         if record.get("status") != "completed":
             return None
         expected_sha = self.policies[policy_id]["source_sha256"]
+        expected_cfg_sha = self.policies[policy_id]["policy_config_sha256"]
+        record_cfg_sha = record.get(
+            "policy_config_sha256",
+            canonical_config_sha256(record.get("policy_config", {})),
+        )
+        record_sim_fp = record.get("simulator_fingerprint")
+        record_sem_cfg = _semantic_configuration(record.get("configuration", {}))
         if (
             record.get("experiment_id") != self.experiment_id
             or record.get("policy_source_sha256") != expected_sha
+            or record_cfg_sha != expected_cfg_sha
+            or (record_sim_fp is not None and record_sim_fp != self.simulator_fingerprint)
             or record.get("dataset_manifest_sha256") != self.dataset_manifest_sha256
             or record.get("episode_steps") != self.episode_steps
             or record.get("occupancy_seed") != self.occupancy_seed
             or record.get("random_seed") != self.random_seed
+            or record_sem_cfg != _semantic_configuration(self.configuration)
         ):
             return None
         return record
@@ -296,6 +372,7 @@ class ExperimentLogger:
                 f"Invalid record status {record['status']!r}; expected one of {sorted(VALID_STATUSES)}"
             )
         enriched = {
+            "simulator_fingerprint": self.simulator_fingerprint,
             **record,
             "logged_utc": utc_now_iso(),
         }
@@ -385,6 +462,7 @@ class ExperimentLogger:
             "schema_version": 1,
             "experiment_id": self.experiment_id,
             "git_commit": self.git_commit,
+            "simulator_fingerprint": self.simulator_fingerprint,
             "split_name": self.split_name,
             "dataset_manifest_sha256": self.dataset_manifest_sha256,
             "episode_steps": self.episode_steps,
