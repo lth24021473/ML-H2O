@@ -104,33 +104,37 @@ DEFAULT_SUBMISSIONS_DIR = PROJECT_ROOT / "submissions"
 
 
 def _discover_submission_policies(submissions_dir: Path) -> dict[str, type[Any]]:
-    """Discover standalone submission policies from ``submissions/*.py``."""
+    """Discover submission policies strictly from ``submissions/registry.json``."""
     if not submissions_dir.is_dir():
         return {}
 
-    discovered: dict[str, type[Any]] = {}
-    for path in sorted(submissions_dir.glob("*.py")):
-        if path.stem.startswith("_") or path.stem in POLICY_MAP:
-            continue
-        module_name = f"submissions.{path.stem}"
-        try:
-            spec = importlib.util.spec_from_file_location(module_name, path)
-            if spec is None or spec.loader is None:
-                continue
-            module = importlib.util.module_from_spec(spec)
-            sys.modules[module_name] = module
-            spec.loader.exec_module(module)
-        except Exception as exc:
-            print(
-                f"warning: failed to import submission policy {path}: {exc}",
-                file=sys.stderr,
-            )
-            continue
+    registry_path = submissions_dir / "registry.json"
+    if not registry_path.is_file():
+        raise FileNotFoundError(
+            f"Missing submission registry: {registry_path}. "
+            "All submission policies must be registered in submissions/registry.json."
+        )
 
-        policy_cls = getattr(module, "TransferPolicy", None)
-        if isinstance(policy_cls, type):
-            policy_cls.name = path.stem
-            discovered[path.stem] = policy_cls
+    from submissions.registry import discover_policy_map, load_registry
+
+    data = load_registry(registry_path, repo_root=PROJECT_ROOT, verify_paths=True)
+    discovered = discover_policy_map(
+        registry_path=registry_path,
+        repo_root=PROJECT_ROOT,
+        include_aliases=False,
+        reserved_keys=frozenset(POLICY_MAP),
+    )
+    # Expose pure aliases (without tuning overrides) directly in POLICY_MAP.
+    for alias, spec in data.get("aliases", {}).items():
+        if isinstance(spec, dict):
+            if "tuning" in spec:
+                continue
+            target = spec["target"]
+        else:
+            target = spec
+        if alias in POLICY_MAP or alias in discovered:
+            continue
+        discovered[alias] = discovered[target]
 
     return discovered
 

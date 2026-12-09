@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import sys
 
-from benchmark_versions import ROOT, digest, write_json
+from benchmark_versions import ROOT, digest, policy_source, write_json
 from compare_policies import compare, load_runs
 
 
@@ -28,8 +28,8 @@ def load_v9(directory: Path) -> dict:
     if "v_9" in manifest["policies"]:
         return load_runs(directory, "v_9")
     # Reuse the archived 30-day runs only while the promoted source is equal.
-    archive = ROOT / "submissions/experiments/v_9_bank.py"
-    released = ROOT / "submissions/v_9.py"
+    archive = policy_source("v_9_bank")
+    released = policy_source("v_9")
     archived_source = archive.read_text(encoding="utf-8")
     promoted_source = archived_source.replace(
         '    name = "v_9_bank"', '    name = "v_9"',

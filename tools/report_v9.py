@@ -41,7 +41,7 @@ def main():
     if args.profile == "core" and (ROOT / "results/v9_core_report/v9_core_source.py").exists():
         tested_source = ROOT / "results/v9_core_report/v9_core_source.py"
     source_hash = digest(tested_source)
-    release_source = ROOT / "submissions/v_9.py"
+    release_source = policy_source("v_9")
     released = release_source.read_text(encoding="utf-8")
     if args.profile == "bank":
         expected_release = tested_source.read_text(encoding="utf-8").replace(

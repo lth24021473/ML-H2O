@@ -1,4 +1,9 @@
-"""Verify the candidate return-air temperature against the simulator's rule."""
+"""Verify the candidate return-air temperature against the simulator's rule.
+
+Targets the archived physics V8-mixing baseline (``v_8_mixing``) compared
+against ``v_7``. This is distinct from ``v_8`` (V8-ML, Hybrid Offline ML +
+Physics EMPC), which was branched from V7 without the return-air mixing fix.
+"""
 
 from pathlib import Path
 import sys
@@ -7,8 +12,10 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from submissions.v_7 import TransferPolicy as V7
-from submissions.v_8 import TransferPolicy as V8
+from submissions.registry import load_policy_class
+
+V7 = load_policy_class("v_7")
+V8 = load_policy_class("v_8_mixing")
 
 
 def solve(policy_class):

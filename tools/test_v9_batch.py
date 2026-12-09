@@ -19,7 +19,11 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from submissions.v_8 import TransferPolicy as V8
+from submissions.registry import load_policy_class
+
+# Historical baseline for V9 batch-coupling & free-heating comparison is the
+# archived physics V8-mixing controller (distinct from V8-ML).
+V8 = load_policy_class("v_8_mixing")
 
 
 def metadata() -> dict:
@@ -39,9 +43,7 @@ def metadata() -> dict:
 
 
 def final_policy():
-    if not (ROOT / "submissions/v_9.py").exists():
-        return None
-    return importlib.import_module("submissions.v_9").TransferPolicy
+    return load_policy_class("v_9")
 
 
 def terminal_bank_costs(policy_class, *, cold_all_day: bool = False) -> tuple[float, float]:

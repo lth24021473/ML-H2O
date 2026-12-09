@@ -1,13 +1,25 @@
 """Check V10 feature compatibility and the physical fallback across warmup."""
 
+import pathlib
+import sys
 import unittest
 from unittest.mock import patch
 
 import numpy as np
 
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+TOOLS_DIR = pathlib.Path(__file__).resolve().parent
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+
 from test_v9_actions import make_fixture, make_observation
 from ml.features import extract_oat_features_online, predict_linear_or_mlp
-from submissions import v_9, v_10
+from submissions.registry import load_policy_module
+
+v_9 = load_policy_module("v_9")
+v_10 = load_policy_module("v_10")
 
 
 class V10Tests(unittest.TestCase):

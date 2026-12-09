@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from tools.test_v9_actions import make_fixture
-from submissions.experiments.v_9_temper import (
+from submissions.experiments.v9_thermal_storage.v_9_temper import (
     AIR_RHO_CP,
     HYDRAULIC_CAP_COEFF,
     VAV_MAX_DISCHARGE_K,

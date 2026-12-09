@@ -1,0 +1,451 @@
+{
+  "schema_version": 1,
+  "notes": [
+    "Single source of truth for submission policy paths, metadata, hashes, and benchmark evidence.",
+    "Local public-simulator results are NOT Kaggle leaderboard scores and must not be equated with them.",
+    "No policy is labelled Best until a complete, comparable 30-scenario x 8640-step benchmark exists.",
+    "v_8 refers to the committed Hybrid Offline ML + Physics EMPC policy; v_8_mixing refers to the archived historical physics-only return-air mixing fix restored from git blob 2d604ed10a0034c01749d6d13e5e66ed5081e850."
+  ],
+  "best_trackers": {
+    "best_physics": {
+      "policy_id": null,
+      "candidate": "v_9",
+      "reason": "Pending complete 30-scenario x 8640-step benchmark on a unified protocol."
+    },
+    "best_ml": {
+      "policy_id": null,
+      "candidate": null,
+      "reason": "No standalone Machine Learning policy implemented yet."
+    },
+    "best_rl": {
+      "policy_id": null,
+      "candidate": null,
+      "reason": "No standalone Reinforcement Learning policy implemented yet."
+    },
+    "best_hybrid": {
+      "policy_id": null,
+      "candidate": "v_10",
+      "reason": "Pending complete 30-scenario x 8640-step benchmark on a unified protocol."
+    },
+    "best_overall": {
+      "policy_id": null,
+      "candidate": null,
+      "reason": "Pending complete 30-scenario x 8640-step benchmark across all candidates."
+    }
+  },
+  "aliases": {
+    "v8_ml": {
+      "target": "v_8",
+      "description": "Historical benchmark alias for Hybrid V8-ML (Offline ML + Physics EMPC)."
+    },
+    "v10_phys": {
+      "target": "v_10",
+      "tuning": {
+        "use_ml_oat": 0,
+        "use_ml_res": 0,
+        "use_ml_val": 0,
+        "oat_bank_only": 0
+      },
+      "description": "V10 ablation variant with all ML models disabled."
+    },
+    "v10_oat": {
+      "target": "v_10",
+      "tuning": {
+        "use_ml_oat": 1,
+        "use_ml_res": 0,
+        "use_ml_val": 0,
+        "oat_bank_only": 0
+      },
+      "description": "V10 ablation variant with OAT Ridge enabled everywhere."
+    },
+    "v10_oat_bank": {
+      "target": "v_10",
+      "tuning": {
+        "use_ml_oat": 1,
+        "use_ml_res": 0,
+        "use_ml_val": 0,
+        "oat_bank_only": 1
+      },
+      "description": "V10 ablation variant with OAT Ridge enabled only in outdoor-air storage planners."
+    },
+    "v10_res": {
+      "target": "v_10",
+      "tuning": {
+        "use_ml_oat": 0,
+        "use_ml_res": 1,
+        "use_ml_val": 0,
+        "oat_bank_only": 0
+      },
+      "description": "V10 ablation variant with per-zone thermal residual Ridge enabled."
+    },
+    "v10_val": {
+      "target": "v_10",
+      "tuning": {
+        "use_ml_oat": 0,
+        "use_ml_res": 0,
+        "use_ml_val": 1,
+        "oat_bank_only": 0
+      },
+      "description": "V10 ablation variant with per-AHU terminal slab value MLP enabled."
+    },
+    "v10_all": {
+      "target": "v_10",
+      "tuning": {
+        "use_ml_oat": 1,
+        "use_ml_res": 1,
+        "use_ml_val": 1,
+        "oat_bank_only": 0
+      },
+      "description": "V10 ablation variant with all three ML models enabled."
+    }
+  },
+  "policies": [
+    {
+      "id": "v_1",
+      "path": "submissions/physics/adaptive_empc/v_1.py",
+      "category": "physics",
+      "method": "Physics-based 2-state Kalman Filter + Short-Horizon MPC",
+      "parent": null,
+      "key_changes": "Initial 2R2C thermal state observer (T_air, T_mass) and short-horizon MPC.",
+      "ml_weights": null,
+      "tuning_env_var": "V1_TUNE",
+      "source_sha256": "7a541478f4846709d7ad960c77527fa53fa7c9a17171cbe8df79ad0d94fed126",
+      "source_commit": "eafc90b2176db05db53ec256f784408b5f0039a6",
+      "status": "Archived",
+      "benchmark_evidence": {
+        "local_screening_b8_5x7d_seed17321": 0.03236303,
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
+    },
+    {
+      "id": "v_2",
+      "path": "submissions/physics/adaptive_empc/v_2.py",
+      "category": "physics",
+      "method": "Physics-based Implicit 2R2C Kalman + Multi-Step Economic MPC",
+      "parent": "v_1",
+      "key_changes": "Implicit 2R2C discretization; integrated electricity tariff, carbon intensity, and pump power into objective.",
+      "ml_weights": null,
+      "tuning_env_var": "V2_TUNE",
+      "source_sha256": "a59fd4bd92abfbfa2cf96ff5e0576138f4b56e5cfac1e737aafe61e5ffe244be",
+      "source_commit": "d601da244ec6099df157cacd89f28370a2fe0e70",
+      "status": "Archived",
+      "benchmark_evidence": {
+        "local_screening_b8_5x7d_seed17321": 0.00823279,
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
+    },
+    {
+      "id": "v_3",
+      "path": "submissions/physics/adaptive_empc/v_3.py",
+      "category": "physics",
+      "method": "Physics-based Implicit 2R2C Kalman + Economic MPC with Boiler Water-Hold",
+      "parent": "v_2",
+      "key_changes": "Retains hot-water tank temperature during active heating instead of draining early; adds tuning switches.",
+      "ml_weights": null,
+      "tuning_env_var": "V3_TUNE",
+      "source_sha256": "855fa5c3dd897a8777544df872106febc2143c24329e668923261acd20af0723",
+      "source_commit": "78c3fa3d00670a4d7d68e555f297fd25ad954dcb",
+      "status": "Archived",
+      "benchmark_evidence": {
+        "local_screening_b8_5x7d_seed17321": 0.00778181,
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
+    },
+    {
+      "id": "v_4",
+      "path": "submissions/physics/adaptive_empc/v_4.py",
+      "category": "physics",
+      "method": "Physics-based Lag-Compensated 2R2C Kalman + Multi-Step Closed-Loop EMPC",
+      "parent": "v_3",
+      "key_changes": "Compensates 1-step observation lag via action history; multi-step closed-loop rollout with morning pre-conditioning.",
+      "ml_weights": null,
+      "tuning_env_var": "V4_TUNE",
+      "source_sha256": "ffc2ce9df9e3865410c6508663cb2657350fdbdbd6c8f415158dd49592f9b419",
+      "source_commit": "78c3fa3d00670a4d7d68e555f297fd25ad954dcb",
+      "status": "Archived",
+      "benchmark_evidence": {
+        "local_screening_b8_5x7d_seed17321": 0.00675653,
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
+    },
+    {
+      "id": "v_5",
+      "path": "submissions/physics/adaptive_empc/v_5.py",
+      "category": "physics",
+      "method": "Physics-based Multi-Zone Graph 2R2C Regularized RLS + Chance-Constrained EMPC",
+      "parent": "v_4",
+      "key_changes": "Inter-zone thermal adjacency graph from floorplan, regularized online RLS, error-adaptive comfort margin, analytical DSPR.",
+      "ml_weights": null,
+      "tuning_env_var": "V5_TUNE",
+      "source_sha256": "e6b8ce9fbfcb800bf4ff6bbcb9cb0a27e11c832548953404b35f43d9aad2f08c",
+      "source_commit": "b92fd72853610e08eafe603fdc463b5c4e403ce1",
+      "status": "Archived",
+      "benchmark_evidence": {
+        "local_screening_b8_5x7d_seed17321": 0.00670804,
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
+    },
+    {
+      "id": "v_6",
+      "path": "submissions/physics/adaptive_empc/v_6.py",
+      "category": "physics",
+      "method": "Physics-based Graph 2R2C RLS + Economic MPC & Boiler/Pump Co-Optimizer",
+      "parent": "v_5",
+      "key_changes": "Causal diurnal+trend OAT forecast, joint boiler/pump optimization, morning warm-up scheduling.",
+      "ml_weights": null,
+      "tuning_env_var": "V6_TUNE",
+      "source_sha256": "cbd3a2966695c8c1be798b849039797cf431af2d24367ea751c98e5efc26edc9",
+      "source_commit": "62b46873921121a7fb008b407b8c9c59c29a3bda",
+      "status": "Archived",
+      "benchmark_evidence": {
+        "local_screening_b8_5x7d_seed17321": 0.00664211,
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
+    },
+    {
+      "id": "v_7",
+      "path": "submissions/physics/adaptive_empc/v_7.py",
+      "category": "physics",
+      "method": "Physics-based Graph 2R2C RLS + Vectorized Economic MPC",
+      "parent": "v_6",
+      "key_changes": "Vectorized morning pre-conditioning, MPC candidate pruning (~2x speedup over v_6).",
+      "ml_weights": null,
+      "tuning_env_var": "V7_TUNE",
+      "source_sha256": "dd2d7744fa96b9be3d38e38815bae540d82059f7a0a7bd2d49628b083c1b1a53",
+      "source_commit": "a8d8fae0c10f4925baaa3e54eff4c509e43550a6",
+      "status": "Stable",
+      "benchmark_evidence": {
+        "local_screening_b8_5x7d_seed17321": 0.00664326,
+        "local_holdout_b7_b8_4x7d": 0.00357495,
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
+    },
+    {
+      "id": "v_8",
+      "path": "submissions/hybrid/physics_ml/v_8.py",
+      "category": "hybrid",
+      "method": "Hybrid Offline Supervised ML (OAT Ridge + Residual Ridge + Value MLP) + Physics EMPC",
+      "parent": "v_7",
+      "key_changes": "Embeds 474 pure-NumPy offline ML parameters from ml/artifacts/weights.json onto v_7 physics base (all 3 ML switches enabled by default). Does NOT include the v_8_mixing return-air fix.",
+      "ml_weights": {
+        "embedded_json": true,
+        "artifact_source": "ml/artifacts/weights.json",
+        "models": {
+          "oat": "ridge (102 params, enabled by default)",
+          "residual": "ridge (15 params, enabled by default)",
+          "value": "mlp-16-tanh (357 params, enabled by default)"
+        }
+      },
+      "tuning_env_var": "V8_TUNE",
+      "source_sha256": "b14a28e58be50d273532186bf36983cc9d0b782b510df40ea4fbec27c4a4bdf1",
+      "source_commit": "167c0032e53b6bde56ec86eddfb38733c31bbb30",
+      "status": "Archived",
+      "benchmark_evidence": {
+        "local_holdout_b7_b8_4x7d": 0.00356823,
+        "local_screening_b8_5x7d_seed17321": 0.00665455,
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
+    },
+    {
+      "id": "v_9",
+      "path": "submissions/physics/adaptive_empc/v_9.py",
+      "category": "physics",
+      "method": "Physics-based Causal EMPC with Outdoor-Air Thermal Storage (100% Physics, no ML)",
+      "parent": "v_8_mixing",
+      "key_changes": "Promoted from v_9_bank: overnight & occupied-hour outdoor-air thermal banking, warm outdoor-air free heating, candidate-specific return-air mixing, and row-independent terminal bank valuation.",
+      "ml_weights": null,
+      "tuning_env_var": "V9_TUNE",
+      "source_sha256": "9a593619f5eb442345147d26df706311e9d2bb2facf1b53600b8527fe47c4ae2",
+      "source_commit": "03ad2f44efa6fef92361c8bf82e962f614b7dfa4",
+      "status": "Stable",
+      "benchmark_evidence": {
+        "local_dev_b8_5x7d_seed17321": 0.00661908,
+        "local_val_b2_b5_4x7d_seed17321": 0.00596271,
+        "local_full_b8_3x30d_seed17321": 0.00567955,
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
+    },
+    {
+      "id": "v_10",
+      "path": "submissions/hybrid/physics_ml/v_10.py",
+      "category": "hybrid",
+      "method": "Hybrid Physics EMPC (v_9) + Offline OAT Ridge Forecaster (storage planner only by default)",
+      "parent": "v_9",
+      "key_changes": "Integrates v_8 offline ML weights into v_9 physics base. Default configuration enables OAT Ridge for thermal-storage forecasting only (use_ml_oat=1, oat_bank_only=1) while residual and value models remain disabled (use_ml_res=0, use_ml_val=0).",
+      "ml_weights": {
+        "embedded_json": true,
+        "artifact_source": "submissions/hybrid/physics_ml/v_8.py",
+        "models": {
+          "oat": "ridge (102 params, enabled for storage only by default)",
+          "residual": "ridge (15 params, disabled by default)",
+          "value": "mlp-16-tanh (357 params, disabled by default)"
+        }
+      },
+      "tuning_env_var": "V10_TUNE",
+      "source_sha256": "c720967898b6ed9f608bd5854f2fe13ca2c2f9ef0027571025cf4aa433d1b165",
+      "source_commit": "8204bd82693a35eba335394192792783a969e4be",
+      "status": "Candidate",
+      "benchmark_evidence": {
+        "local_val_b7_3x7d_seed17321": 0.0036494,
+        "local_val_b7_2x7d_seed49157": 0.00313747,
+        "local_full_b8_2x30d_seed17321": 0.00594942,
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
+    },
+    {
+      "id": "v_8_mixing",
+      "path": "submissions/experiments/v8_mixing/v_8_mixing.py",
+      "category": "experimental",
+      "method": "Archived Physics-based EMPC (v_7 + candidate-specific return-air mixing fix)",
+      "parent": "v_7",
+      "key_changes": "Fixes return-air temperature mixing to use each candidate's selected zone airflow rather than previous-step airflow. Restored from local git dangling blob matching results/v8_mixing/manifest.json; distinct from Hybrid v_8 (V8-ML).",
+      "ml_weights": null,
+      "tuning_env_var": "V8_TUNE",
+      "source_sha256": "cc236fd9082cda7b726efe886061792cda895221041e08b77b16643224fece4e",
+      "source_commit": "restored-from-git-blob:2d604ed10a0034c01749d6d13e5e66ed5081e850",
+      "status": "Archived",
+      "benchmark_evidence": {
+        "local_dev_b8_5x7d_seed17321": 0.00664192,
+        "local_full_b8_3x30d_seed17321": 0.00576325,
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
+    },
+    {
+      "id": "v_9_bank",
+      "path": "submissions/experiments/v9_thermal_storage/v_9_bank.py",
+      "category": "experimental",
+      "method": "Experimental Physics EMPC — Occupied-hour outdoor-air free-cooling storage",
+      "parent": "v_9_night",
+      "key_changes": "Adds proactive occupied-hour outdoor-air cooling bank; verified behaviorally identical to promoted v_9.",
+      "ml_weights": null,
+      "tuning_env_var": "V9BANK_TUNE",
+      "source_sha256": "3ae16e5a8d3d162430a8ee67f0f87c36fe6adadbf5b77f62f86c1ff9c00288ae",
+      "source_commit": "8204bd82693a35eba335394192792783a969e4be",
+      "status": "Archived",
+      "benchmark_evidence": {
+        "local_dev_b8_5x7d_seed17321": 0.00661908,
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
+    },
+    {
+      "id": "v_9_model",
+      "path": "submissions/experiments/v9_thermal_storage/v_9_model.py",
+      "category": "experimental",
+      "method": "Experimental Physics EMPC — Candidate-specific mixing + outdoor-air free heating",
+      "parent": "v_8_mixing",
+      "key_changes": "Tests warm outdoor-air free heating branch.",
+      "ml_weights": null,
+      "tuning_env_var": "V9MODEL_TUNE",
+      "source_sha256": "1713f85a038ce7677f8afcdf9dfcfeb6ee38a94e7207aba26f6df42ef13b07c7",
+      "source_commit": "8204bd82693a35eba335394192792783a969e4be",
+      "status": "Archived",
+      "benchmark_evidence": {
+        "local_ablation_2pairs_vs_v8_mixing_pct": 0.0,
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
+    },
+    {
+      "id": "v_9_night",
+      "path": "submissions/experiments/v9_thermal_storage/v_9_night.py",
+      "category": "experimental",
+      "method": "Experimental Physics EMPC — Causal overnight thermal-storage planner",
+      "parent": "v_8_mixing",
+      "key_changes": "First prototype for overnight outdoor-air cooling storage.",
+      "ml_weights": null,
+      "tuning_env_var": "V9NIGHT_TUNE",
+      "source_sha256": "32bc95fa91fe9e91d28e38a4220ad4a35ef362727d2c3bcd8a3d6e40d3eb6bfe",
+      "source_commit": "8204bd82693a35eba335394192792783a969e4be",
+      "status": "Archived",
+      "benchmark_evidence": {
+        "local_ablation_3pairs_vs_v8_mixing_pct": 0.4555,
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
+    },
+    {
+      "id": "v_9_pulse",
+      "path": "submissions/experiments/v9_thermal_storage/v_9_pulse.py",
+      "category": "experimental",
+      "method": "Experimental Physics EMPC — In-band cooling pulses",
+      "parent": "v_8_mixing",
+      "key_changes": "Tests discrete in-band cooling pulses to amortize fan overhead (rejected).",
+      "ml_weights": null,
+      "tuning_env_var": "V9PULSE_TUNE",
+      "source_sha256": "3d2c277518d9b01e7abdc1d0dcfa6a280aed0092039cc1b02b958e87ce7ae1dd",
+      "source_commit": "8204bd82693a35eba335394192792783a969e4be",
+      "status": "Archived",
+      "benchmark_evidence": {
+        "local_ablation_3pairs_vs_v8_mixing_pct": -0.0077,
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
+    },
+    {
+      "id": "v_9_schedule",
+      "path": "submissions/experiments/v9_thermal_storage/v_9_schedule.py",
+      "category": "experimental",
+      "method": "Experimental Physics EMPC — Finite-capacity overnight start scheduling",
+      "parent": "v_9_night",
+      "key_changes": "Schedules start delay for overnight thermal storage based on causal OAT forecast.",
+      "ml_weights": null,
+      "tuning_env_var": "V9SCHEDULE_TUNE",
+      "source_sha256": "2d6513309296a2de384d67d34234a79e071baa80d3b8bd629c048f1f32d20d17",
+      "source_commit": "8204bd82693a35eba335394192792783a969e4be",
+      "status": "Archived",
+      "benchmark_evidence": {
+        "local_ablation_1pair_vs_v8_mixing_pct": 0.4274,
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
+    },
+    {
+      "id": "v_9_temper",
+      "path": "submissions/experiments/v9_thermal_storage/v_9_temper.py",
+      "category": "experimental",
+      "method": "Experimental Physics EMPC — Occupied outdoor-air banking with cold-room tempering",
+      "parent": "v_9_bank",
+      "key_changes": "Adds economically priced limited reheat for cold-edge rooms during occupied free-cooling banking.",
+      "ml_weights": null,
+      "tuning_env_var": "V9TEMPER_TUNE",
+      "source_sha256": "b5d7bfacd58c2d546e10597e93fb0ec80f6b71189c9dce345e9d0a9e34e95f5d",
+      "source_commit": "8204bd82693a35eba335394192792783a969e4be",
+      "status": "Experimental",
+      "benchmark_evidence": {
+        "local_ablation_1pair_vs_v8_mixing_pct": 4.241,
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
+    },
+    {
+      "id": "v_9_water",
+      "path": "submissions/experiments/v9_thermal_storage/v_9_water.py",
+      "category": "experimental",
+      "method": "Experimental Physics EMPC — Optimizer-selectable heating pulses",
+      "parent": "v_8_mixing",
+      "key_changes": "Tests bundled heating pulses to reduce AHU overhead (rejected).",
+      "ml_weights": null,
+      "tuning_env_var": "V9WATER_TUNE",
+      "source_sha256": "b8815bcf8f5226f880461246d0892343d2d97885ed15bd62d33ccc52449eaff5",
+      "source_commit": "8204bd82693a35eba335394192792783a969e4be",
+      "status": "Archived",
+      "benchmark_evidence": {
+        "local_ablation_2pairs_vs_v8_mixing_pct": -0.0024,
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
+    }
+  ]
+}

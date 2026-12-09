@@ -1,7 +1,8 @@
 """Synthetic V9 action-contract and actuator-physics regression checks.
 
-The default target is submissions.v_9.TransferPolicy. Before assembling the
-final policy, a prototype can be checked with V9_TEST_MODULE=submissions.experiments.v_9_pulse.
+The default target is the registered ``v_9`` policy. Before assembling the
+final policy, a prototype can be checked with ``V9_TEST_MODULE=v_9_pulse`` or a
+full module path such as ``V9_TEST_MODULE=submissions.experiments.v9_thermal_storage.v_9_pulse``.
 Fixtures model only public policy metadata and observations; no simulator or
 scenario loader is imported.
 """
@@ -20,8 +21,14 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-POLICY_MODULE = os.environ.get("V9_TEST_MODULE", "submissions.v_9")
-TransferPolicy = importlib.import_module(POLICY_MODULE).TransferPolicy
+
+from submissions.registry import load_policy_class
+
+POLICY_MODULE = os.environ.get("V9_TEST_MODULE", "v_9")
+if "." in POLICY_MODULE:
+    TransferPolicy = importlib.import_module(POLICY_MODULE).TransferPolicy
+else:
+    TransferPolicy = load_policy_class(POLICY_MODULE)
 
 
 def make_fixture(num_ahus: int, num_zones: int):

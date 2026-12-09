@@ -30,6 +30,13 @@ import traceback
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+
+from submissions.registry import (
+    resolve_policy_entry,
+    resolve_policy_path,
+    resolve_tuning_var,
+)
+
 FULL_STEPS = 8640
 V10_VARIANTS = {
     "v10_phys": (0, 0, 0, 0),
@@ -46,27 +53,11 @@ def digest(path: Path) -> str:
 
 
 def policy_source(policy: str) -> Path:
-    if policy == "v8_ml":
-        return ROOT / "submissions/Offline ML + Physics EMPC/v_8.py"
-    if policy in V10_VARIANTS:
-        policy = "v_10"
-    for directory in (
-        ROOT / "submissions",
-        ROOT / "submissions/experiments",
-        ROOT / "submissions/Physics-based Adaptive EMPC",
-    ):
-        path = directory / f"{policy}.py"
-        if path.is_file():
-            return path
-    raise FileNotFoundError(f"No source file for policy {policy}")
+    return resolve_policy_path(policy)
 
 
 def tuning_variable(policy: str) -> str:
-    if policy == "v8_ml":
-        return "V8_TUNE"
-    if policy in V10_VARIANTS:
-        return "V10_TUNE"
-    return f"{policy.replace('_', '').upper()}_TUNE"
+    return resolve_tuning_var(policy)
 
 
 def load_policy(job: dict):
@@ -319,13 +310,11 @@ def main() -> int:
     tunings = {}
     for policy in args.policies:
         base = os.environ.get(tuning_variable(policy), "{}")
-        if policy in V10_VARIANTS or policy in overrides:
+        alias_tuning = resolve_policy_entry(policy).get("alias_tuning")
+        if alias_tuning or policy in overrides:
             tune = json.loads(base)
-            if policy in V10_VARIANTS:
-                tune.update(zip(
-                    ("use_ml_oat", "use_ml_res", "use_ml_val", "oat_bank_only"),
-                    V10_VARIANTS[policy],
-                ))
+            if alias_tuning:
+                tune.update(alias_tuning)
             tune.update(overrides.get(policy, {}))
             base = json.dumps(tune, sort_keys=True)
         tunings[policy] = base

@@ -6,15 +6,20 @@ import argparse
 import ast
 import json
 from pathlib import Path
+import sys
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from submissions.registry import resolve_policy_path
 from v10_residual import transform as add_residual
 from v10_value import transform as add_value
 
 
-ROOT = Path(__file__).resolve().parents[1]
-V9 = ROOT / "submissions" / "v_9.py"
-V8_ML = ROOT / "submissions" / "Offline ML + Physics EMPC" / "v_8.py"
-OUTPUT = ROOT / "submissions" / "v_10.py"
+V9 = resolve_policy_path("v_9")
+V8_ML = resolve_policy_path("v_8")
+OUTPUT = resolve_policy_path("v_10")
 
 
 def replace_once(source: str, old: str, new: str) -> str:

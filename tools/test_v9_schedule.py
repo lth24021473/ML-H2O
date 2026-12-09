@@ -9,7 +9,9 @@ from unittest.mock import patch
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import submissions.experiments.v_9_schedule as schedule
+from submissions.registry import load_policy_module
+
+schedule = load_policy_module("v_9_schedule")
 from test_v9_night import make_policy
 
 

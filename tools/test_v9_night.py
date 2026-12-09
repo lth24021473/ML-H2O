@@ -12,7 +12,9 @@ from unittest.mock import patch
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import submissions.v_9 as v9
+from submissions.registry import load_policy_module
+
+v9 = load_policy_module("v_9")
 
 
 def make_policy(future_oat=310.0):
