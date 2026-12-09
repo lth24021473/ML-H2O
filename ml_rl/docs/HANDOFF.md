@@ -10,8 +10,8 @@
 - **Repository:** `https://github.com/lth24021473/ML-H2O` (thư mục cục bộ: `D:\SmartBuildings\ML-H2O`)
 - **Branch:** `ML_RL`, remote `origin/ML_RL`.
 - **Checkpoint tiếp quản:** `c47b4da9d4b0f448bb95db3ae2aec72a7f2d00d5`. Task 0.1–0.4 đã có evidence và được kiểm tra lại bằng regression suite.
-- **Task hiện tại:** **Task 1.1 — Official Expert Dataset Collection**. Lượt đầu ở `4789d46` dừng sau một episode lỗi giải mã occupancy. Bản sửa dùng contract v3 và kiểm tra trực tiếp với simulator. Chạy preset `expert_7d` sau khi push bản sửa. Kết quả lưu ở `results/ml_rl_datasets/train_bc_v9_7d/`. Dữ liệu lỗi được cách ly trong `results/ml_rl_datasets/diagnostics/train_bc_v9_7d_contract_v2/`.
-- **Tiến trình và checkpoint:** Kiểm tra tiến trình thực tế bằng lệnh ở Mục 3. Xem trạng thái episode trong `manifest.json` và số liệu từng episode trong `records/`. Tệp log chạy chính thức là `results/ml_rl_datasets/train_bc_v9_7d/collection.log`.
+- **Task hiện tại:** **Task 1.1 — Official Expert Dataset Collection** đang chạy từ `9d1bf19bee6f368a55bf4326dcc0fdd5b89def9d`, contract v3. Lượt ở `4789d46` dừng sau một episode lỗi giải mã occupancy và được cách ly tại `results/ml_rl_datasets/diagnostics/train_bc_v9_7d_contract_v2/`.
+- **Tiến trình và checkpoint:** Lượt chính thức bắt đầu 01:30:52 ngày 2026-12-10 (UTC+7), PID Python worker lúc kiểm tra là `22208`. Lệnh thực tế: `python -u -c "from ml_rl.data.collector import main; raise SystemExit(main())" --preset expert_7d --resume`. Checkpoint xác nhận **1/20 episode**, 2.016 transitions, và hai lớp occupancy đều có mặt. Xem trạng thái mới nhất trong `results/ml_rl_datasets/train_bc_v9_7d/manifest.json`, `records/` và `collection.log` trước khi chạy resume.
 - **Dữ liệu local hiện có trong `results/` (`.gitignore`d, không đẩy lên Git):**
   - `results/ml_rl_experiments/task02_fast_dev_baselines/` — 16/16 Fast Dev baselines (đã chốt evidence tại `ml_rl/eval/evidence/task02_fast_dev_baselines.json`).
   - `results/ml_rl_datasets/pilot_train_v04/` — 5/5 pilot episodes × 288 bước (đã chốt evidence tại `ml_rl/eval/evidence/task04_pilot_dataset_evidence.json`).
