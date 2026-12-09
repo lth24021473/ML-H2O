@@ -1,0 +1,50 @@
+# Nhật ký các quyết định kỹ thuật (`ml_rl/`)
+
+Tài liệu ghi lại các quyết định kiến trúc/khoa học cốt lõi và nguyên nhân gốc rễ, nhằm đảm bảo mọi AI Coding Agent tiếp quản không vô tình đảo ngược quyết định đúng hoặc lặp lại sai lầm đã xử lý.
+
+---
+
+## D-01: Tách hoàn toàn hướng ML/RL (`ml_rl/`) khỏi pipeline `ml/` cũ và nhánh Physics
+- **Quyết định:** Mọi mã nguồn ML/RL độc lập đặt trong `ml_rl/`, giữ nguyên `ml/` cũ (của V8/V10) và không phụ thuộc phát triển mới của nhánh Physics.
+- **Lý do:** Nhóm làm việc song song 2 hướng độc lập trước khi ghép Hybrid. Fast Dev 4×2016 cho thấy `v_10` trùng khít `v_9` đến từng bit (0.0000% cải thiện) do cấu hình mặc định tắt Residual/Value ML, nên hướng ML/RL cần xây dựng lại bài bản từ biểu diễn bất biến kích thước đến BC/Offline RL.
+
+## D-02: Cấm dùng `v_8`, `v_10` và `ml/artifacts/*` làm teacher/dữ liệu cho ML/RL
+- **Quyết định:** Chỉ cho phép 3 pure-physics frozen teachers (`v_9`, `v_7`, `pid_water`) trong `ml_rl/data/collector.py`; từ chối thẳng `v_8`, `v_10`, `v10_*`, `v8_ml`.
+- **Lý do:** Audit `ml/collect_data.py` chứng minh `oat_dataset.npz` (trọng số OAT Ridge nhúng trong `v_8`/`v_10`) chỉ loại trừ `b7/b8` và **đã fit trên cả các dải thời tiết thuộc `dev_ood` và `strict_final_ood`** của 5 trạm thi đấu. Dùng `v_9`/`v_7` (0 tham số học) đảm bảo zero data leakage.
+
+## D-03: Phân chia 6 tầng dữ liệu & khóa cứng `strict_final_ood` theo cả tên lẫn nội dung
+- **Quyết định:** `training_set` (20 kịch bản `b1,b2,b4,b5`; dự trữ procedural `1000..1999`), `validation_set` (10 kịch bản `b7,b8`), `fast_dev` (tập con 4 khí hậu của `validation_set`), `dev_ood` (`5101..5102` + `minneapolis`), `strict_final_ood` (`9502, 9504, 9505, 9506` + dải thời tiết rời rạc ±1 ngày), `full_official_training_benchmark` (30×8640), và tách ASHP thành stress test riêng.
+- **Lý do:**
+  - `9501` và `9503` ban đầu bị loại vì `check_zone_floor_areas()` phát hiện phòng `< 20 m²` (sẽ gây phân kỳ nhiệt); đã thay bằng `9505` và `9506` và khóa bằng test tự động.
+  - `assert_not_strict_final_ood()` và `assert_allowed_training_scenario()` kiểm tra trực tiếp `weather_csv_path`, `start_timestamp` và `seed` trong `config.gin`/`config.yaml` để chống vượt rào bằng cách truyền `config_dir` hoặc đổi tên thư mục.
+  - `scenario_generator.py` chính thức chỉ khởi tạo `Boiler`, nên ASHP là stress test ngoài phân phối.
+
+## D-04: Chuẩn hóa SHA-256 theo LF chuẩn đa nền tảng
+- **Quyết định:** Mọi kiểm tra hash file mã nguồn/manifest (`submissions/registry.py`, `ml_rl/eval/splits.py`, `compute_simulator_fingerprint()`) đều chuẩn hóa `\r\n -> \n` trước khi tính SHA-256.
+- **Lý do:** `core.autocrlf=true` trên Windows tạo CRLF trên đĩa trong khi Git blob lưu LF; không chuẩn hóa sẽ làm hỏng kiểm chứng khi clone sạch trên Linux/Kaggle.
+
+## D-05: Biểu diễn Scale-Free cố định (`25/12/22/20` + graph) & Denormalize động
+- **Quyết định:** Biểu diễn observation thành `global (25,)`, `plant (12,)`, `ahu (K, 22)`, `zone (V, 20)`, `zone_to_ahu (V,)`, `zone_edge_index (2, E)` với denormalization động qua `observation_normalization_metadata` rồi chuẩn hóa vật lý cố định.
+- **Lý do:**
+  - Trên simulator thực tế, `StandardScoreObservationNormalizer` khớp chính xác theo `measurement_name`, khiến `obs` trộn lẫn sensor đã z-score (`zone_air_temperature_sensor`, `damper`, `reheat`, `hws_differential_pressure_setpoint`, `hws_run_status`) và sensor vật lý thô (K, Pa, m³/s).
+  - Không dùng thống kê fit từ Validation/OOD; overhead đo thực tế chỉ `0.27–0.48 ms/step` (< 0.8% bước simulator).
+
+## D-06: Đọc đồng hồ thời gian trực tiếp từ `obs` (loại bỏ lệch UTC/local time)
+- **Quyết định:** `hod_sin`, `hod_cos`, `dow_sin`, `dow_cos` và khoảng cách giờ tới `morning/evening_start_hour` được tính trực tiếp từ `obs["hod_sin_000"]` / `obs["hod_cos_000"]`.
+- **Lý do:** `Environment._get_observation()` tạo `hod/dow` từ `current_simulation_timestamp` trùng khớp đồng hồ `SetpointSchedule`; pipeline `ml/` cũ tính từ CSV UTC gây train-serve skew.
+
+## D-07: Phân biệt `terminated=False` với `truncated=True` & trung thực khi `reset()`
+- **Quyết định:** Trong `SmartBuildingMLRLEnv`, luôn trả `terminated=False` và `truncated=True` tại giới hạn thời gian (không auto-reset trước khi trả `o_{t+1}` cuối). Chặn `reset(..., recreate_env=False)` khi đổi `occupancy_seed` hoặc sau khi đã `step()`.
+- **Lý do:** HVAC là bài toán tiếp diễn hữu hạn chân trời (bootstrapping giá trị ở biên thời gian là hợp lệ), còn `RandomizedArrivalDepartureOccupancy` chỉ khởi tạo RNG trong `__init__` nên tái tạo simulator là cách duy nhất đảm bảo tái lập trung thực theo seed.
+
+## D-08: Lưu trajectory bằng NPZ nén zero-pickle + tách `teacher_action` và `executed_action`
+- **Quyết định:** Lưu từng episode thành `.npz` nén (`allow_pickle=False`), atomic write + SHA-256, không đệm toàn bộ tòa nhà thành 1 tensor cố định; streaming reader hỗ trợ cả `padded` (có mask) và `graph` batching. Khi bật exploration, bắt buộc lưu riêng 5 mảng `teacher_*`.
+- **Lý do:** Bảo mật, chống corrupt file khi gián đoạn, tiết kiệm RAM trên máy 15.69 GB (~2.0 KB/transition), hỗ trợ cùng lúc DeepSets/Attention và GNN, và không bao giờ làm bẩn nhãn chuyên gia cho Behavior Cloning.
+
+## D-09: Yêu cầu độ dài tối thiểu 7 ngày (`2.016` bước) cho tập BC & Loss cân bằng lớp
+- **Quyết định:** Pilot 288 bước chỉ dùng kiểm chứng pipeline; tập huấn luyện BC chính thức bắt buộc dùng `>= 2.016` bước/episode (7 ngày) và tách loss có trọng số lớp cho discrete ON/OFF + active-masked loss cho continuous actions.
+- **Lý do:** Pilot 5×288 cho thấy 24 giờ đầu của nhiều dải rơi vào cuối tuần/lễ (`comfort_mode_step_rate = 0%`, `ahu_on_rate = 1.28%`, `boundary_frac > 98%`). Nếu huấn luyện trên dữ liệu mất cân bằng nặng không mask/weight, policy BC sẽ sụp đổ về trạng thái luôn tắt.
+
+## D-10: Thực thi đơn luồng (`workers=1`) & Ngưỡng RAM động theo kích thước tòa nhà
+- **Quyết định:** Khóa mặc định `workers=1` với ngưỡng dừng an toàn theo số zone (`700 MB` thường, `1100 MB` cho >65 zone, `2100 MB` cho >90 zone).
+- **Lý do:** Đo thực tế cho thấy Peak RAM tăng mạnh theo quy mô tòa nhà (`b8` 30z: `433 MB`, `b5` 79z: `707 MB`, `b2` 85z: `735 MB`, `building_ood_5101` 101z: `1.85 GB`) trên máy 15.69 GB tổng (RAM trống dao động `0.5–3.5 GB`).

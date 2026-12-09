@@ -21,7 +21,11 @@ ml_rl/
 │   ├── validator.py               # Xác minh toàn vẹn, chống rò rỉ & thống kê phân phối dataset
 │   └── dataset.py                 # Trình đọc streaming (không load hết vào RAM), padded & graph batching
 ├── docs/
-│   └── FEATURE_AND_ACTION_CONTRACT.md  # Đặc tả Feature Contract, Action Codec & Wrapper
+│   ├── DECISIONS.md                    # Các quyết định kỹ thuật cốt lõi và lý do
+│   ├── FEATURE_AND_ACTION_CONTRACT.md  # Đặc tả Feature Contract, Action Codec & Wrapper
+│   ├── HANDOFF.md                      # Trạng thái bàn giao tức thì giữa các AI Coding Agent
+│   ├── PROGRESS.md                     # Tiến độ, kết quả test, mốc baseline & commit SHA
+│   └── ROADMAP.md                      # Lộ trình nghiên cứu ML/RL độc lập
 ├── envs/
 │   ├── __init__.py
 │   ├── action_codec.py            # Codec hành động hybrid theo thiết bị (metadata-driven)
