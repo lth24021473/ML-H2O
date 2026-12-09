@@ -446,14 +446,28 @@ def materialize_scenario(
 
     scenario_cfg = scenario_config_from_dict(building_cfg)
     scenario_cfg.weather = load_weather_config(str(weather_yaml))
-    scenario_cfg.output_base_dir = str(gen_base / building)
+    scenario_cfg.output_base_dir = (gen_base / building).as_posix()
     scenario_cfg.name = weather
 
     gen_dir.parent.mkdir(parents=True, exist_ok=True)
     result = generate_scenario_from_config(scenario_cfg)
     resolved_dir = Path(result["output_dir"])
-    if not (resolved_dir / "config.gin").is_file():
+    gin_path = resolved_dir / "config.gin"
+    if not gin_path.is_file():
         raise RuntimeError(f"Failed to materialize scenario config.gin at {resolved_dir}")
+
+    # Normalize Windows backslashes in generated path literals so gin's Python-string parser
+    # never trips over \U / \w escape sequences on Windows.
+    raw_gin = gin_path.read_text(encoding="utf-8")
+    fixed_lines = []
+    for line in raw_gin.splitlines():
+        stripped = line.lstrip()
+        if stripped.startswith(
+            ("floor_plan_filepath", "zone_map_filepath", "weather_csv_path", "metrics_path")
+        ):
+            line = line.replace("\\", "/")
+        fixed_lines.append(line)
+    gin_path.write_text("\n".join(fixed_lines) + "\n", encoding="utf-8")
     return resolved_dir
 
 
