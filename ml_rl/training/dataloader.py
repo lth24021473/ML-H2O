@@ -301,3 +301,97 @@ class BCDataLoader:
 
         if carry and not self.drop_last:
             yield _build_bc_batch_from_samples(carry, collate=self.collate)
+
+
+class MixedBCDataLoader:
+    """Lazy, deterministic multi-dataset BC DataLoader combining expert + DAgger recovery datasets.
+
+    Guarantees:
+    - Bounded RAM (streams ``episode_window_size`` episodes per source).
+    - Explicit, reproducible sampling ratio between expert and recovery transitions.
+    - Strictly enforces ``use_teacher_action=True`` on recovery trajectories so BC targets are
+      always synchronized expert labels (never learner actions).
+    """
+
+    def __init__(
+        self,
+        expert_loader: BCDataLoader,
+        recovery_loader: BCDataLoader,
+        *,
+        recovery_sampling_ratio: float = 0.5,
+        seed: int = 42,
+    ) -> None:
+        if not (0.0 < recovery_sampling_ratio < 1.0):
+            raise ValueError(
+                f"recovery_sampling_ratio must be in (0, 1), got {recovery_sampling_ratio}"
+            )
+        if not recovery_loader.use_teacher_action:
+            raise ValueError("recovery_loader MUST have use_teacher_action=True for DAgger BC.")
+        if expert_loader.collate != recovery_loader.collate:
+            raise ValueError("expert_loader and recovery_loader must share the same collate mode.")
+        if expert_loader.batch_size != recovery_loader.batch_size:
+            raise ValueError("expert_loader and recovery_loader must share the same batch_size.")
+
+        self.expert_loader = expert_loader
+        self.recovery_loader = recovery_loader
+        self.recovery_sampling_ratio = float(recovery_sampling_ratio)
+        self.batch_size = expert_loader.batch_size
+        self.collate = expert_loader.collate
+        self.seed = int(seed)
+
+    @property
+    def expert_transitions(self) -> int:
+        return self.expert_loader.total_transitions
+
+    @property
+    def recovery_transitions(self) -> int:
+        return self.recovery_loader.total_transitions
+
+    @property
+    def total_transitions(self) -> int:
+        # One full pass of expert + proportional recovery samples
+        n_rec = int(
+            round(
+                self.expert_transitions
+                * (self.recovery_sampling_ratio / (1.0 - self.recovery_sampling_ratio))
+            )
+        )
+        return self.expert_transitions + n_rec
+
+    def iter_batches(self, *, epoch: int = 0) -> Iterator[BCBatch]:
+        """Lazily interleave expert and recovery mini-batches without buffering an epoch in RAM."""
+        rng = np.random.default_rng(self.seed + 7919 * int(epoch) + 17)
+        n_exp = len(self.expert_loader)
+        n_rec = max(
+            1,
+            int(
+                round(
+                    n_exp * (self.recovery_sampling_ratio / (1.0 - self.recovery_sampling_ratio))
+                )
+            ),
+        )
+        tags = np.array([0] * n_exp + [1] * n_rec, dtype=np.int32)
+        rng.shuffle(tags)
+
+        exp_iter = iter(self.expert_loader.iter_batches(epoch=epoch))
+
+        def _rec_stream() -> Iterator[BCBatch]:
+            cycle = 0
+            while True:
+                for b in self.recovery_loader.iter_batches(epoch=epoch * 13 + cycle):
+                    yield b
+                cycle += 1
+
+        rec_iter = _rec_stream()
+        for tag in tags.tolist():
+            if tag == 0:
+                try:
+                    yield next(exp_iter)
+                except StopIteration:
+                    continue
+            else:
+                yield next(rec_iter)
+        # Drain any residual expert batch if rounding differed by 1
+        for rem in exp_iter:
+            yield rem
+

@@ -29,7 +29,7 @@ import yaml
 
 from ml_rl.envs.representation import feature_contract_sha256
 from ml_rl.experiments.logger import get_memory_stats_mb
-from ml_rl.training.dataloader import BCBatch, BCDataLoader
+from ml_rl.training.dataloader import BCBatch, BCDataLoader, MixedBCDataLoader
 from ml_rl.training.losses import BCLossConfig
 from ml_rl.training.losses_torch import compute_bc_loss_torch
 from ml_rl.training.metrics import BCMetricsAccumulator
@@ -153,6 +153,72 @@ def _build_loss_config(cfg: dict[str, Any], split_manifest: dict[str, Any]) -> B
         w_ahu_continuous=float(hw.get("ahu_continuous", 1.0)),
         w_zone_continuous=float(hw.get("zone_continuous", 1.5)),
     )
+
+
+def compute_composite_bc_v2_metric(val_metrics: dict[str, Any]) -> float:
+    """Balanced internal_val selection score (lower is better) combining discrete & active continuous errors.
+
+    Prevents discrete-dominated total loss from halting training while continuous heads
+    (especially zone_damper and zone_reheat) are still under-converged.
+    """
+    disc = val_metrics["discrete"]
+    p_ba = float(disc["plant"]["balanced_accuracy"])
+    p_f1 = float(disc["plant"]["f1"])
+    a_ba = float(disc["ahu"]["balanced_accuracy"])
+    a_f1 = float(disc["ahu"]["f1"])
+    disc_err = 0.5 * (1.0 - p_ba) + 0.5 * (1.0 - a_ba) + 0.25 * (1.0 - p_f1) + 0.25 * (1.0 - a_f1)
+
+    ch = val_metrics["continuous_heads"]
+    active_maes = [float(ch[k]["active_mae"]) for k in ch if int(ch[k]["active_count"]) > 0]
+    mean_act_mae = float(np.mean(active_maes)) if active_maes else 0.0
+    z_damp_mae = float(ch["zone_damper"]["active_mae"])
+    z_reh_mae = float(ch["zone_reheat"]["active_mae"])
+    cont_err = mean_act_mae + 0.5 * z_damp_mae + 0.5 * z_reh_mae
+    return round(float(disc_err + cont_err), 6)
+
+
+def measure_head_gradient_norms(
+    model: DeepSetsBCV1,
+    batch: BCBatch,
+    loss_cfg: BCLossConfig,
+) -> dict[str, float]:
+    """Measure weighted gradient L2 norm contributed by each loss head on one batch (diagnostic only)."""
+    was_training = model.training
+    model.train()
+    inputs_t, targets_t = _batch_to_torch(batch)
+    preds_t = model(
+        obs_global=inputs_t["obs_global"],
+        obs_plant=inputs_t["obs_plant"],
+        obs_ahu=inputs_t["obs_ahu"],
+        obs_zone=inputs_t["obs_zone"],
+        zone_to_ahu=inputs_t["zone_to_ahu"],
+        ahu_mask=inputs_t["ahu_mask"],
+        zone_mask=inputs_t["zone_mask"],
+    )
+    losses_t = compute_bc_loss_torch(preds_t, inputs_t, targets_t, loss_cfg)
+    weighted_terms = {
+        "plant_discrete": loss_cfg.w_plant_discrete * losses_t["plant_discrete_loss"],
+        "ahu_discrete": loss_cfg.w_ahu_discrete * losses_t["ahu_discrete_loss"],
+        "plant_continuous": loss_cfg.w_plant_continuous * losses_t["plant_continuous_loss"],
+        "ahu_continuous": loss_cfg.w_ahu_continuous * losses_t["ahu_continuous_loss"],
+        "zone_continuous": loss_cfg.w_zone_continuous * losses_t["zone_continuous_loss"],
+    }
+    params = [p for p in model.parameters() if p.requires_grad]
+    norms: dict[str, float] = {}
+    keys = list(weighted_terms.keys())
+    for i, k in enumerate(keys):
+        grads = torch.autograd.grad(
+            weighted_terms[k], params, retain_graph=(i < len(keys) - 1), allow_unused=True
+        )
+        sq = sum(float(g.detach().pow(2).sum().item()) for g in grads if g is not None)
+        norms[k] = round(float(sq ** 0.5), 6)
+    disc_tot = norms["plant_discrete"] + norms["ahu_discrete"]
+    cont_tot = norms["plant_continuous"] + norms["ahu_continuous"] + norms["zone_continuous"]
+    norms["continuous_to_discrete_ratio"] = round(cont_tot / max(disc_tot, 1e-12), 4)
+    model.zero_grad(set_to_none=True)
+    if not was_training:
+        model.eval()
+    return norms
 
 
 def evaluate_epoch(
@@ -296,6 +362,48 @@ def train_bc_model(
     model_cfg = DeepSetsBCConfig.from_yaml_dict(config)
     loss_cfg = _build_loss_config(config, split_manifest)
 
+    selection_metric_name = str(t_cfg.get("selection_metric_internal", "internal_val_total_loss"))
+    if selection_metric_name not in {"internal_val_total_loss", "composite_bc_v2"}:
+        raise ValueError(f"Unsupported selection_metric_internal={selection_metric_name!r}")
+
+    recovery_dir_raw = d_cfg.get("recovery_dataset_dir")
+    recovery_ratio = float(d_cfg.get("recovery_sampling_ratio", 0.5)) if recovery_dir_raw else 0.0
+    warm_start_raw = t_cfg.get("warm_start_checkpoint")
+    warm_start_path = (
+        (Path(warm_start_raw) if Path(warm_start_raw).is_absolute() else (REPO_ROOT / warm_start_raw))
+        if warm_start_raw
+        else None
+    )
+    warm_start_sha = _sha256_file(warm_start_path) if warm_start_path is not None else None
+
+    recovery_manifest_sha: str | None = None
+    recovery_loader: BCDataLoader | None = None
+    if recovery_dir_raw:
+        rec_dir = Path(recovery_dir_raw) if Path(recovery_dir_raw).is_absolute() else (REPO_ROOT / recovery_dir_raw)
+        rec_manifest_path = rec_dir / "manifest.json"
+        if not rec_manifest_path.is_file():
+            raise FileNotFoundError(f"Recovery dataset manifest not found: {rec_manifest_path}")
+        recovery_manifest_sha = _sha256_file(rec_manifest_path)
+        recovery_loader = BCDataLoader(
+            rec_dir,
+            batch_size=batch_size,
+            collate="padded",
+            shuffle=True,
+            episode_window_size=window_size,
+            seed=seed + 97,
+            use_teacher_action=True,
+            verify_sha256=verify_sha256,
+        )
+        # Strict leakage guard: recovery episodes MUST come ONLY from primary train_buildings
+        allowed_train_b = set(primary["train_buildings"])
+        for ep_rec in recovery_loader.dataset.episode_records:
+            b = str(ep_rec["building"])
+            if b not in allowed_train_b:
+                raise RuntimeError(
+                    f"Data leakage blocked: recovery episode {ep_rec['episode_id']!r} uses "
+                    f"building {b!r}, outside primary train_buildings={sorted(allowed_train_b)}."
+                )
+
     training_hparams_snapshot = {
         "seed": seed,
         "batch_size": batch_size,
@@ -306,6 +414,10 @@ def train_bc_model(
         "grad_clip_norm": grad_clip_norm,
         "early_stopping_patience": patience,
         "episode_window_size": window_size,
+        "selection_metric_internal": selection_metric_name,
+        "warm_start_checkpoint_sha256": warm_start_sha,
+        "recovery_dataset_manifest_sha256": recovery_manifest_sha,
+        "recovery_sampling_ratio": recovery_ratio if recovery_loader is not None else None,
         "loss_config": {
             "plant_pos_weight": round(loss_cfg.plant_pos_weight, 6),
             "ahu_pos_weight": round(loss_cfg.ahu_pos_weight, 6),
@@ -324,6 +436,8 @@ def train_bc_model(
         "dataset_id": split_manifest["dataset_id"],
         "dataset_manifest_sha256": split_manifest["dataset_manifest_sha256"],
         "split_manifest_sha256": split_manifest["split_manifest_sha256"],
+        "recovery_dataset_manifest_sha256": recovery_manifest_sha,
+        "warm_start_checkpoint_sha256": warm_start_sha,
         "feature_contract_sha256": feature_contract_sha256(),
         "model_config_sha256": model_cfg.config_sha256(),
         "training_config_sha256": _canonical_sha256(training_hparams_snapshot),
@@ -339,6 +453,11 @@ def train_bc_model(
         )
 
     model = DeepSetsBCV1(model_cfg)
+    if (not resume) and warm_start_path is not None:
+        ws_ckpt = torch.load(warm_start_path, map_location="cpu", weights_only=False)
+        model.load_state_dict(ws_ckpt["model_state_dict"])
+        if not quiet:
+            print(f"[WARM START] Loaded model weights from {warm_start_path} (sha={warm_start_sha[:12]})")
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
         optimizer, T_max=max_epochs, eta_min=min_lr
@@ -388,7 +507,7 @@ def train_bc_model(
                 f"(global_step={global_step}, best_val={best_val_loss:.6f} @ ep {best_epoch})"
             )
 
-    train_loader = BCDataLoader(
+    expert_train_loader = BCDataLoader(
         dataset_dir,
         episode_ids=primary["train_episode_ids"],
         batch_size=batch_size,
@@ -398,6 +517,16 @@ def train_bc_model(
         seed=seed,
         verify_sha256=False,  # verified once when building split_manifest
     )
+    train_loader: BCDataLoader | MixedBCDataLoader
+    if recovery_loader is not None:
+        train_loader = MixedBCDataLoader(
+            expert_train_loader,
+            recovery_loader,
+            recovery_sampling_ratio=recovery_ratio,
+            seed=seed,
+        )
+    else:
+        train_loader = expert_train_loader
     val_loader = BCDataLoader(
         dataset_dir,
         episode_ids=primary["val_episode_ids"],
@@ -438,8 +567,11 @@ def train_bc_model(
         max_grad_norm_seen = 0.0
         grad_norm_sum = 0.0
         num_batches = 0
+        head_grad_norms: dict[str, float] | None = None
 
         for batch in train_loader.iter_batches(epoch=epoch - 1):
+            if head_grad_norms is None:
+                head_grad_norms = measure_head_gradient_norms(model, batch, loss_cfg)
             inputs_t, targets_t = _batch_to_torch(batch)
             optimizer.zero_grad(set_to_none=True)
 
@@ -491,9 +623,15 @@ def train_bc_model(
         ep_peak = float(mem.get("peak_ram_mb") or mem.get("rss_mb") or 0.0)
         peak_ram_mb = max(peak_ram_mb, ep_peak)
 
-        is_best = val_losses["total_loss"] < best_val_loss
+        composite_val_score = compute_composite_bc_v2_metric(val_metrics)
+        current_sel_metric = (
+            composite_val_score
+            if selection_metric_name == "composite_bc_v2"
+            else float(val_losses["total_loss"])
+        )
+        is_best = current_sel_metric < best_val_loss
         if is_best:
-            best_val_loss = float(val_losses["total_loss"])
+            best_val_loss = float(current_sel_metric)
             best_epoch = epoch
             epochs_without_improvement = 0
             best_val_losses = val_losses
@@ -507,6 +645,10 @@ def train_bc_model(
             "learning_rate": lr_epoch,
             "train_losses": train_losses,
             "val_losses": val_losses,
+            "composite_val_score": composite_val_score,
+            "selection_metric_name": selection_metric_name,
+            "selection_metric_value": round(current_sel_metric, 6),
+            "head_grad_norms": head_grad_norms,
             "val_metrics": val_metrics,
             "grad_norm_mean": round(grad_norm_sum / max(num_batches, 1), 6),
             "grad_norm_max": round(max_grad_norm_seen, 6),
@@ -571,14 +713,17 @@ def train_bc_model(
             a_m = val_metrics["discrete"]["ahu"]
             z_d = val_metrics["continuous_heads"]["zone_damper"]["active_mae"]
             z_r = val_metrics["continuous_heads"]["zone_reheat"]["active_mae"]
+            g_rat = (head_grad_norms or {}).get("continuous_to_discrete_ratio", 0.0)
             star = " *" if is_best else ""
             print(
                 f"[EP {epoch:02d}/{max_epochs:02d}] lr={lr_epoch:.2e} | "
-                f"train={train_losses['total_loss']:.4f} val={val_losses['total_loss']:.4f}{star} | "
+                f"train={train_losses['total_loss']:.4f} val={val_losses['total_loss']:.4f} "
+                f"comp={composite_val_score:.4f}{star} | "
                 f"plant_ba={p_m['balanced_accuracy']:.3f} f1={p_m['f1']:.3f} | "
                 f"ahu_ba={a_m['balanced_accuracy']:.3f} f1={a_m['f1']:.3f} | "
-                f"z_damp_act_mae={z_d:.3f} z_reh_act_mae={z_r:.3f} | "
-                f"wall={ep_sec:.1f}s ram={ep_peak:.0f}MB"
+                f"z_damp={z_d:.3f} z_reh={z_r:.3f} g_c/d={g_rat:.2f} | "
+                f"wall={ep_sec:.1f}s ram={ep_peak:.0f}MB",
+                flush=True,
             )
 
         gc.collect()
@@ -608,6 +753,12 @@ def train_bc_model(
             "train_transitions": primary["train_transitions"],
             "val_transitions": primary["val_transitions"],
         },
+        "dataset_mixing": {
+            "expert_sample_count": expert_train_loader.total_transitions,
+            "recovery_sample_count": recovery_loader.total_transitions if recovery_loader is not None else 0,
+            "recovery_sampling_ratio": recovery_ratio if recovery_loader is not None else 0.0,
+        },
+        "selection_metric_internal": selection_metric_name,
         "epochs_completed": len(history_records),
         "max_epochs": max_epochs,
         "stopped_early": stopped_early,
@@ -635,11 +786,15 @@ def train_bc_model(
                 "lr": r["learning_rate"],
                 "train_total_loss": r["train_losses"]["total_loss"],
                 "val_total_loss": r["val_losses"]["total_loss"],
+                "composite_val_score": r.get("composite_val_score"),
+                "head_grad_norms": r.get("head_grad_norms"),
                 "val_losses": r["val_losses"],
                 "plant_bal_acc": r["val_metrics"]["discrete"]["plant"]["balanced_accuracy"],
                 "plant_f1": r["val_metrics"]["discrete"]["plant"]["f1"],
                 "ahu_bal_acc": r["val_metrics"]["discrete"]["ahu"]["balanced_accuracy"],
                 "ahu_f1": r["val_metrics"]["discrete"]["ahu"]["f1"],
+                "zone_damper_active_mae": r["val_metrics"]["continuous_heads"]["zone_damper"]["active_mae"],
+                "zone_reheat_active_mae": r["val_metrics"]["continuous_heads"]["zone_reheat"]["active_mae"],
                 "invalid_action_rate": r["val_metrics"]["invalid_action_rate"],
                 "epoch_seconds": r["epoch_seconds"],
                 "peak_ram_mb": r["peak_ram_mb"],

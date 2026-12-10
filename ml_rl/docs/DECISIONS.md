@@ -75,3 +75,12 @@ Tài liệu ghi lại các quyết định kiến trúc/khoa học cốt lõi v�
 - **Lý do (bằng chứng thực nghiệm):**
   - Open-loop shadow trên quỹ đạo `v_9` tại Fairbanks cho thấy `ml_bc_v1` đạt đồng thuận discrete `98.66%` (0% FN) và chỉ sai số `zone_damper MAE = 0.183`, nhưng khi chạy vòng kín `zone_damper` trôi từ `-0.618` (`v_9`) sang `+0.133` (lệch `+0.75`, gấp 4× open-loop MAE!) kết hợp `plant_w_cmd` (+0.773 vs +0.175) và `ahu_sat`, gây **compounding error / covariate shift** đẩy vùng vào vùng quá lạnh `< -5K` (phạt bậc hai không chặn) mà tập expert `v_9` sạch không bao giờ đi qua.
   - Ngoài ra, tỷ lệ loss discrete/continuous lệch ~25× khiến early stopping dừng ở epoch 4 khi continuous heads chưa hội tụ sâu, và `pos_weight` đẩy xác suất ON→OFF trễ (`0.0%` tức thời). Đây là mục tiêu trực tiếp của Task 3.1 (`ml_bc_v2` với cân bằng loss continuous + DAgger/recovery data).
+
+## D-15: Khóa Frozen ML Baseline (`ml_bc_v1`) & Pre-Defined Readiness Gate cho `ml_bc_v2` (Task 3.1)
+- **Frozen ML Baseline (`ml_bc_v1`):** Khóa nguyên bản `submissions/machine_learning/imitation_learning/ml_bc_v1.py` (`source_sha256 = 32b699332f5cc4c51dee58b0a6efe57fcc056cfbed7b446de7f1041c77b677d2`, `canonical_weights_sha256 = 021a945949bb74978c2a0a145b88bbb6c40d5ebfca6c371878495f7f5cd87883`, Fast Dev 4×2016: `0.09099338`, `comfort_loss = 0.07146372`, `occ_viol = 96.15%`). Không sửa hoặc ghi đè file, trọng số, checkpoint hay evidence của V1.
+- **Pre-Defined Readiness Gate cho Trial Kaggle Submission (`ml_bc_v2`, chốt TRƯỚC khi chạy benchmark — không thay đổi sau khi thấy kết quả):**
+  - **G1 (Technical Validity):** `0` invalid actions, `0` NaN/Inf, standalone `python -I` PASS, PyTorch/NumPy parity `<= 1e-5`, zero Physics fallback.
+  - **G2 (Beat `pid_water` trên Fast Dev 4×2016):** Mean Fast Dev score `< 0.07578583` (`pid_water`) và cải thiện rõ rệt so với `ml_bc_v1` (`0.09099338`).
+  - **G3 (Không hy sinh khí hậu nào):** Không có kịch bản Fast Dev nào có score `> 0.080` hay `comfort_loss > 0.045`.
+  - **G4 (Phục hồi Comfort thực chất):** Mean Fast Dev `comfort_loss < 0.025` (giảm `>= 65%` so với V1 và tốt hơn `pid_water = 0.0451`), `mean_occ_comfort_violation_rate < 0.55`, và không có độ lệch nhiệt khi có người vượt `5.0 K` kéo dài (ngưỡng phạt bậc hai không chặn của simulator).
+  - **G5 (Validation Confirmation):** Nếu đạt G1–G4 trên Fast Dev, chạy tiếp 6 kịch bản còn lại của `validation_set` (tổng 10×2016) và xác nhận 0 invalid actions, mean score `< 0.075`, không có kịch bản nào có `comfort_loss > 0.050`.

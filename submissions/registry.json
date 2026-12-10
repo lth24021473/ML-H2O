@@ -488,12 +488,14 @@
       "benchmark_evidence": {
         "internal_val_b4_loss": 0.176197,
         "fast_dev_4x2016": {
-          "mean_benchmark_score": 0.09099349,
-          "mean_comfort_loss": 0.0714635,
-          "mean_energy_cost": 0.01107175,
-          "mean_carbon_cost": 0.00845775,
+          "mean_benchmark_score": 0.09099338,
+          "mean_comfort_loss": 0.07146372,
+          "mean_energy_cost": 0.01107182,
+          "mean_carbon_cost": 0.00845785,
+          "mean_occ_comfort_violation_rate": 0.961472,
           "invalid_actions": 0,
           "mean_inference_ms": 4.12,
+          "max_inference_ms": 50.468,
           "evidence_file": "ml_rl/eval/evidence/task22_ml_bc_v1_export_and_eval.json"
         },
         "validation_10x2016": null,

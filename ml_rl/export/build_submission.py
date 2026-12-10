@@ -367,9 +367,10 @@ def build_ml_bc_v1_submission(
     checkpoint_path: Path = DEFAULT_CHECKPOINT,
     export_dir: Path = DEFAULT_EXPORT_DIR,
     output_submission_path: Path = DEFAULT_SUBMISSION_PATH,
+    policy_id: str = "ml_bc_v1",
 ) -> dict[str, Any]:
-    """Export checkpoint -> NPZ and build single-file standalone ml_bc_v1.py submission."""
-    npz_path = export_dir / "ml_bc_v1_weights.npz"
+    """Export checkpoint -> NPZ and build single-file standalone DeepSets BC submission."""
+    npz_path = export_dir / f"{policy_id}_weights.npz"
     meta_path = export_dir / "export_metadata.json"
     export_meta = export_checkpoint_to_numpy(
         checkpoint_path, npz_path, metadata_json_path=meta_path
@@ -389,13 +390,14 @@ def build_ml_bc_v1_submission(
         strip_ml_rl_imports=True,
     )
 
-    header = f'''"""Standalone Kaggle Submission: Scale-Free DeepSets Behavior Cloning V1 (ml_bc_v1).
+    run_label = checkpoint_path.parents[1].name if len(checkpoint_path.parents) >= 2 else "unknown_run"
+    header = f'''"""Standalone Kaggle Submission: Scale-Free DeepSets Behavior Cloning ({policy_id}).
 
 Self-contained single-file policy for NeurIPS 2026 Smart Buildings Foundation Model Competition:
 - Pure standard library + NumPy (zero PyTorch, zero Physics Controller, zero ml_rl/ imports).
 - Scale-free Hierarchical DeepSets (78,377 float32 parameters, embedded zlib+base64 weights).
 - Exact Feature Contract v{FEATURE_CONTRACT_VERSION} (SHA-256: {feature_contract_sha256()}).
-- Source checkpoint: ml_bc_v1_train_seed42 / epoch {export_meta["source_epoch"]} (SHA-256: {export_meta["source_checkpoint_sha256"]}).
+- Source checkpoint: {run_label} / epoch {export_meta["source_epoch"]} (SHA-256: {export_meta["source_checkpoint_sha256"]}).
 - Canonical weights SHA-256: {export_meta["canonical_weights_sha256"]}.
 - Zero future lookahead, zero building/weather IDs, zero external files or local paths.
 """
@@ -424,7 +426,7 @@ if __name__ not in sys.modules:
     sys.modules[__name__] = types.ModuleType(__name__)
 
 SUBMISSION_PROVENANCE: dict[str, Any] = {{
-    "policy_id": "ml_bc_v1",
+    "policy_id": "{policy_id}",
     "architecture": "hierarchical_deepsets_factorized_bc",
     "parameter_count": {EXPECTED_PARAM_COUNT},
     "feature_contract_version": {FEATURE_CONTRACT_VERSION},
@@ -447,6 +449,10 @@ SUBMISSION_PROVENANCE: dict[str, Any] = {{
 # =============================================================================
 '''
 
+    engine_code = _ENGINE_RUNTIME_CODE.strip().replace(
+        'name = "ml_bc_v1"', f'name = "{policy_id}"', 1
+    )
+
     weights_block = f'''
 # =============================================================================
 # SECTION 4: EMBEDDED FLOAT32 WEIGHTS (78,377 params, zlib level 9 + base64)
@@ -465,7 +471,7 @@ EMBEDDED_WEIGHTS_B64 = {_format_b64_literal(b64_payload, width=100)}
         + "\n"
         + repr_src
         + "\n"
-        + _ENGINE_RUNTIME_CODE.strip()
+        + engine_code
         + "\n"
         + weights_block
     )
@@ -494,11 +500,13 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--checkpoint", type=Path, default=DEFAULT_CHECKPOINT)
     parser.add_argument("--export-dir", type=Path, default=DEFAULT_EXPORT_DIR)
     parser.add_argument("--output", type=Path, default=DEFAULT_SUBMISSION_PATH)
+    parser.add_argument("--policy-id", type=str, default="ml_bc_v1")
     args = parser.parse_args(argv)
     res = build_ml_bc_v1_submission(
         checkpoint_path=args.checkpoint,
         export_dir=args.export_dir,
         output_submission_path=args.output,
+        policy_id=args.policy_id,
     )
     print(json.dumps(res, indent=2))
 
