@@ -351,6 +351,62 @@ class Task32ComfortAwareWeightingTests(unittest.TestCase):
         for k in loss_np:
             self.assertAlmostEqual(float(loss_t[k].item()), loss_np[k], places=5)
 
+    def test_ml_bc_v3_standalone_submission_isolation_and_registry(self):
+        import subprocess
+        from submissions.registry import load_policy_class, verify_registry_hashes
+
+        v1_path = ROOT / "submissions/machine_learning/imitation_learning/ml_bc_v1.py"
+        v2_path = ROOT / "submissions/machine_learning/imitation_learning/ml_bc_v2.py"
+        v3_path = ROOT / "submissions/machine_learning/imitation_learning/ml_bc_v3.py"
+        self.assertTrue(v3_path.is_file())
+        self.assertEqual(
+            compute_sha256(v1_path, normalize_eol=True),
+            "32b699332f5cc4c51dee58b0a6efe57fcc056cfbed7b446de7f1041c77b677d2",
+        )
+        self.assertEqual(
+            compute_sha256(v2_path, normalize_eol=True),
+            "b1e14b6c66513c56325db36ec09343029e111f1632a531ccf1ec633df8f5c482",
+        )
+        hashes = verify_registry_hashes()
+        self.assertIn("ml_bc_v3", hashes)
+        self.assertEqual(hashes["ml_bc_v3"], compute_sha256(v3_path, normalize_eol=True))
+
+        probe = (
+            "import importlib.util, sys, numpy as np; "
+            f"spec=importlib.util.spec_from_file_location('iso_v3', r'{v3_path}'); "
+            "mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod); "
+            "assert 'torch' not in sys.modules and 'ml_rl' not in sys.modules; "
+            "eng=mod._get_engine(); "
+            "o1=eng.forward(np.zeros(25,np.float32),np.zeros(12,np.float32),np.zeros((3,22),np.float32),np.zeros((30,20),np.float32),np.arange(30,dtype=np.int64)%3); "
+            "o2=eng.forward(np.zeros(25,np.float32),np.zeros(12,np.float32),np.zeros((11,22),np.float32),np.zeros((101,20),np.float32),np.zeros(101,dtype=np.int64)); "
+            "assert all(np.all(np.isfinite(v)) for v in o1.values()) and all(np.all(np.isfinite(v)) for v in o2.values()); "
+            "print('ISO_V3_OK', mod.EMBEDDED_WEIGHTS_SHA256)"
+        )
+        res = subprocess.run([sys.executable, "-I", "-c", probe], capture_output=True, text=True, check=True)
+        self.assertIn("ISO_V3_OK 9e400779d65aad73b8f6a8f408279b5dc7237523c3736f22c6fa26ad726f72e5", res.stdout)
+
+        v3_cls = load_policy_class("ml_bc_v3", repo_root=ROOT, verify_interface=True)
+        with SmartBuildingMLRLEnv(
+            building="building_train_1",
+            weather="fairbanks_1",
+            max_steps=8,
+            occupancy_seed=17321,
+            random_seed=42,
+        ) as env:
+            _, info = env.reset(occupancy_seed=17321, random_seed=42)
+            pol = v3_cls(env.building_meta_data, env.action_spec)
+            raw_obs = info["raw_obs"]
+            act1 = pol.get_action(raw_obs)
+            self.assertEqual(act1["continuous_action"].dtype, np.float32)
+            self.assertEqual(act1["discrete_action"].dtype, np.int32)
+            self.assertTrue(np.all(np.isfinite(act1["continuous_action"])))
+            self.assertTrue(np.all(np.abs(act1["continuous_action"]) <= 1.0 + 1e-6))
+            self.assertTrue(np.all((act1["discrete_action"] == 0) | (act1["discrete_action"] == 1)))
+            pol2 = v3_cls(env.building_meta_data, env.action_spec)
+            act2 = pol2.get_action(raw_obs)
+            np.testing.assert_array_equal(act1["discrete_action"], act2["discrete_action"])
+            np.testing.assert_allclose(act1["continuous_action"], act2["continuous_action"], atol=0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

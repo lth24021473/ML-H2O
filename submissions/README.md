@@ -20,8 +20,9 @@ submissions/
 │       └── v_10.py                    # V10: V9 + trọng số ML của V8 (mặc định chỉ bật OAT Ridge ở nhánh tích lạnh)
 ├── machine_learning/
 │   └── imitation_learning/            # Standalone Pure-ML Policies (không gọi Physics Controller)
-│       ├── ml_bc_v1.py                # DeepSets BC V1 (78.377 params, thuần NumPy, Frozen ML Baseline)
-│       └── ml_bc_v2.py                # DeepSets BC V2 (78.377 params, 10x continuous loss-balanced, Fast Dev 0.020209, Experimental)
+│       ├── ml_bc_v1.py                # DeepSets BC V1 (78.377 params, thuần NumPy, Frozen ML Baseline, Fast Dev 0.090993)
+│       ├── ml_bc_v2.py                # DeepSets BC V2 (78.377 params, 10x continuous loss-balanced, Frozen ML Baseline, Fast Dev 0.020209)
+│       └── ml_bc_v3.py                # DeepSets BC V3 (78.377 params, Safe DAgger R2 + Comfort-Aware BC, Fast Dev 0.012549, Experimental)
 └── experiments/
     ├── v8_mixing/                     # Bản lưu trữ lịch sử V8-mixing (thuần vật lý, sửa phép trộn gió hồi)
     │   └── v_8_mixing.py

@@ -15,8 +15,8 @@
     },
     "best_ml": {
       "policy_id": null,
-      "candidate": "ml_bc_v2",
-      "reason": "Current leading standalone DeepSets Behavior Cloning screening candidate (ml_bc_v2 Fast Dev 4x2016 = 0.02020933 vs ml_bc_v1 = 0.09099338, 3.75x better than pid_water); policy_id stays null pending G4/G5 readiness and complete 30-scenario x 8640-step benchmark."
+      "candidate": "ml_bc_v3",
+      "reason": "Current leading standalone DeepSets Behavior Cloning screening candidate (ml_bc_v3 Fast Dev 4x2016 = 0.01254945 vs ml_bc_v2 = 0.02020933 and ml_bc_v1 = 0.09099338, 6.04x better than pid_water); policy_id stays null pending G4/G5 readiness and complete 30-scenario x 8640-step benchmark."
     },
     "best_rl": {
       "policy_id": null,
@@ -544,6 +544,50 @@
         },
         "validation_10x2016": null,
         "validation_10x2016_note": "Stopped strictly per pre-defined Readiness Gate D-15: PASS G1/G2/G3 and G4 comfort_loss<0.025 (3.75x better than pid_water), but STRICT FAIL G4 occ_comfort_violation_rate (0.9708 vs <0.55) and 35 occupied steps >5.0K on atlanta_8 (peak 6.01K).",
+        "readiness_verdict": "NOT_READY_FOR_TRIAL_SUBMISSION",
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
+    },
+    {
+      "id": "ml_bc_v3",
+      "path": "submissions/machine_learning/imitation_learning/ml_bc_v3.py",
+      "category": "machine_learning",
+      "method": "Scale-free Hierarchical DeepSets Behavior Cloning (Safe-Intervention DAgger Round 2 + Causal Comfort-Aware Weighting, pure-NumPy standalone, zero Physics Controller)",
+      "parent": "ml_bc_v2",
+      "key_changes": "Warm-started from ml_bc_v2 (ep 13, 10x continuous loss) and fine-tuned on 80% expert (train_bc_v9_7d) + 20% Safe-Intervention DAgger Round 2 (dagger_v32_round2, 15 train scenarios x 1152 steps on b1/b2/b5 with preheat/boiler/hysteresis guards) plus bounded causal comfort-aware sample & zone weighting (max_weight=3.0, obs_t only) on clean commit 09cc2a5. Cuts Fast Dev 4x2016 score to 0.01254945 (-86.2% vs V1, -37.9% vs V2, 6.04x better than pid_water) and comfort loss to 0.00420679 (-94.1% vs V1, -66.6% vs V2), beating V2 on all 4 climates.",
+      "ml_weights": {
+        "parameter_count": 78377,
+        "dtype": "float32",
+        "embedded_format": "zlib_base64_in_source",
+        "canonical_weights_sha256": "9e400779d65aad73b8f6a8f408279b5dc7237523c3736f22c6fa26ad726f72e5",
+        "source_checkpoint_sha256": "41d95668e8a7ba7f3159d8e23ab9f334c4ee96883a54399c7a8363797882365a",
+        "source_epoch": 3
+      },
+      "tuning_env_var": null,
+      "source_sha256": "dbaf03a9bc7f957955dd84dab7f217258b755e91ff19d1f9a9df6a83533e1767",
+      "source_commit": "09cc2a59d149f69d7e1b20978b598d92ec3d2000",
+      "status": "Experimental",
+      "benchmark_evidence": {
+        "internal_val_b4_composite_bc_v2": 0.120252,
+        "internal_val_b4_total_loss": 0.289313,
+        "fast_dev_4x2016": {
+          "mean_benchmark_score": 0.01254945,
+          "mean_comfort_loss": 0.00420679,
+          "mean_energy_cost": 0.00427724,
+          "mean_carbon_cost": 0.00406542,
+          "mean_occ_comfort_violation_rate": 0.63571,
+          "max_occ_cold_dev_k": 5.52,
+          "max_occ_hot_dev_k": 2.3049,
+          "total_occ_steps_dev_gt_5k": 16,
+          "invalid_actions": 0,
+          "mean_inference_ms": 1.6629,
+          "max_inference_p95_ms": 3.1823,
+          "max_inference_ms": 16.8062,
+          "evidence_file": "ml_rl/eval/evidence/task32_ml_bc_v3_safe_dagger_and_comfort.json"
+        },
+        "validation_10x2016": null,
+        "validation_10x2016_note": "Stopped strictly per pre-defined Readiness Gate D-15: PASS G1/G2/G3 and G4 comfort_loss<0.025 (0.004207, 6.04x better than pid_water), but STRICT FAIL G4 occ_comfort_violation_rate (0.6357 vs <0.55) and 16 consecutive occupied steps >5.0K on atlanta_8 (peak 5.52K; 0 steps on fairbanks_8/phoenix_4/singapore_6).",
         "readiness_verdict": "NOT_READY_FOR_TRIAL_SUBMISSION",
         "full_30x8640": null,
         "kaggle_public_lb": null

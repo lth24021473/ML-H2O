@@ -40,7 +40,7 @@ class RegistryValidationTests(unittest.TestCase):
             "v_9_temper",
             "v_9_water",
         }
-        expected_canonical = expected_historical | {"ml_bc_v1", "ml_bc_v2"}
+        expected_canonical = expected_historical | {"ml_bc_v1", "ml_bc_v2", "ml_bc_v3"}
         self.assertEqual(set(hashes.keys()), expected_canonical)
         self.assertEqual(set(list_policy_ids()), expected_canonical)
         self.assertTrue(expected_historical.issubset(set(hashes.keys())))
