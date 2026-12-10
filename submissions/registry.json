@@ -15,8 +15,8 @@
     },
     "best_ml": {
       "policy_id": null,
-      "candidate": "ml_bc_v1",
-      "reason": "First standalone DeepSets Behavior Cloning policy (ml_bc_v1); pending complete 30-scenario x 8640-step benchmark before assigning Best."
+      "candidate": "ml_bc_v2",
+      "reason": "Current leading standalone DeepSets Behavior Cloning screening candidate (ml_bc_v2 Fast Dev 4x2016 = 0.02020933 vs ml_bc_v1 = 0.09099338, 3.75x better than pid_water); policy_id stays null pending G4/G5 readiness and complete 30-scenario x 8640-step benchmark."
     },
     "best_rl": {
       "policy_id": null,

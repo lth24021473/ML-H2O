@@ -8,24 +8,178 @@
     "expected_sha256_lf": "32b699332f5cc4c51dee58b0a6efe57fcc056cfbed7b446de7f1041c77b677d2",
     "unchanged": true,
     "fast_dev_4x2016_mean_score": 0.09099338,
-    "fast_dev_4x2016_mean_comfort_loss": 0.07146372
+    "fast_dev_4x2016_mean_comfort_loss": 0.07146372,
+    "fast_dev_4x2016_per_scenario": {
+      "building_train_8/fairbanks_8": {
+        "benchmark_score": 0.04163295,
+        "comfort_loss": 0.01471593,
+        "energy_cost": 0.00702873,
+        "carbon_cost": 0.01988829,
+        "occupied_comfort_violation_rate": 0.924359
+      },
+      "building_train_8/phoenix_4": {
+        "benchmark_score": 0.18367789,
+        "comfort_loss": 0.15890534,
+        "energy_cost": 0.02010699,
+        "carbon_cost": 0.00466557,
+        "occupied_comfort_violation_rate": 0.987179
+      },
+      "building_train_7/singapore_6": {
+        "benchmark_score": 0.11586595,
+        "comfort_loss": 0.09886445,
+        "energy_cost": 0.01378143,
+        "carbon_cost": 0.00322007,
+        "occupied_comfort_violation_rate": 0.987118
+      },
+      "building_train_7/atlanta_8": {
+        "benchmark_score": 0.02279674,
+        "comfort_loss": 0.01336915,
+        "energy_cost": 0.00337013,
+        "carbon_cost": 0.00605747,
+        "occupied_comfort_violation_rate": 0.947233
+      }
+    }
   },
   "frozen_baselines_fast_dev_4x2016_reference": {
+    "source_evidence_file": "ml_rl/eval/evidence/task02_fast_dev_baselines.json",
+    "simulator_fingerprint": "3efd0834e98e744293f927d8edeb8eda252e81f872b1ece4e7f269570639d40c",
+    "protocol": {
+      "split_name": "fast_dev",
+      "episode_steps": 2016,
+      "random_seed": 42,
+      "occupancy_seed": 17321
+    },
     "v_9": {
-      "mean_score": 0.00793339,
-      "mean_comfort_loss": 0.00051128
+      "policy_source_sha256": "9a593619f5eb442345147d26df706311e9d2bb2facf1b53600b8527fe47c4ae2",
+      "mean_benchmark_score": 0.00793339,
+      "mean_comfort_loss": 8.669e-05,
+      "mean_energy_cost": 0.00391084,
+      "mean_carbon_cost": 0.00393586,
+      "per_scenario": {
+        "building_train_8/fairbanks_8": {
+          "benchmark_score": 0.01365142,
+          "comfort_loss": 0.00016841,
+          "energy_cost": 0.00344201,
+          "carbon_cost": 0.010041
+        },
+        "building_train_8/phoenix_4": {
+          "benchmark_score": 0.00874931,
+          "comfort_loss": 2.381e-05,
+          "energy_cost": 0.00708876,
+          "carbon_cost": 0.00163674
+        },
+        "building_train_7/singapore_6": {
+          "benchmark_score": 0.00471963,
+          "comfort_loss": 1.59e-06,
+          "energy_cost": 0.00382758,
+          "carbon_cost": 0.00089047
+        },
+        "building_train_7/atlanta_8": {
+          "benchmark_score": 0.00461318,
+          "comfort_loss": 0.00015293,
+          "energy_cost": 0.001285,
+          "carbon_cost": 0.00317525
+        }
+      }
     },
     "v_7": {
-      "mean_score": 0.00807443,
-      "mean_comfort_loss": 0.00051215
+      "policy_source_sha256": "bb8f454f17874d2e4ee8c561061bc08660e0fc8db7d9e4ce182098f7ec3af4dd",
+      "mean_benchmark_score": 0.00794016,
+      "mean_comfort_loss": 8.615e-05,
+      "mean_energy_cost": 0.00391493,
+      "mean_carbon_cost": 0.00393908,
+      "per_scenario": {
+        "building_train_8/fairbanks_8": {
+          "benchmark_score": 0.01365256,
+          "comfort_loss": 0.00016353,
+          "energy_cost": 0.00344428,
+          "carbon_cost": 0.01004475
+        },
+        "building_train_8/phoenix_4": {
+          "benchmark_score": 0.00875067,
+          "comfort_loss": 2.399e-05,
+          "energy_cost": 0.00708971,
+          "carbon_cost": 0.00163697
+        },
+        "building_train_7/singapore_6": {
+          "benchmark_score": 0.0047198,
+          "comfort_loss": 1.59e-06,
+          "energy_cost": 0.00382771,
+          "carbon_cost": 0.0008905
+        },
+        "building_train_7/atlanta_8": {
+          "benchmark_score": 0.00463759,
+          "comfort_loss": 0.00015549,
+          "energy_cost": 0.001298,
+          "carbon_cost": 0.0031841
+        }
+      }
     },
     "v_10": {
-      "mean_score": 0.00863307,
-      "mean_comfort_loss": 0.00053488
+      "policy_source_sha256": "c720967898b6ed9f608bd5854f2fe13ca2c2f9ef0027571025cf4aa433d1b165",
+      "mean_benchmark_score": 0.00793339,
+      "mean_comfort_loss": 8.669e-05,
+      "mean_energy_cost": 0.00391084,
+      "mean_carbon_cost": 0.00393586,
+      "per_scenario": {
+        "building_train_8/fairbanks_8": {
+          "benchmark_score": 0.01365142,
+          "comfort_loss": 0.00016841,
+          "energy_cost": 0.00344201,
+          "carbon_cost": 0.010041
+        },
+        "building_train_8/phoenix_4": {
+          "benchmark_score": 0.00874931,
+          "comfort_loss": 2.381e-05,
+          "energy_cost": 0.00708876,
+          "carbon_cost": 0.00163674
+        },
+        "building_train_7/singapore_6": {
+          "benchmark_score": 0.00471963,
+          "comfort_loss": 1.59e-06,
+          "energy_cost": 0.00382758,
+          "carbon_cost": 0.00089047
+        },
+        "building_train_7/atlanta_8": {
+          "benchmark_score": 0.00461318,
+          "comfort_loss": 0.00015293,
+          "energy_cost": 0.001285,
+          "carbon_cost": 0.00317525
+        }
+      }
     },
     "pid_water": {
-      "mean_score": 0.07578583,
-      "mean_comfort_loss": 0.06045208
+      "policy_source_sha256": "74b551b3089ce8c149054805036bf28b41fa4e979eb42b87fb202c4f215e8881",
+      "mean_benchmark_score": 0.07578583,
+      "mean_comfort_loss": 0.04510531,
+      "mean_energy_cost": 0.01759517,
+      "mean_carbon_cost": 0.01308534,
+      "per_scenario": {
+        "building_train_8/fairbanks_8": {
+          "benchmark_score": 0.08021155,
+          "comfort_loss": 0.03449221,
+          "energy_cost": 0.01675785,
+          "carbon_cost": 0.0289615
+        },
+        "building_train_8/phoenix_4": {
+          "benchmark_score": 0.14178552,
+          "comfort_loss": 0.08281847,
+          "energy_cost": 0.04176026,
+          "carbon_cost": 0.01720679
+        },
+        "building_train_7/singapore_6": {
+          "benchmark_score": 0.03050755,
+          "comfort_loss": 0.0183356,
+          "energy_cost": 0.009465,
+          "carbon_cost": 0.00270695
+        },
+        "building_train_7/atlanta_8": {
+          "benchmark_score": 0.05063869,
+          "comfort_loss": 0.04477497,
+          "energy_cost": 0.00239759,
+          "carbon_cost": 0.00346614
+        }
+      }
     }
   },
   "task31a_action_replacement_diagnostics_720steps": {
@@ -1139,5 +1293,6 @@
       "reason": "Stopped strictly per D-15 because G4 failed; no post-hoc goalpost shifting."
     },
     "final_verdict": "NOT_READY_FOR_TRIAL_SUBMISSION"
-  }
+  },
+  "evidence_reconciliation_note": "Reconciled frozen_baselines_fast_dev_4x2016_reference directly against task02_fast_dev_baselines.json and added ml_bc_v1 per-scenario reference from task22_ml_bc_v1_export_and_eval.json (Task 3.2 Section A1). No experimental measurements were modified."
 }
