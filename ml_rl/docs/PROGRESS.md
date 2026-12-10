@@ -1,6 +1,6 @@
 # Tiến độ thực hiện (`ml_rl/` — Branch `ML_RL`)
 
-Cập nhật lần cuối: `2026-12-10` | Branch: `ML_RL` | Kết quả gần nhất: **95/95 PASS** (`48 tools/` + `47 ml_rl/tests/`).
+Cập nhật lần cuối: `2026-12-10` | Branch: `ML_RL` | Kết quả gần nhất: **101/101 PASS** (`48 tools/` + `53 ml_rl/tests/`).
 
 ---
 
@@ -15,7 +15,8 @@ Cập nhật lần cuối: `2026-12-10` | Branch: `ML_RL` | Kết quả gần nh
 | **Task 0.3** | Xây dựng `ml_rl/envs/`: `CausalObservationExtractor` (`25/12/22/20` + zone adjacency graph), `HybridActionCodec`, `SmartBuildingMLRLEnv`, sửa backslash Windows trong `config.gin`, tài liệu `FEATURE_AND_ACTION_CONTRACT.md` | `d897343`, `0cd8dc6` | 75/75 PASS |
 | **Review 0.3** | Chặn `recreate_env=False` khi đổi seed hoặc sau khi `step()`, khóa `strict_final_ood` theo nội dung `config_dir`, bảo vệ thứ tự số AHU khi fallback, thêm `feature_contract_sha256()` | `9ae8675` | 78/78 PASS |
 | **Task 0.4** | Xây dựng `ml_rl/data/`: `schema.py`, `storage.py` (zero-pickle NPZ + atomic write + SHA-256), `collector.py` (teacher governance + controlled exploration + dynamic RAM guard + resume), `validator.py`, `dataset.py` (streaming padded & graph collators) & chạy Pilot 5×288 | `b4f05dc` | **92/92 PASS** |
-| **Task 1.1** | Thu thập và kiểm chứng `train_bc_v9_7d`, frozen V9, 20×2.016 bước | `9d1bf19`, `7c3b7f3`; kết quả tại `ml_rl/eval/evidence/task11_train_bc_v9_7d.json` | **95/95 PASS; dataset validator PASS** |
+| **Task 1.1** | Thu thập và kiểm chứng `train_bc_v9_7d`, frozen V9, 20×2.016 bước | `9d1bf19`, `7c3b7f3`, `9ed5cea`; evidence tại `ml_rl/eval/evidence/task11_train_bc_v9_7d.json` | **95/95 PASS; dataset validator PASS** |
+| **Task 1.2** | Grouped building split (`val=b4`, 4-fold LOBO), lazy `BCDataLoader`, class-weighted + active-masked Huber loss, streaming metrics, đặc tả `ml_bc_v1` (78.377 params) & kiểm chứng occupancy parity | Commit Task 1.2; evidence tại `ml_rl/eval/evidence/task12_bc_training_prep.json` | **101/101 PASS** |
 
 ---
 
@@ -64,3 +65,11 @@ Nguồn evidence: `ml_rl/eval/evidence/task04_pilot_dataset_evidence.json` (dữ
 - **Toàn vẹn và chống leakage:** Validator PASS cho split, frozen teacher, checksum 20 NPZ, feature contract, action/observation alignment, reward decomposition và provenance. Sai số reward decomposition lớn nhất `2.98e-08`. Kết quả đo trung bình trên các lượt 7 ngày là `0.00614395`.
 - **Tài nguyên:** 109.655.287 byte NPZ (~104,58 MiB), tổng thời gian episode 5.039,167 giây (~84 phút), RAM đỉnh 756,02 MiB. Thời gian từ lượt chính thức bắt đầu đến lúc collector thoát khoảng 89 phút, gồm khoảng dừng giữa hai lượt.
 - **Bàn giao:** Dataset đạt độ phủ quan sát để bắt đầu nghiên cứu Behavior Cloning. Task 1.2 nên bảo toàn nhóm theo episode, chuẩn bị loss cân bằng ON/OFF và mask hành động theo thiết bị. Dừng sau Task 1.1 để người dùng review. PyTorch và huấn luyện thuộc giai đoạn sau.
+
+## 6. Nghiệm thu Task 1.2 (Dataset Validation & Training Preparation)
+
+- **Tiếp quản & Final Review Task 1.1:** Antigravity tiếp quản từ Codex tại `9ed5cea`, xác minh `validator --official-expert` PASS 20/20 episode (40.320 transitions), xác minh parity occupancy giữa `SmartBuildingMLRLEnv` và `evaluate.create_building_meta_data` (Kaggle `TransferPolicy`), và xác nhận 5 episode đầu có telemetry làm lạnh cũ không ảnh hưởng `obs`/`action`/`reward`.
+- **Grouped Building Split (`split_manifest_sha256 = 68051e57...`):** `train = {b1, b2, b5}` (15 episodes, 30.240 transitions, phủ cả 4 khí hậu và quy mô 39–85 zone) và `internal_val = {b4}` (5 episodes, 10.080 transitions, 54 zone), kèm 4-fold LOBO manifest.
+- **Class weights (chỉ tính từ `train`):** `plant_pos_weight = 6.269231` (ON 13,76%), `ahu_pos_weight = 1.638151` (ON 37,91%); hoạt động continuous: `plant 13,76%`, `ahu 37,91%`, `zone_damper 37,90%`, `zone_reheat 13,47%`.
+- **Hiệu năng `BCDataLoader` streaming (`batch_size=64`, `episode_window_size=2`):** 1 epoch train (30.240 transitions) mất `5.76 s` (`5.247 transitions/s`), 1 epoch val + loss + metrics (10.080 transitions) mất `3.86 s`, RSS sau train `64.24 MB`, Peak RAM `133.69 MB`.
+- **Kiến trúc & cấu hình `ml_bc_v1`:** Hierarchical DeepSets gọn nhẹ **78.377 tham số (~306 KB fp32)** tại `ml_rl/configs/bc_v1_training.yaml` và `ml_rl/docs/BC_V1_ARCHITECTURE_AND_TRAINING_SPEC.md`; chưa cài PyTorch và chưa train. Dừng chờ phê duyệt **Task 2.1 — Train DeepSets Behavior Cloning bằng PyTorch CPU**.

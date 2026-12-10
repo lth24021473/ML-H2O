@@ -13,8 +13,8 @@ Lộ trình nghiên cứu đã thống nhất cho nhánh `ML_RL` (tách biệt v
 | **Giai đoạn 0** | Task 0.3 | Scale-free Observation Representation (`25/12/22/20` + graph), `HybridActionCodec`, `SmartBuildingMLRLEnv` wrapper & tài liệu Feature/Action Contract | **HOÀN THÀNH** (`d897343`, `0cd8dc6`, `9ae8675`) |
 | **Giai đoạn 1** | Task 0.4 | Offline Dataset Collection Pipeline (zero-pickle NPZ, atomic write, SHA-256, resume, leakage guard, controlled exploration, validator, streaming reader) & Pilot 5×288 | **HOÀN THÀNH** (`b4f05dc`) |
 | **Giai đoạn 1** | **Task 1.1** | Official Expert Dataset Collection. Thu `train_bc_v9_7d` từ 20 kịch bản `training_set`, frozen `v_9`, 2.016 bước/episode; kiểm tra integrity, provenance và coverage, xuất evidence JSON. | **HOÀN THÀNH** (40.320 transitions, validator PASS) |
-| **Giai đoạn 1** | Task 1.2 | Dataset Validation & Training Preparation. Chuẩn bị loader, mask hành động hoạt động, trọng số lớp và giao thức chọn model tách theo split. | Chờ review Task 1.1 |
-| **Giai đoạn 2** | Task 2.1 | Train DeepSets Behavior Cloning. Huấn luyện BC gọn nhẹ bằng PyTorch CPU, lưu checkpoint mỗi epoch và hỗ trợ resume. | Chưa bắt đầu |
+| **Giai đoạn 1** | Task 1.2 | Dataset Validation & Training Preparation. Grouped building split (`val=b4`, 4-fold LOBO), lazy `BCDataLoader`, class-weighted + active-masked Huber loss, streaming metrics & đặc tả `ml_bc_v1` (78.377 params). | **HOÀN THÀNH** (101/101 tests PASS) |
+| **Giai đoạn 2** | **Task 2.1** *(Tiếp theo)* | Train DeepSets Behavior Cloning (`ml_bc_v1`). Cài PyTorch CPU (khi được phê duyệt), huấn luyện trên `train_bc_v9_7d` với checkpoint mỗi epoch & `--resume`. | **CHỜ PHÊ DUYỆT** |
 | **Giai đoạn 2** | Task 2.2 | Export, Benchmark & First ML Submission. Xuất policy, kiểm tra closed-loop trên `fast_dev` và `validation_set`, và đóng gói submission ML đầu tiên. | Chưa bắt đầu |
 | **Giai đoạn 3** | Task 3.1 | Thử GNN, Attention, ngữ cảnh thời gian và ablation khi đã có baseline DeepSets. | Chưa bắt đầu |
 | **Giai đoạn 4** | Task 4.1 | Mở rộng dữ liệu huấn luyện, thử Offline RL khởi tạo từ BC. | Chưa bắt đầu |

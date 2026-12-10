@@ -26,6 +26,7 @@ class OfflineTrajectoryDataset:
         dataset_dir: Path,
         *,
         teachers: Sequence[str] | None = None,
+        episode_ids: Sequence[str] | None = None,
         verify_sha256: bool = True,
     ) -> None:
         self.dataset_dir = Path(dataset_dir)
@@ -40,15 +41,26 @@ class OfflineTrajectoryDataset:
         self.verify_sha256 = bool(verify_sha256)
 
         teacher_filter = set(teachers) if teachers is not None else None
+        episode_filter = set(episode_ids) if episode_ids is not None else None
         self.episode_records: list[dict[str, Any]] = []
         for exp in self.manifest.get("expected_episodes", []):
             eid = exp["episode_id"]
+            if episode_filter is not None and eid not in episode_filter:
+                continue
             rec = self.manifest.get("episodes", {}).get(eid)
             if rec is None or rec.get("status") != "completed":
                 continue
             if teacher_filter is not None and rec["teacher_policy_id"] not in teacher_filter:
                 continue
             self.episode_records.append(rec)
+
+        if episode_filter is not None:
+            found_ids = {r["episode_id"] for r in self.episode_records}
+            missing_ids = sorted(episode_filter - found_ids)
+            if missing_ids:
+                raise DatasetStorageError(
+                    f"Requested episode_ids not found/completed in {self.dataset_dir}: {missing_ids}"
+                )
 
         self.total_transitions: int = sum(int(r["episode_steps"]) for r in self.episode_records)
 

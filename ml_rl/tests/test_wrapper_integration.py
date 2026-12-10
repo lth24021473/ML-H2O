@@ -294,6 +294,55 @@ class WrapperIntegrationTests(unittest.TestCase):
                             self.assertTrue(np.all(np.isfinite(arr)))
                         raw_obs = info["raw_obs"]
 
+    def test_kaggle_transfer_policy_occupancy_parity_with_wrapper(self):
+        """Verify TransferPolicy using raw evaluate.create_building_meta_data matches wrapper features."""
+        os.environ["MPLBACKEND"] = "Agg"
+        from absl import logging
+        import gin
+        from smart_buildings import evaluate
+        from ml_rl.envs.action_codec import HybridActionCodec
+        from ml_rl.envs.representation import CausalObservationExtractor
+
+        logging.set_verbosity(logging.ERROR)
+        cfg_dir = ROOT / "smart_buildings" / "training_scenarios" / "building_train_1" / "atlanta_2"
+
+        # 1. Official evaluate.py / Kaggle TransferPolicy path (metadata lacks occupancy_normalization_constant)
+        random.seed(42)
+        np.random.seed(42)
+        gin.clear_config()
+        with gin.unlock_config():
+            gin.parse_config_file(str(cfg_dir / "config.gin"))
+            gin.bind_parameter("randomized_occupancy/RandomizedArrivalDepartureOccupancy.seed", 17321)
+        raw_env = evaluate.hybrid_action_environment.HybridActionEnvironment()
+        raw_env.metrics_path = None
+        raw_env._occupancy_normalization_constant = 125.0  # mirrors evaluate.py:731
+        raw_meta = evaluate.create_building_meta_data(raw_env, cfg_dir)
+        self.assertNotIn("occupancy_normalization_constant", raw_meta)
+        kaggle_codec = HybridActionCodec(raw_meta, raw_env.action_spec())
+        kaggle_ext = CausalObservationExtractor(raw_meta, action_codec=kaggle_codec)
+
+        raw_o0, _ = raw_env.reset()
+        k_obs0 = kaggle_ext.extract(np.asarray(raw_o0, dtype=np.float32), prev_action=None)
+        zero_raw = kaggle_codec.decode(kaggle_codec.zero_action(ahu_on=1, plant_on=1))
+        raw_o1, _, _, _, _ = raw_env.step(zero_raw)
+        k_obs1 = kaggle_ext.extract(np.asarray(raw_o1, dtype=np.float32), prev_action=zero_raw)
+        del raw_env, raw_meta
+        gc.collect()
+
+        # 2. Training wrapper path
+        with SmartBuildingMLRLEnv(
+            building="building_train_1",
+            weather="atlanta_2",
+            max_steps=2,
+            occupancy_seed=17321,
+            random_seed=42,
+        ) as env:
+            w_obs0, _ = env.reset()
+            w_obs1, _, _, _, _ = env.step(zero_raw)
+            np.testing.assert_array_equal(w_obs0.global_features, k_obs0.global_features)
+            np.testing.assert_array_equal(w_obs1.global_features, k_obs1.global_features)
+            np.testing.assert_array_equal(w_obs1.zone_features, k_obs1.zone_features)
+
 
 if __name__ == "__main__":
     unittest.main()

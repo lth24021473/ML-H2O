@@ -9,23 +9,27 @@
 - **Ngày cập nhật:** `2026-12-10`
 - **Repository:** `https://github.com/lth24021473/ML-H2O` (thư mục cục bộ: `D:\SmartBuildings\ML-H2O`)
 - **Branch:** `ML_RL`, remote `origin/ML_RL`.
-- **Checkpoint tiếp quản:** `c47b4da9d4b0f448bb95db3ae2aec72a7f2d00d5`. Task 0.1–0.4 đã có evidence và được kiểm tra lại bằng regression suite.
-- **Task hoàn thành gần nhất:** **Task 1.1 — Official Expert Dataset Collection**. `train_bc_v9_7d` hoàn tất **20/20 episode, 40.320 transitions**, validator chính thức PASS, 95/95 regression tests PASS. Dừng để người dùng review trước Task 1.2.
-- **Tiến trình nền:** Collector thoát mã 0 lúc 03:00:10 ngày 2026-12-10 (UTC+7). PID worker `26324` đã kết thúc. Dữ liệu và log nằm ở `results/ml_rl_datasets/train_bc_v9_7d/`.
-- **Provenance:** Contract v3, frozen V9, seed 17321/42, một worker, exploration tắt. Năm episode hợp lệ từ `9d1bf19` được xác minh SHA-256 và giữ lại khi resume dưới `7c3b7f3`. Telemetry làm lạnh đã sửa có mặt ở 15 episode cuối. Episode contract v2 lỗi occupancy nằm trong `results/ml_rl_datasets/diagnostics/train_bc_v9_7d_contract_v2/`, ngoài dataset chính thức.
-- **Evidence:** `ml_rl/eval/evidence/task11_train_bc_v9_7d.json` ghi protocol, số liệu, hash từng NPZ và manifest SHA-256 `28133a72235cdc3a9f9c79b7e9e1f1c880a12e9d2c21790addbd0c8f889ca788`.
+- **Checkpoint tiếp quản từ Codex:** `9ed5cea70c606396e3bdd38ef90b9d3b8ebb27a0` (Task 1.1 hoàn tất, đã xác minh validator PASS & occupancy parity).
+- **Task hoàn thành gần nhất:** **Task 1.2 — Dataset Validation & Training Preparation**. Đã hoàn thành `ml_rl/training/` (`splits.py`, `dataloader.py`, `losses.py`, `metrics.py`), đặc tả `ml_bc_v1` (78.377 tham số) tại `ml_rl/configs/bc_v1_training.yaml` và `ml_rl/docs/BC_V1_ARCHITECTURE_AND_TRAINING_SPEC.md`, evidence tại `ml_rl/eval/evidence/task12_bc_training_prep.json`, tổng **101/101 tests PASS**. Dừng để người dùng review trước **Task 2.1**.
+- **Tiến trình nền:** Không có.
+- **Provenance Dataset & Split:**
+  - Dataset `train_bc_v9_7d` (`results/ml_rl_datasets/train_bc_v9_7d/`): 20/20 episodes, 40.320 transitions, contract v3 (`8b5d72b7...`), manifest SHA-256 `28133a72235cdc3a9f9c79b7e9e1f1c880a12e9d2c21790addbd0c8f889ca788`.
+  - Split manifest (`results/ml_rl_datasets/train_bc_v9_7d/bc_split_manifest.json` & `ml_rl/eval/evidence/task12_bc_training_prep.json`): `split_manifest_sha256 = 68051e574204f42a20fde8be033d04764107afa156cd4eab7487944a7f601552`, `train = {b1, b2, b5}` (30.240), `internal_val = {b4}` (10.080), `plant_pos_weight = 6.269231`, `ahu_pos_weight = 1.638151`.
 - **Dữ liệu local hiện có trong `results/` (`.gitignore`d, không đẩy lên Git):**
-  - `results/ml_rl_experiments/task02_fast_dev_baselines/` — 16/16 Fast Dev baselines (đã chốt evidence tại `ml_rl/eval/evidence/task02_fast_dev_baselines.json`).
-  - `results/ml_rl_datasets/pilot_train_v04/` — 5/5 pilot episodes × 288 bước (đã chốt evidence tại `ml_rl/eval/evidence/task04_pilot_dataset_evidence.json`).
+  - `results/ml_rl_datasets/train_bc_v9_7d/` — 20/20 official expert episodes + `bc_split_manifest.json`.
+  - `results/ml_rl_experiments/task02_fast_dev_baselines/` — 16/16 Fast Dev baselines (`ml_rl/eval/evidence/task02_fast_dev_baselines.json`).
+  - `results/ml_rl_datasets/pilot_train_v04/` — 5/5 pilot episodes (`ml_rl/eval/evidence/task04_pilot_dataset_evidence.json`).
 
 ---
 
 ## 2. Phạm vi đã phê duyệt và bước sau
 
-1. **Task 1.1 — Official Expert Dataset Collection:** 20 kịch bản `training_set` × 2.016 bước = 40.320 transitions từ frozen `v_9`, một worker, seed 17321/42, exploration tắt. Người dùng đã phê duyệt chạy dài, checkpoint và resume. Dừng sau nghiệm thu để review.
-2. **Task 1.2 — Dataset Validation & Training Preparation:** Chuẩn bị dữ liệu, loader và giao thức huấn luyện, sau khi review Task 1.1.
-3. **Task 2.1 — Train DeepSets Behavior Cloning:** Dùng PyTorch CPU khi tới giai đoạn huấn luyện. Task 1.1 không cài PyTorch và không huấn luyện.
-4. **Task 2.2 — Export, Benchmark & First ML Submission:** Xuất và benchmark mô hình BC đầu tiên. GNN, Attention, Offline RL, Online RL và Final Evaluation nằm ở các giai đoạn sau.
+1. **Task 1.1 & Task 1.2:** Đã hoàn thành và nghiệm thu.
+2. **Task 2.1 — Train DeepSets Behavior Cloning (`ml_bc_v1`) *(Bước tiếp theo — chờ phê duyệt)*:**
+   - Cài đặt **PyTorch CPU** vào `.venv` (cần người dùng phê duyệt cài đặt và cấp quyền mạng ngoài sandbox).
+   - Triển khai `ml_rl/models/deepsets_bc.py` & `ml_rl/training/train_bc.py` bám đúng `ml_rl/configs/bc_v1_training.yaml` và đối chiếu loss PyTorch khớp `compute_bc_loss_numpy` tới `1e-5`.
+   - Huấn luyện trên `train_bc_v9_7d` với checkpoint mỗi epoch (`last.pt`, `best_val.pt`, `train_state.json`) và hỗ trợ `--resume`.
+3. **Task 2.2 — Export, Benchmark & First ML Submission:** Xuất trọng số thuần NumPy (~306 KB), benchmark closed-loop trên `fast_dev` (4×2016) & `validation_set`, đóng gói submission ML đầu tiên.
 
 ---
 

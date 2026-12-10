@@ -1,0 +1,520 @@
+{
+  "schema_version": 1,
+  "task": "task12_dataset_validation_and_training_preparation",
+  "split_manifest": {
+    "schema_version": 1,
+    "dataset_id": "train_bc_v9_7d",
+    "dataset_kind": "expert",
+    "dataset_manifest_sha256": "28133a72235cdc3a9f9c79b7e9e1f1c880a12e9d2c21790addbd0c8f889ca788",
+    "feature_contract_sha256": "8b5d72b7ac834a4fcef97a8d6ac008e36b6df56747a9034db9532bc2f1c14a35",
+    "simulator_fingerprint": "3efd0834e98e744293f927d8edeb8eda252e81f872b1ece4e7f269570639d40c",
+    "splits_manifest_sha256": "ef3398b049ecb55f50c80a7876a81a00221f34b72b462abe7e2f695a37cbb99b",
+    "split_strategy": "grouped_by_building",
+    "split_seed": 42,
+    "evaluation_boundary": {
+      "internal_imitation_val": "Held-out training building (building_train_4) used strictly for early stopping and offline imitation diagnostics inside training_set.",
+      "closed_loop_fast_dev": "Held-out unseen buildings (building_train_7, building_train_8) in fast_dev (4x2016) used for closed-loop control screening; never present in train_bc_v9_7d.",
+      "strict_final_ood": "LOCKED; never accessed in training or tuning."
+    },
+    "primary_split": {
+      "val_building": "building_train_4",
+      "train_buildings": [
+        "building_train_1",
+        "building_train_2",
+        "building_train_5"
+      ],
+      "val_buildings": [
+        "building_train_4"
+      ],
+      "train_episode_ids": [
+        "building_train_1__atlanta_2__v_9__expert__occ17321__r42",
+        "building_train_1__denver_7__v_9__expert__occ17321__r42",
+        "building_train_1__fairbanks_1__v_9__expert__occ17321__r42",
+        "building_train_1__phoenix_5__v_9__expert__occ17321__r42",
+        "building_train_1__singapore_8__v_9__expert__occ17321__r42",
+        "building_train_2__atlanta_3__v_9__expert__occ17321__r42",
+        "building_train_2__denver_8__v_9__expert__occ17321__r42",
+        "building_train_2__fairbanks_2__v_9__expert__occ17321__r42",
+        "building_train_2__phoenix_6__v_9__expert__occ17321__r42",
+        "building_train_2__singapore_1__v_9__expert__occ17321__r42",
+        "building_train_5__atlanta_6__v_9__expert__occ17321__r42",
+        "building_train_5__denver_3__v_9__expert__occ17321__r42",
+        "building_train_5__fairbanks_5__v_9__expert__occ17321__r42",
+        "building_train_5__phoenix_1__v_9__expert__occ17321__r42",
+        "building_train_5__singapore_4__v_9__expert__occ17321__r42"
+      ],
+      "val_episode_ids": [
+        "building_train_4__atlanta_5__v_9__expert__occ17321__r42",
+        "building_train_4__denver_2__v_9__expert__occ17321__r42",
+        "building_train_4__fairbanks_4__v_9__expert__occ17321__r42",
+        "building_train_4__phoenix_8__v_9__expert__occ17321__r42",
+        "building_train_4__singapore_3__v_9__expert__occ17321__r42"
+      ],
+      "train_episodes": 15,
+      "val_episodes": 5,
+      "train_transitions": 30240,
+      "val_transitions": 10080,
+      "train_climates": [
+        "cold",
+        "hot_dry",
+        "hot_humid",
+        "transitional"
+      ],
+      "val_climates": [
+        "cold",
+        "hot_humid",
+        "transitional"
+      ]
+    },
+    "lobo_folds": {
+      "lobo_building_train_1": {
+        "val_building": "building_train_1",
+        "train_buildings": [
+          "building_train_2",
+          "building_train_4",
+          "building_train_5"
+        ],
+        "val_buildings": [
+          "building_train_1"
+        ],
+        "train_episode_ids": [
+          "building_train_2__atlanta_3__v_9__expert__occ17321__r42",
+          "building_train_2__denver_8__v_9__expert__occ17321__r42",
+          "building_train_2__fairbanks_2__v_9__expert__occ17321__r42",
+          "building_train_2__phoenix_6__v_9__expert__occ17321__r42",
+          "building_train_2__singapore_1__v_9__expert__occ17321__r42",
+          "building_train_4__atlanta_5__v_9__expert__occ17321__r42",
+          "building_train_4__denver_2__v_9__expert__occ17321__r42",
+          "building_train_4__fairbanks_4__v_9__expert__occ17321__r42",
+          "building_train_4__phoenix_8__v_9__expert__occ17321__r42",
+          "building_train_4__singapore_3__v_9__expert__occ17321__r42",
+          "building_train_5__atlanta_6__v_9__expert__occ17321__r42",
+          "building_train_5__denver_3__v_9__expert__occ17321__r42",
+          "building_train_5__fairbanks_5__v_9__expert__occ17321__r42",
+          "building_train_5__phoenix_1__v_9__expert__occ17321__r42",
+          "building_train_5__singapore_4__v_9__expert__occ17321__r42"
+        ],
+        "val_episode_ids": [
+          "building_train_1__atlanta_2__v_9__expert__occ17321__r42",
+          "building_train_1__denver_7__v_9__expert__occ17321__r42",
+          "building_train_1__fairbanks_1__v_9__expert__occ17321__r42",
+          "building_train_1__phoenix_5__v_9__expert__occ17321__r42",
+          "building_train_1__singapore_8__v_9__expert__occ17321__r42"
+        ],
+        "train_episodes": 15,
+        "val_episodes": 5,
+        "train_transitions": 30240,
+        "val_transitions": 10080,
+        "train_climates": [
+          "cold",
+          "hot_dry",
+          "hot_humid",
+          "transitional"
+        ],
+        "val_climates": [
+          "cold",
+          "hot_dry",
+          "hot_humid",
+          "transitional"
+        ]
+      },
+      "lobo_building_train_2": {
+        "val_building": "building_train_2",
+        "train_buildings": [
+          "building_train_1",
+          "building_train_4",
+          "building_train_5"
+        ],
+        "val_buildings": [
+          "building_train_2"
+        ],
+        "train_episode_ids": [
+          "building_train_1__atlanta_2__v_9__expert__occ17321__r42",
+          "building_train_1__denver_7__v_9__expert__occ17321__r42",
+          "building_train_1__fairbanks_1__v_9__expert__occ17321__r42",
+          "building_train_1__phoenix_5__v_9__expert__occ17321__r42",
+          "building_train_1__singapore_8__v_9__expert__occ17321__r42",
+          "building_train_4__atlanta_5__v_9__expert__occ17321__r42",
+          "building_train_4__denver_2__v_9__expert__occ17321__r42",
+          "building_train_4__fairbanks_4__v_9__expert__occ17321__r42",
+          "building_train_4__phoenix_8__v_9__expert__occ17321__r42",
+          "building_train_4__singapore_3__v_9__expert__occ17321__r42",
+          "building_train_5__atlanta_6__v_9__expert__occ17321__r42",
+          "building_train_5__denver_3__v_9__expert__occ17321__r42",
+          "building_train_5__fairbanks_5__v_9__expert__occ17321__r42",
+          "building_train_5__phoenix_1__v_9__expert__occ17321__r42",
+          "building_train_5__singapore_4__v_9__expert__occ17321__r42"
+        ],
+        "val_episode_ids": [
+          "building_train_2__atlanta_3__v_9__expert__occ17321__r42",
+          "building_train_2__denver_8__v_9__expert__occ17321__r42",
+          "building_train_2__fairbanks_2__v_9__expert__occ17321__r42",
+          "building_train_2__phoenix_6__v_9__expert__occ17321__r42",
+          "building_train_2__singapore_1__v_9__expert__occ17321__r42"
+        ],
+        "train_episodes": 15,
+        "val_episodes": 5,
+        "train_transitions": 30240,
+        "val_transitions": 10080,
+        "train_climates": [
+          "cold",
+          "hot_dry",
+          "hot_humid",
+          "transitional"
+        ],
+        "val_climates": [
+          "cold",
+          "hot_dry",
+          "hot_humid",
+          "transitional"
+        ]
+      },
+      "lobo_building_train_4": {
+        "val_building": "building_train_4",
+        "train_buildings": [
+          "building_train_1",
+          "building_train_2",
+          "building_train_5"
+        ],
+        "val_buildings": [
+          "building_train_4"
+        ],
+        "train_episode_ids": [
+          "building_train_1__atlanta_2__v_9__expert__occ17321__r42",
+          "building_train_1__denver_7__v_9__expert__occ17321__r42",
+          "building_train_1__fairbanks_1__v_9__expert__occ17321__r42",
+          "building_train_1__phoenix_5__v_9__expert__occ17321__r42",
+          "building_train_1__singapore_8__v_9__expert__occ17321__r42",
+          "building_train_2__atlanta_3__v_9__expert__occ17321__r42",
+          "building_train_2__denver_8__v_9__expert__occ17321__r42",
+          "building_train_2__fairbanks_2__v_9__expert__occ17321__r42",
+          "building_train_2__phoenix_6__v_9__expert__occ17321__r42",
+          "building_train_2__singapore_1__v_9__expert__occ17321__r42",
+          "building_train_5__atlanta_6__v_9__expert__occ17321__r42",
+          "building_train_5__denver_3__v_9__expert__occ17321__r42",
+          "building_train_5__fairbanks_5__v_9__expert__occ17321__r42",
+          "building_train_5__phoenix_1__v_9__expert__occ17321__r42",
+          "building_train_5__singapore_4__v_9__expert__occ17321__r42"
+        ],
+        "val_episode_ids": [
+          "building_train_4__atlanta_5__v_9__expert__occ17321__r42",
+          "building_train_4__denver_2__v_9__expert__occ17321__r42",
+          "building_train_4__fairbanks_4__v_9__expert__occ17321__r42",
+          "building_train_4__phoenix_8__v_9__expert__occ17321__r42",
+          "building_train_4__singapore_3__v_9__expert__occ17321__r42"
+        ],
+        "train_episodes": 15,
+        "val_episodes": 5,
+        "train_transitions": 30240,
+        "val_transitions": 10080,
+        "train_climates": [
+          "cold",
+          "hot_dry",
+          "hot_humid",
+          "transitional"
+        ],
+        "val_climates": [
+          "cold",
+          "hot_humid",
+          "transitional"
+        ]
+      },
+      "lobo_building_train_5": {
+        "val_building": "building_train_5",
+        "train_buildings": [
+          "building_train_1",
+          "building_train_2",
+          "building_train_4"
+        ],
+        "val_buildings": [
+          "building_train_5"
+        ],
+        "train_episode_ids": [
+          "building_train_1__atlanta_2__v_9__expert__occ17321__r42",
+          "building_train_1__denver_7__v_9__expert__occ17321__r42",
+          "building_train_1__fairbanks_1__v_9__expert__occ17321__r42",
+          "building_train_1__phoenix_5__v_9__expert__occ17321__r42",
+          "building_train_1__singapore_8__v_9__expert__occ17321__r42",
+          "building_train_2__atlanta_3__v_9__expert__occ17321__r42",
+          "building_train_2__denver_8__v_9__expert__occ17321__r42",
+          "building_train_2__fairbanks_2__v_9__expert__occ17321__r42",
+          "building_train_2__phoenix_6__v_9__expert__occ17321__r42",
+          "building_train_2__singapore_1__v_9__expert__occ17321__r42",
+          "building_train_4__atlanta_5__v_9__expert__occ17321__r42",
+          "building_train_4__denver_2__v_9__expert__occ17321__r42",
+          "building_train_4__fairbanks_4__v_9__expert__occ17321__r42",
+          "building_train_4__phoenix_8__v_9__expert__occ17321__r42",
+          "building_train_4__singapore_3__v_9__expert__occ17321__r42"
+        ],
+        "val_episode_ids": [
+          "building_train_5__atlanta_6__v_9__expert__occ17321__r42",
+          "building_train_5__denver_3__v_9__expert__occ17321__r42",
+          "building_train_5__fairbanks_5__v_9__expert__occ17321__r42",
+          "building_train_5__phoenix_1__v_9__expert__occ17321__r42",
+          "building_train_5__singapore_4__v_9__expert__occ17321__r42"
+        ],
+        "train_episodes": 15,
+        "val_episodes": 5,
+        "train_transitions": 30240,
+        "val_transitions": 10080,
+        "train_climates": [
+          "cold",
+          "hot_dry",
+          "hot_humid",
+          "transitional"
+        ],
+        "val_climates": [
+          "hot_humid",
+          "transitional"
+        ]
+      }
+    },
+    "split_manifest_sha256": "68051e574204f42a20fde8be033d04764107afa156cd4eab7487944a7f601552",
+    "created_utc": "2026-12-10T04:04:45.462525+00:00"
+  },
+  "training_subset_class_and_activity_stats": {
+    "computed_strictly_on_train_episodes": 15,
+    "train_transitions": 30240,
+    "train_ahu_samples": 211680,
+    "train_zone_samples": 2046240,
+    "discrete_class_balance": {
+      "plant": {
+        "on_count": 4160,
+        "off_count": 26080,
+        "on_rate": 0.137566,
+        "pos_weight_raw": 6.269231,
+        "pos_weight_capped": 6.269231
+      },
+      "ahu": {
+        "on_count": 80238,
+        "off_count": 131442,
+        "on_rate": 0.379053,
+        "pos_weight_raw": 1.638151,
+        "pos_weight_capped": 1.638151
+      }
+    },
+    "continuous_activity_rates": {
+      "plant_active_rate": 0.137566,
+      "ahu_active_rate": 0.379053,
+      "zone_damper_active_rate": 0.37895,
+      "zone_reheat_active_rate": 0.13473
+    }
+  },
+  "recommended_loss_config": {
+    "plant_pos_weight": 6.269231,
+    "ahu_pos_weight": 1.638151,
+    "continuous_loss_type": "huber",
+    "huber_delta": 0.25,
+    "active_weight": 1.0,
+    "inactive_weight": 0.1,
+    "head_weights": {
+      "plant_discrete": 1.0,
+      "ahu_discrete": 1.0,
+      "plant_continuous": 1.0,
+      "ahu_continuous": 1.0,
+      "zone_continuous": 1.5
+    }
+  },
+  "dataloader_benchmark": {
+    "split_and_stats_seconds": 3.528,
+    "train_epoch_batches": 473,
+    "train_epoch_transitions": 30240,
+    "train_epoch_seconds": 5.763,
+    "train_transitions_per_sec": 5246.9,
+    "val_epoch_batches": 158,
+    "val_epoch_transitions": 10080,
+    "val_epoch_seconds": 3.858,
+    "val_transitions_per_sec": 2612.9,
+    "rss_after_train_mb": 64.24,
+    "peak_ram_mb": 133.69,
+    "system_avail_ram_mb": 4064.94
+  },
+  "internal_val_sanity_dummy_zero_baseline": {
+    "mean_total_loss": 3.239576,
+    "metrics": {
+      "evaluation_note": "Offline imitation metrics only; never use offline loss/MAE alone to claim closed-loop HVAC control quality. Always validate closed-loop on fast_dev/validation_set.",
+      "discrete": {
+        "plant": {
+          "count": 10080,
+          "balanced_accuracy": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.840278
+        },
+        "ahu": {
+          "count": 60480,
+          "balanced_accuracy": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.619048
+        }
+      },
+      "transition_steps": {
+        "plant": {
+          "count": 92,
+          "balanced_accuracy": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.5
+        },
+        "ahu": {
+          "count": 998,
+          "balanced_accuracy": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.5
+        }
+      },
+      "continuous_heads": {
+        "plant_supply_water_temp": {
+          "count": 10080,
+          "mae": 0.977462,
+          "rmse": 0.985278,
+          "active_count": 1610,
+          "active_mae": 0.871731,
+          "active_rmse": 0.913184,
+          "inactive_mae": 0.997559
+        },
+        "plant_differential_pressure": {
+          "count": 10080,
+          "mae": 0.989155,
+          "rmse": 0.990378,
+          "active_count": 1610,
+          "active_mae": 0.932103,
+          "active_rmse": 0.938134,
+          "inactive_mae": 1.0
+        },
+        "ahu_supply_air_temp": {
+          "count": 60480,
+          "mae": 0.88265,
+          "rmse": 0.922797,
+          "active_count": 23040,
+          "active_mae": 0.691955,
+          "active_rmse": 0.781236,
+          "inactive_mae": 1.0
+        },
+        "ahu_static_pressure": {
+          "count": 60480,
+          "mae": 0.923502,
+          "rmse": 0.928686,
+          "active_count": 23040,
+          "active_mae": 0.799194,
+          "active_rmse": 0.799344,
+          "inactive_mae": 1.0
+        },
+        "ahu_recirculation": {
+          "count": 60480,
+          "mae": 0.457366,
+          "rmse": 0.492197,
+          "active_count": 23040,
+          "active_mae": 0.550586,
+          "active_rmse": 0.613129,
+          "inactive_mae": 0.4
+        },
+        "zone_damper": {
+          "count": 544320,
+          "mae": 0.847906,
+          "rmse": 0.880457,
+          "active_count": 207571,
+          "active_mae": 0.60116,
+          "active_rmse": 0.640713,
+          "inactive_mae": 1.0
+        },
+        "zone_reheat": {
+          "count": 544320,
+          "mae": 0.987825,
+          "rmse": 0.991379,
+          "active_count": 84621,
+          "active_mae": 0.921682,
+          "active_rmse": 0.943173,
+          "inactive_mae": 1.0
+        }
+      },
+      "by_building": {
+        "building_train_4": {
+          "plant_discrete_bal_acc": 0.5,
+          "ahu_discrete_bal_acc": 0.5,
+          "ahu_temp_active_mae": 0.691955,
+          "plant_water_active_mae": 0.871731,
+          "zone_damper_active_mae": 0.60116,
+          "zone_reheat_active_mae": 0.921682,
+          "transitions": 10080
+        }
+      },
+      "by_climate": {
+        "cold": {
+          "plant_discrete_bal_acc": 0.5,
+          "ahu_discrete_bal_acc": 0.5,
+          "ahu_temp_active_mae": 0.488833,
+          "plant_water_active_mae": 0.775615,
+          "zone_damper_active_mae": 0.6806,
+          "zone_reheat_active_mae": 0.891291,
+          "transitions": 2016
+        },
+        "hot_humid": {
+          "plant_discrete_bal_acc": 1.0,
+          "ahu_discrete_bal_acc": 0.5,
+          "ahu_temp_active_mae": 0.980648,
+          "plant_water_active_mae": 0.0,
+          "zone_damper_active_mae": 0.552259,
+          "zone_reheat_active_mae": 0.0,
+          "transitions": 4032
+        },
+        "transitional": {
+          "plant_discrete_bal_acc": 0.5,
+          "ahu_discrete_bal_acc": 0.5,
+          "ahu_temp_active_mae": 0.465557,
+          "plant_water_active_mae": 0.951066,
+          "zone_damper_active_mae": 0.614038,
+          "zone_reheat_active_mae": 0.947317,
+          "transitions": 4032
+        }
+      },
+      "by_occupancy": {
+        "occupied": {
+          "plant_discrete_bal_acc": 0.5,
+          "ahu_discrete_bal_acc": 0.5,
+          "ahu_temp_active_mae": 0.680309,
+          "plant_water_active_mae": 0.881203,
+          "zone_damper_active_mae": 0.602972,
+          "zone_reheat_active_mae": 0.927929,
+          "transitions": 3740
+        },
+        "unoccupied": {
+          "plant_discrete_bal_acc": 0.5,
+          "ahu_discrete_bal_acc": 0.5,
+          "ahu_temp_active_mae": 0.897395,
+          "plant_water_active_mae": 0.622733,
+          "zone_damper_active_mae": 0.569253,
+          "zone_reheat_active_mae": 0.758068,
+          "transitions": 6340
+        }
+      },
+      "by_comfort_mode": {
+        "comfort": {
+          "plant_discrete_bal_acc": 0.5,
+          "ahu_discrete_bal_acc": 0.5,
+          "ahu_temp_active_mae": 0.680077,
+          "plant_water_active_mae": 0.879123,
+          "zone_damper_active_mae": 0.602878,
+          "zone_reheat_active_mae": 0.927015,
+          "transitions": 3900
+        },
+        "eco": {
+          "plant_discrete_bal_acc": 0.5,
+          "ahu_discrete_bal_acc": 0.5,
+          "ahu_temp_active_mae": 0.941218,
+          "plant_water_active_mae": 0.581596,
+          "zone_damper_active_mae": 0.565207,
+          "zone_reheat_active_mae": 0.710661,
+          "transitions": 6180
+        }
+      },
+      "invalid_action_rate": 0.0
+    }
+  }
+}

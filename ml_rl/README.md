@@ -2,14 +2,15 @@
 
 Thư mục này chứa hạ tầng nghiên cứu độc lập cho hướng **Machine Learning & Reinforcement Learning** trong cuộc thi **NeurIPS 2026 Smart Buildings Foundation Model Competition** (tách biệt hoàn toàn với pipeline `ml/` cũ của V8/V10 và nhánh Physics).
 
-## 1. Cấu trúc hiện tại (Task 0.2 – 0.4)
+## 1. Cấu trúc hiện tại (Task 0.2 – 1.2)
 
 ```text
 ml_rl/
 ├── __init__.py
 ├── README.md
 ├── configs/
-│   ├── collection_defaults.yaml   # Cấu hình thu thập offline dataset, ngưỡng RAM động, pilot preset
+│   ├── bc_v1_training.yaml        # Cấu hình kiến trúc ml_bc_v1 (78.377 params) & huấn luyện PyTorch CPU
+│   ├── collection_defaults.yaml   # Cấu hình thu thập offline dataset, ngưỡng RAM động, pilot/expert presets
 │   ├── experiment_defaults.yaml   # Tham số chuẩn, seed, ngưỡng an toàn RAM
 │   ├── splits.yaml                # Phân chia 6 tầng dữ liệu + kiểm soát chống rò rỉ
 │   └── frozen_baselines.json      # Khóa mốc pid_water, v_7, v_9, v_10 (SHA-256 + commit)
@@ -21,6 +22,7 @@ ml_rl/
 │   ├── validator.py               # Xác minh toàn vẹn, chống rò rỉ & thống kê phân phối dataset
 │   └── dataset.py                 # Trình đọc streaming (không load hết vào RAM), padded & graph batching
 ├── docs/
+│   ├── BC_V1_ARCHITECTURE_AND_TRAINING_SPEC.md  # Đặc tả DeepSets BC V1 (ml_bc_v1) & giao thức huấn luyện
 │   ├── DECISIONS.md                    # Các quyết định kỹ thuật cốt lõi và lý do
 │   ├── FEATURE_AND_ACTION_CONTRACT.md  # Đặc tả Feature Contract, Action Codec & Wrapper
 │   ├── HANDOFF.md                      # Trạng thái bàn giao tức thì giữa các AI Coding Agent
@@ -29,17 +31,24 @@ ml_rl/
 ├── envs/
 │   ├── __init__.py
 │   ├── action_codec.py            # Codec hành động hybrid theo thiết bị (metadata-driven)
-│   ├── representation.py          # Biểu diễn observation nhân quả, scale-free, đồ thị zone
+│   ├── representation.py          # Biểu diễn observation nhân quả, scale-free, đồ thị zone (v3)
 │   └── wrapper.py                 # Wrapper thống nhất cho BC, Offline RL & Online RL
+├── training/
+│   ├── __init__.py
+│   ├── splits.py                  # Grouped building split (val=b4, LOBO) & training-only class weights
+│   ├── dataloader.py              # Lazy BCDataLoader, chống target leakage, deterministic shuffle
+│   ├── losses.py                  # Class-weighted BCE + active-masked Huber (size-invariant, 0 padding loss)
+│   └── metrics.py                 # Streaming imitation metrics (bal-acc, F1, transition, active MAE, slices)
 ├── experiments/
 │   ├── __init__.py
 │   └── logger.py                  # ExperimentLogger tái lập, không ghi đè, hỗ trợ resume
 ├── eval/
 │   ├── __init__.py
 │   ├── evidence/
-│   │   ├── task02_fast_dev_baselines.json  # Bằng chứng tổng hợp Fast Dev 4x7d
-│   │   ├── task04_pilot_dataset_evidence.json  # Bằng chứng pilot collection 5x288
-│   │   └── task11_train_bc_v9_7d.json      # Evidence dataset Expert 20x2016
+│   │   ├── task02_fast_dev_baselines.json     # Bằng chứng tổng hợp Fast Dev 4x7d
+│   │   ├── task04_pilot_dataset_evidence.json # Bằng chứng pilot collection 5x288
+│   │   ├── task11_train_bc_v9_7d.json         # Evidence dataset Expert 20x2016
+│   │   └── task12_bc_training_prep.json       # Evidence split manifest, class weights & DataLoader RAM
 │   ├── splits.py                  # Trình nạp split, kiểm tra leakage & sinh procedural
 │   └── benchmark.py               # Benchmark 1-worker theo dõi peak RAM, hỗ trợ resume
 └── tests/
@@ -54,7 +63,8 @@ ml_rl/
     ├── test_dataset_storage.py
     ├── test_dataset_collector.py
     ├── test_dataset_leakage.py
-    └── test_dataset_integration.py
+    ├── test_dataset_integration.py
+    └── test_training_prep.py
 ```
 
 ## 2. Quy chuẩn 6 tầng tập dữ liệu (`configs/splits.yaml`)
