@@ -1,0 +1,211 @@
+{
+  "policy_id": "v_9_plus",
+  "source_sha256_lf": "94a65972f6ef41bf7ab7f174759902358be896033b859da0e61440e132c7eecb",
+  "kaggle_public_lb_reported": 0.00943,
+  "fast_dev_4x2016": {
+    "mean_benchmark_score": 0.00788883,
+    "mean_comfort_loss": 8.057e-05,
+    "mean_energy_cost": 0.00389173,
+    "mean_carbon_cost": 0.00391653,
+    "mean_inf_ms": 12.495,
+    "total_wall_s": 919.45
+  },
+  "per_scenario": {
+    "building_train_8/fairbanks_8": {
+      "benchmark_score": 0.0135674,
+      "comfort_loss": 0.00014253,
+      "energy_cost": 0.00342718,
+      "carbon_cost": 0.0099977,
+      "mean_inf_ms": 12.207,
+      "p95_inf_ms": 47.394,
+      "wall_s": 217.97,
+      "mean_innov_abs_k": 0.007,
+      "mean_innov_signed_k": -0.0031,
+      "oat_1h_mae_k": 0.4929,
+      "phases": {
+        "night": {
+          "steps": 821,
+          "total_share_pct": 0.22,
+          "C": 0.0,
+          "E": 8e-06,
+          "G": 2.3e-05
+        },
+        "pre_4_6": {
+          "steps": 115,
+          "total_share_pct": 16.24,
+          "C": 9e-05,
+          "E": 0.00056,
+          "G": 0.001554
+        },
+        "morn_6_12": {
+          "steps": 360,
+          "total_share_pct": 57.8,
+          "C": 4.7e-05,
+          "E": 0.001993,
+          "G": 0.005802
+        },
+        "peak_12_19": {
+          "steps": 420,
+          "total_share_pct": 25.62,
+          "C": 6e-06,
+          "E": 0.000863,
+          "G": 0.002607
+        },
+        "eve_19_24": {
+          "steps": 300,
+          "total_share_pct": 0.11,
+          "C": 0.0,
+          "E": 4e-06,
+          "G": 1.1e-05
+        }
+      }
+    },
+    "building_train_8/phoenix_4": {
+      "benchmark_score": 0.0087209,
+      "comfort_loss": 2.877e-05,
+      "energy_cost": 0.00706179,
+      "carbon_cost": 0.00163033,
+      "mean_inf_ms": 11.409,
+      "p95_inf_ms": 44.999,
+      "wall_s": 203.9,
+      "mean_innov_abs_k": 0.0063,
+      "mean_innov_signed_k": 0.0037,
+      "oat_1h_mae_k": 0.6541,
+      "phases": {
+        "night": {
+          "steps": 821,
+          "total_share_pct": 0.0,
+          "C": 0.0,
+          "E": 0.0,
+          "G": 0.0
+        },
+        "pre_4_6": {
+          "steps": 115,
+          "total_share_pct": 2.88,
+          "C": 0.0,
+          "E": 0.000206,
+          "G": 4.5e-05
+        },
+        "morn_6_12": {
+          "steps": 360,
+          "total_share_pct": 46.93,
+          "C": 2.6e-05,
+          "E": 0.003306,
+          "G": 0.000761
+        },
+        "peak_12_19": {
+          "steps": 420,
+          "total_share_pct": 50.19,
+          "C": 3e-06,
+          "E": 0.003549,
+          "G": 0.000824
+        },
+        "eve_19_24": {
+          "steps": 300,
+          "total_share_pct": 0.0,
+          "C": 0.0,
+          "E": 0.0,
+          "G": 0.0
+        }
+      }
+    },
+    "building_train_7/singapore_6": {
+      "benchmark_score": 0.00470354,
+      "comfort_loss": 1.236e-05,
+      "energy_cost": 0.00380571,
+      "carbon_cost": 0.00088547,
+      "mean_inf_ms": 14.843,
+      "p95_inf_ms": 59.259,
+      "wall_s": 296.61,
+      "mean_innov_abs_k": 0.0069,
+      "mean_innov_signed_k": 0.0042,
+      "oat_1h_mae_k": 0.5825,
+      "phases": {
+        "night": {
+          "steps": 821,
+          "total_share_pct": 0.0,
+          "C": 0.0,
+          "E": 0.0,
+          "G": 0.0
+        },
+        "pre_4_6": {
+          "steps": 115,
+          "total_share_pct": 2.86,
+          "C": 0.0,
+          "E": 0.00011,
+          "G": 2.4e-05
+        },
+        "morn_6_12": {
+          "steps": 360,
+          "total_share_pct": 48.31,
+          "C": 1.2e-05,
+          "E": 0.001834,
+          "G": 0.000426
+        },
+        "peak_12_19": {
+          "steps": 420,
+          "total_share_pct": 48.83,
+          "C": 0.0,
+          "E": 0.001861,
+          "G": 0.000435
+        },
+        "eve_19_24": {
+          "steps": 300,
+          "total_share_pct": 0.0,
+          "C": 0.0,
+          "E": 0.0,
+          "G": 0.0
+        }
+      }
+    },
+    "building_train_7/atlanta_8": {
+      "benchmark_score": 0.00456349,
+      "comfort_loss": 0.00013861,
+      "energy_cost": 0.00127225,
+      "carbon_cost": 0.00315262,
+      "mean_inf_ms": 11.523,
+      "p95_inf_ms": 38.832,
+      "wall_s": 200.27,
+      "mean_innov_abs_k": 0.0079,
+      "mean_innov_signed_k": -0.0047,
+      "oat_1h_mae_k": 0.7024,
+      "phases": {
+        "night": {
+          "steps": 821,
+          "total_share_pct": 0.27,
+          "C": 0.0,
+          "E": 3e-06,
+          "G": 9e-06
+        },
+        "pre_4_6": {
+          "steps": 115,
+          "total_share_pct": 17.84,
+          "C": 6.7e-05,
+          "E": 0.000207,
+          "G": 0.00054
+        },
+        "morn_6_12": {
+          "steps": 360,
+          "total_share_pct": 65.67,
+          "C": 5.2e-05,
+          "E": 0.000824,
+          "G": 0.002121
+        },
+        "peak_12_19": {
+          "steps": 420,
+          "total_share_pct": 16.06,
+          "C": 1.9e-05,
+          "E": 0.000236,
+          "G": 0.000477
+        },
+        "eve_19_24": {
+          "steps": 300,
+          "total_share_pct": 0.16,
+          "C": 0.0,
+          "E": 2e-06,
+          "G": 5e-06
+        }
+      }
+    }
+  }
+}

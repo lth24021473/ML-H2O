@@ -10,8 +10,8 @@
   "best_trackers": {
     "best_physics": {
       "policy_id": null,
-      "candidate": "v_9",
-      "reason": "Pending complete 30-scenario x 8640-step benchmark on a unified protocol."
+      "candidate": "v_9_plus",
+      "reason": "Current leading frozen Physics screening candidate (v_9_plus Fast Dev 4x2016 = 0.00788883 vs v_9 = 0.00793339; Kaggle Public LB = 0.00943 vs v_9 = 0.00944); policy_id stays null pending complete 30-scenario x 8640-step benchmark on a unified protocol."
     },
     "best_ml": {
       "policy_id": null,
@@ -25,8 +25,8 @@
     },
     "best_hybrid": {
       "policy_id": null,
-      "candidate": "v_10",
-      "reason": "Pending complete 30-scenario x 8640-step benchmark on a unified protocol."
+      "candidate": "hybrid_v9_plus_res_v1",
+      "reason": "Current leading Hybrid Physics + Residual RL screening candidate (hybrid_v9_plus_res_v1 Fast Dev 4x2016 = 0.00788368 vs frozen v_9_plus = 0.00788883, -0.0652%, improving C/E/G simultaneously with 0 invalid actions); policy_id stays null pending complete 30-scenario x 8640-step benchmark on a unified protocol."
     },
     "best_overall": {
       "policy_id": null,
@@ -591,6 +591,66 @@
         "readiness_verdict": "NOT_READY_FOR_TRIAL_SUBMISSION",
         "kaggle_packaging_status": "KAGGLE_COMPATIBLE_VERIFIED",
         "kaggle_packaging_note": "Packaging-only rebuild (identical canonical_weights_sha256=9e400779...) adding SmartBuildingsInferenceServer __main__ entrypoint (matching v_9), removing from __future__/dataclass traps, and adding v_9-equivalent metadata/obs hardening (12/12 edge cases + mock server PASS; 24-step PyTorch parity=1.49e-07).",
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
+    },
+    {
+      "id": "v_9_plus",
+      "path": "submissions/physics/adaptive_empc/v_9_plus.py",
+      "category": "physics",
+      "method": "Pure-Physics Multi-Zone Graph 3R3C + Coil/Newsvendor/Adjoint EMPC (Frozen Physics Baseline)",
+      "parent": "v_9",
+      "key_changes": "Imported verbatim (byte-for-byte frozen) team Physics baseline achieving 0.00943 Kaggle Public LB. Adds 3R3C coupled implicit exterior-wall observer, 4-connected exact geometry, step-12 free-drift WLS u_ext ID, dense low-P critical-zone static pressure reset, dual-timescale L2 disturbance observer, mixed-mode shoulder neutral-supply, deep-freeze pre-thaw, bottleneck-gated preheat, all-climate EOD tank drain, and fast Bayesian holiday shutdown.",
+      "ml_weights": null,
+      "tuning_env_var": "V9_PLUS_TUNE",
+      "source_sha256": "94a65972f6ef41bf7ab7f174759902358be896033b859da0e61440e132c7eecb",
+      "source_commit": "frozen_import_task4",
+      "status": "Stable",
+      "benchmark_evidence": {
+        "fast_dev_4x2016": {
+          "mean_benchmark_score": 0.00788883,
+          "mean_comfort_loss": 8.057e-05,
+          "mean_energy_cost": 0.00389173,
+          "mean_carbon_cost": 0.00391653,
+          "mean_inference_ms": 12.495,
+          "evidence_file": "ml_rl/eval/evidence/task40_v9_plus_fast_dev_baseline.json"
+        },
+        "full_30x8640": null,
+        "kaggle_public_lb": 0.00943
+      }
+    },
+    {
+      "id": "hybrid_v9_plus_res_v1",
+      "path": "submissions/hybrid/physics_rl/hybrid_v9_plus_res_v1.py",
+      "category": "hybrid",
+      "method": "Hybrid Frozen Physics (v_9_plus) + Clean Causal Multi-Horizon OAT Ridge Forecaster + Bounded Contextual Residual RL (Coordinate-Wise Direct Reward Optimization, pure-NumPy standalone)",
+      "parent": "v_9_plus",
+      "key_changes": "Wraps verbatim frozen v_9_plus with (1) clean causal 7-horizon OAT Ridge forecaster trained strictly on training_set {b1, b2, b5} (oat_alpha=0.50, -10.3% to -38.9% OAT MAE on unseen b4) and (2) 4 sparse bounded contextual residual weights learned directly on real simulator reward over training_set {b1/fairbanks_1, b1/phoenix_5, b1/singapore_8}: u_ow_log_scale*oat_cold=-0.35, u_bank_scale*oat_cold=-0.45, u_sw_hurdle*oat_mild=+0.30, u_pre_t_shift*bias=-0.45. Preserves exact 0.0 bit-for-bit zero-residual identity and 100% 3R3C/history synchronization. Out-of-sample Fast Dev 4x2016 beats frozen v_9_plus across C, E, and G simultaneously (0.00788368 vs 0.00788883, -0.0652%; atlanta_8 -0.3432%, fairbanks_8 -0.0453%, phoenix_4 0.0000%, singapore_6 +0.0259%; 0 invalid actions).",
+      "ml_weights": {
+        "embedded_format": "json_in_source_sha256_verified",
+        "hybrid_weights_sha256": "92a9d909cf5c63c986971f5c6f8ca919051f3e4350c791d1ee16ecdb9a98c538",
+        "oat_ridge_params": 119,
+        "nonzero_residual_params": 4,
+        "base_physics_sha256_lf": "94a65972f6ef41bf7ab7f174759902358be896033b859da0e61440e132c7eecb"
+      },
+      "tuning_env_var": "V9_PLUS_TUNE",
+      "source_sha256": "86dbfcae13abe5d221a9de5b76843c085abe928ac6cc958012da32a887092c4a",
+      "source_commit": "task4_hybrid_v9_plus_res_v1",
+      "status": "Candidate",
+      "benchmark_evidence": {
+        "fast_dev_4x2016": {
+          "mean_benchmark_score": 0.00788368,
+          "mean_comfort_loss": 7.947e-05,
+          "mean_energy_cost": 0.00388988,
+          "mean_carbon_cost": 0.00391432,
+          "delta_vs_v9_plus": -5.14e-06,
+          "rel_pct_vs_v9_plus": -0.0652,
+          "invalid_actions": 0,
+          "mean_inference_ms": 19.939,
+          "evidence_file": "ml_rl/eval/evidence/task40_hybrid_v9_plus_res_v1_eval.json"
+        },
+        "kaggle_packaging_status": "KAGGLE_COMPATIBLE_VERIFIED",
         "full_30x8640": null,
         "kaggle_public_lb": null
       }

@@ -1,0 +1,98 @@
+{
+  "policy_id": "hybrid_v9_plus_res_v1",
+  "submission_path": "submissions/hybrid/physics_rl/hybrid_v9_plus_res_v1.py",
+  "submission_sha256_lf": "86dbfcae13abe5d221a9de5b76843c085abe928ac6cc958012da32a887092c4a",
+  "provenance": {
+    "policy_id": "hybrid_v9_plus_res_v1",
+    "base_physics_id": "v_9_plus",
+    "base_physics_sha256_lf": "94a65972f6ef41bf7ab7f174759902358be896033b859da0e61440e132c7eecb",
+    "hybrid_weights_sha256": "92a9d909cf5c63c986971f5c6f8ca919051f3e4350c791d1ee16ecdb9a98c538",
+    "requires_torch": false,
+    "kaggle_inference_server_entrypoint": true
+  },
+  "protocol": {
+    "split": "fast_dev",
+    "steps": 2016,
+    "random_seed": 42,
+    "occupancy_seed": 17321,
+    "workers": 1,
+    "splits_manifest_sha256": "ef3398b049ecb55f50c80a7876a81a00221f34b72b462abe7e2f695a37cbb99b"
+  },
+  "per_scenario": {
+    "building_train_8/fairbanks_8": {
+      "benchmark_score": 0.01356125,
+      "comfort_loss": 0.00015038,
+      "energy_cost": 0.00342021,
+      "carbon_cost": 0.00999066,
+      "invalid_actions": 0,
+      "mean_inf_ms": 23.68,
+      "p95_inf_ms": 71.68,
+      "max_inf_ms": 277.648,
+      "wall_s": 410.17,
+      "peak_rss_mb": 0.0,
+      "v9_plus_baseline_score": 0.0135674,
+      "delta_vs_v9_plus": -6.15e-06,
+      "rel_pct_vs_v9_plus": -0.0453
+    },
+    "building_train_8/phoenix_4": {
+      "benchmark_score": 0.0087209,
+      "comfort_loss": 2.877e-05,
+      "energy_cost": 0.00706179,
+      "carbon_cost": 0.00163033,
+      "invalid_actions": 0,
+      "mean_inf_ms": 15.101,
+      "p95_inf_ms": 60.159,
+      "max_inf_ms": 210.785,
+      "wall_s": 267.43,
+      "peak_rss_mb": 0.0,
+      "v9_plus_baseline_score": 0.0087209,
+      "delta_vs_v9_plus": -0.0,
+      "rel_pct_vs_v9_plus": -0.0
+    },
+    "building_train_7/singapore_6": {
+      "benchmark_score": 0.00470476,
+      "comfort_loss": 1.236e-05,
+      "energy_cost": 0.00380671,
+      "carbon_cost": 0.00088569,
+      "invalid_actions": 0,
+      "mean_inf_ms": 23.521,
+      "p95_inf_ms": 88.981,
+      "max_inf_ms": 261.861,
+      "wall_s": 386.9,
+      "peak_rss_mb": 0.0,
+      "v9_plus_baseline_score": 0.00470354,
+      "delta_vs_v9_plus": 1.22e-06,
+      "rel_pct_vs_v9_plus": 0.0259
+    },
+    "building_train_7/atlanta_8": {
+      "benchmark_score": 0.00454783,
+      "comfort_loss": 0.00012639,
+      "energy_cost": 0.00127082,
+      "carbon_cost": 0.00315062,
+      "invalid_actions": 0,
+      "mean_inf_ms": 17.455,
+      "p95_inf_ms": 69.179,
+      "max_inf_ms": 348.652,
+      "wall_s": 249.52,
+      "peak_rss_mb": 0.0,
+      "v9_plus_baseline_score": 0.00456349,
+      "delta_vs_v9_plus": -1.566e-05,
+      "rel_pct_vs_v9_plus": -0.3432
+    }
+  },
+  "fast_dev_4x2016": {
+    "scenarios_completed": 4,
+    "mean_benchmark_score": 0.00788368,
+    "mean_comfort_loss": 7.947e-05,
+    "mean_energy_cost": 0.00388988,
+    "mean_carbon_cost": 0.00391432,
+    "total_invalid_actions": 0,
+    "mean_inf_ms": 19.939,
+    "total_wall_s": 1314.02,
+    "peak_rss_mb": 0.0,
+    "v9_plus_mean_score": 0.00788883,
+    "delta_vs_v9_plus": -5.14e-06,
+    "rel_pct_vs_v9_plus": -0.0652
+  },
+  "completed_utc": "2026-12-10T18:01:02.223256+00:00"
+}

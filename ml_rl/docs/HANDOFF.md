@@ -10,12 +10,11 @@
 - **Repository:** `https://github.com/lth24021473/ML-H2O` (thư mục cục bộ: `D:\SmartBuildings\ML-H2O`)
 - **Branch:** `ML_RL`, remote `origin/ML_RL`.
 - **Checkpoint tiếp quản từ Codex:** `9ed5cea70c606396e3bdd38ef90b9d3b8ebb27a0` (Task 1.1 hoàn tất, đã xác minh validator PASS & occupancy parity).
-- **Task hoàn thành gần nhất:** **Task 3.2 — Safe-Intervention DAgger Round 2, Comfort-Aware BC (`ml_bc_v3`) & Bổ sung Kiểm toán/Sửa lỗi Đóng gói Kaggle.**
-  - Kết quả huấn luyện & Fast Dev 4×2016 (`f5cf837`): `ml_bc_v3` (`ml_bc_v3_comfort`, ep 3) đạt **`0.01254945`** (**-86.2%** vs V1, **-37.9%** vs V2, **6.04×** tốt hơn `pid_water`, `C=0.004207`). Theo cổng nghiên cứu nội bộ `D-15`: PASS G1/G2/G3 + `C<0.025`, nhưng STRICT FAIL G4 (`occ_viol=63.57%` vs `<55%`; `16` bước `>5.0K` trên `atlanta_8`) → G5 `NOT_RUN`.
-  - **Kiểm toán Kaggle Error của `ml_bc_v2` & Sửa đóng gói cho `ml_bc_v3.py` (không đổi 1 bit trọng số):**
-    - Nguyên nhân gốc rễ #1 (100% gây Kaggle Error): cả `ml_bc_v1/v2/v3` thiếu hoàn toàn khối `if __name__ == "__main__":` chạy `SmartBuildingsInferenceServer(SubmissionPolicy).run(...)` mà 18/18 bản Physics/Hybrid (`v_1..v_10`, gồm `v_9` đạt **`0.00944`** Kaggle LB) đều có.
-    - 6 lỗi tương thích thứ cấp (đều PASS trên `v_9` nhưng CRASH trên `ml_bc_v2`): `action_spec` dạng JSON dict (`AttributeError`), thứ tự key AHU không tăng dần khi `K>=10` (`ActionCodecError`), `occupancy_normalization_constant=None` (`TypeError`), thiếu sensor tùy chọn (`RepresentationError`), `NaN` đơn lẻ trong `obs`, và `from __future__ import annotations`/`@dataclass` khi dán vào cell notebook.
-    - Đã nâng cấp `ml_rl/export/build_submission.py` và đóng gói lại `submissions/machine_learning/imitation_learning/ml_bc_v3.py` với **nguyên vẹn trọng số** (`canonical_weights_sha256 = 9e400779...`, parity 24 bước với PyTorch = `1.49e-07`, `12/12` edge cases + mock `SmartBuildingsInferenceServer` trong `python -I` PASS, `125/125` regression tests PASS). Giữ nguyên byte-for-byte `ml_bc_v1.py` và `ml_bc_v2.py`.
+- **Task hoàn thành gần nhất:** **Task 4 — Hybrid Physics (`v_9_plus` 0.00943 LB) + Clean Causal OAT Forecaster + Bounded Contextual Residual RL (`hybrid_v9_plus_res_v1`).**
+  - **Frozen Physics Baseline mới (`v_9_plus`):** Lưu nguyên bản byte-for-byte tại `submissions/physics/adaptive_empc/v_9_plus.py` (`LF_SHA256 = 94a65972f6ef41bf7ab7f174759902358be896033b859da0e61440e132c7eecb`, Kaggle Public LB = `0.00943`). Fast Dev 4×2016 (`ml_rl/eval/evidence/task40_v9_plus_fast_dev_baseline.json`): **`0.00788883`** (`-0.56%` vs `v_9 = 0.00793339`; `C = 0.00008057 [1.02%]`, `E = 0.00389173 [49.33%]`, `G = 0.00391653 [49.65%]`, `3R3C innov = 0.0063–0.0079K`).
+  - **Hybrid Residual RL (`hybrid_v9_plus_res_v1`):** Bọc nguyên bản `v_9_plus` + (1) Clean Causal 7-Horizon OAT Ridge Forecaster (chỉ train trên `{b1, b2, b5}` của `train_bc_v9_7d`, giảm `-10.3%` đến `-38.9%` OAT MAE trên `b4` chưa thấy, `oat_alpha=0.50`) + (2) 4 tham số residual có chặn học trực tiếp từ reward thực simulator trên `{b1/fairbanks_1, b1/phoenix_5, b1/singapore_8}` (Coordinate-Wise Contextual Residual RL, không chạm `b4`/`b7`/`b8`/`OOD`). Đảm bảo `0.0` bit-for-bit identity khi residual = 0 và đồng bộ 100% lịch sử 3R3C/hành động.
+  - **Out-of-sample Fast Dev 4×2016 (`submissions/hybrid/physics_rl/hybrid_v9_plus_res_v1.py`, `source_sha256 = 86dbfcae...`, `ml_rl/eval/evidence/task40_hybrid_v9_plus_res_v1_eval.json`):** **`0.00788368`** (**`-0.0652%`** vs `v_9_plus = 0.00788883`, **`-0.6266%`** vs `v_9`), cải thiện đồng thời cả 3 thành phần (`C: 0.00008057→0.00007947`, `E: 0.00389173→0.00388988`, `G: 0.00391653→0.00391432`; `atlanta_8: -0.3432%`, `fairbanks_8: -0.0453%`, `phoenix_4: 0.0000%`, `singapore_6: +0.0259%`), **`0` invalid actions**, `19.94 ms/step`, đóng gói 1 file thuần NumPy + `SmartBuildingsInferenceServer` entrypoint đã pass `python -I` mock server & **129/129 tests PASS**.
+  - **Đánh giá trung thực về mục tiêu `0.0090x`:** `v_9_plus` đã vận hành sát sàn vật lý của simulator (`200 Pa`, `70% recirc`, `10% min damper`, `285 K SAT`, `C=1.02%`); không thể đạt `-4.5%` bằng bounded setpoint/residual modulation thuần mà không làm bùng phạt comfort. `hybrid_v9_plus_res_v1.py` sẵn sàng nộp thử Kaggle để kiểm chứng cải thiện nhẹ `0.00943 → ~0.00942` và cung cấp bằng chứng thực nghiệm đầy đủ cho Technical Report.
 - **Tiến trình nền:** Không có.
 - **Provenance Dataset, Split, Checkpoints & Submissions:**
   - Expert dataset `train_bc_v9_7d` (`results/ml_rl_datasets/train_bc_v9_7d/`): 20/20 episodes, 40.320 transitions, contract v3 (`8b5d72b7...`), manifest SHA-256 `28133a72235cdc3a9f9c79b7e9e1f1c880a12e9d2c21790addbd0c8f889ca788`.
@@ -35,10 +34,10 @@
 
 ## 2. Phạm vi đã phê duyệt và bước sau
 
-1. **Task 1.1 – Task 3.2:** Đã hoàn thành và nghiệm thu.
-2. **Task 4.1 — Offline Reinforcement Learning (`rl_iql_v1` / `rl_awr_v1`) *(Bước tiếp theo — chờ phê duyệt)*:**
-   - Khởi tạo actor từ `ml_bc_v3` (`41d95668...`) trên cùng nguồn dữ liệu offline hợp lệ `train_bc_v9_7d` + `dagger_v32_round2` (có thể bổ sung dữ liệu đa-teacher `v_7`/`pid_water` từ `{b1, b2, b5}` để tạo độ phủ reward/advantage giàu hơn cho Critic `Q(s,a)`/`V(s)`).
-   - Mục tiêu: tối ưu hóa multi-step thermal return thực của simulator để xóa `16` bước lệch lạnh buổi sáng trên `atlanta_8`, hạ sai số tĩnh `0.33K` trên `fairbanks_8`, kéo `mean_occ_comfort_violation_rate < 55%` → vượt trọn vẹn **G4 và G5 (`validation_set` 10×2016)** và kiểm chứng `dev_ood` (`READY_FOR_TRIAL_SUBMISSION`).
+1. **Task 1.1 – Task 4:** Đã hoàn thành và nghiệm thu (**129/129 PASS**). Không còn tác vụ huấn luyện BC hay RL độc lập.
+2. **Bước tiếp theo cho Kaggle Competition & Technical Report (chờ người dùng quyết định):**
+   - Nộp thử `submissions/hybrid/physics_rl/hybrid_v9_plus_res_v1.py` lên Kaggle để đo Public LB thực tế so với `v_9_plus` (`0.00943`) và `ml_bc_v3.py` (pure ML baseline).
+   - Tổng hợp bảng số liệu thực nghiệm đã khóa (`ml_rl/eval/evidence/*.json`) vào Technical Report.
 
 ---
 
