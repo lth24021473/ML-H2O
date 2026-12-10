@@ -458,6 +458,7 @@ def export_checkpoint_to_numpy(
     output_npz_path: str | Path,
     *,
     metadata_json_path: str | Path | None = None,
+    model_id: str = "ml_bc_v1",
 ) -> dict[str, Any]:
     """Export a PyTorch DeepSetsBCV1 checkpoint to zero-pickle float32 NPZ + metadata."""
     import torch
@@ -483,7 +484,7 @@ def export_checkpoint_to_numpy(
 
     meta = {
         "schema_version": 1,
-        "model_id": "ml_bc_v1",
+        "model_id": str(model_id),
         "source_checkpoint_path": str(ckpt_path),
         "source_checkpoint_sha256": ckpt_sha,
         "source_epoch": int(ckpt.get("epoch", -1)),

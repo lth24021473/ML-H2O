@@ -468,7 +468,7 @@ def collect_dagger_dataset(
         req_ram = (
             float(min_available_ram_mb)
             if min_available_ram_mb is not None
-            else estimate_required_ram_mb(85 if exp["building"] == "building_train_2" else 60)
+            else estimate_required_ram_mb(exp["building"])
         )
         if mem["system_avail_ram_mb"] is not None and mem["system_avail_ram_mb"] < req_ram:
             print(

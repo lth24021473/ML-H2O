@@ -373,7 +373,7 @@ def build_ml_bc_v1_submission(
     npz_path = export_dir / f"{policy_id}_weights.npz"
     meta_path = export_dir / "export_metadata.json"
     export_meta = export_checkpoint_to_numpy(
-        checkpoint_path, npz_path, metadata_json_path=meta_path
+        checkpoint_path, npz_path, metadata_json_path=meta_path, model_id=policy_id
     )
 
     engine = DeepSetsBCV1NumPy.from_npz(
