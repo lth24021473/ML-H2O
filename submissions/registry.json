@@ -504,6 +504,50 @@
         "full_30x8640": null,
         "kaggle_public_lb": null
       }
+    },
+    {
+      "id": "ml_bc_v2",
+      "path": "submissions/machine_learning/imitation_learning/ml_bc_v2.py",
+      "category": "machine_learning",
+      "method": "Scale-free Hierarchical DeepSets Behavior Cloning (10x continuous loss-balanced + composite validation, pure-NumPy standalone, zero Physics Controller)",
+      "parent": "ml_bc_v1",
+      "key_changes": "Selected best Task 3.1 candidate from controlled loss-balance (5x/10x) and DAgger Round 1 (35% scratch, 15% warm-start) ablations. Uses unchanged 78,377-param DeepSets architecture with 10x continuous head weights (plant=10, ahu=10, zone=15) and composite_bc_v2 validation selection on clean commit dcb2337. Cuts Fast Dev 4x2016 score by 77.8% vs ml_bc_v1 (0.090993 -> 0.020209, 3.75x better than pid_water) and comfort loss by 82.4% (0.071464 -> 0.012592).",
+      "ml_weights": {
+        "parameter_count": 78377,
+        "dtype": "float32",
+        "embedded_format": "zlib_base64_in_source",
+        "canonical_weights_sha256": "5c753453c404b130219dd084ffc7254a8cea6d38147015bc87ae1836ae99fbb7",
+        "source_checkpoint_sha256": "92a0d611ba32925a283391531f038869228650017095afd8f43b35829d7e63b1",
+        "source_epoch": 13
+      },
+      "tuning_env_var": null,
+      "source_sha256": "b1e14b6c66513c56325db36ec09343029e111f1632a531ccf1ec633df8f5c482",
+      "source_commit": "dcb2337c3650fd00e324f7f67ff6d330522e14dd",
+      "status": "Experimental",
+      "benchmark_evidence": {
+        "internal_val_b4_composite_bc_v2": 0.104342,
+        "internal_val_b4_total_loss": 0.220925,
+        "fast_dev_4x2016": {
+          "mean_benchmark_score": 0.02020933,
+          "mean_comfort_loss": 0.01259239,
+          "mean_energy_cost": 0.00380963,
+          "mean_carbon_cost": 0.00380731,
+          "mean_occ_comfort_violation_rate": 0.970833,
+          "max_occ_cold_dev_k": 6.0137,
+          "max_occ_hot_dev_k": 3.6621,
+          "total_occ_steps_dev_gt_5k": 35,
+          "invalid_actions": 0,
+          "mean_inference_ms": 1.5749,
+          "max_inference_p95_ms": 2.7582,
+          "max_inference_ms": 11.7188,
+          "evidence_file": "ml_rl/eval/evidence/task31_ml_bc_v2_recovery_and_eval.json"
+        },
+        "validation_10x2016": null,
+        "validation_10x2016_note": "Stopped strictly per pre-defined Readiness Gate D-15: PASS G1/G2/G3 and G4 comfort_loss<0.025 (3.75x better than pid_water), but STRICT FAIL G4 occ_comfort_violation_rate (0.9708 vs <0.55) and 35 occupied steps >5.0K on atlanta_8 (peak 6.01K).",
+        "readiness_verdict": "NOT_READY_FOR_TRIAL_SUBMISSION",
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
     }
   ]
 }

@@ -236,6 +236,71 @@ class Task31DAggerAndTrainerTests(unittest.TestCase):
                 min(c["composite_val_score"] for c in summary["epoch_curves"]),
             )
 
+    def test_ml_bc_v2_standalone_submission_isolation_and_registry(self):
+        import subprocess
+        from submissions.registry import compute_sha256, load_policy_class, verify_registry_hashes
+
+        v1_path = ROOT / "submissions/machine_learning/imitation_learning/ml_bc_v1.py"
+        v2_path = ROOT / "submissions/machine_learning/imitation_learning/ml_bc_v2.py"
+        self.assertTrue(v1_path.is_file())
+        self.assertTrue(v2_path.is_file())
+
+        # Frozen ml_bc_v1 must remain byte-for-byte unchanged
+        self.assertEqual(
+            compute_sha256(v1_path, normalize_eol=True),
+            "32b699332f5cc4c51dee58b0a6efe57fcc056cfbed7b446de7f1041c77b677d2",
+        )
+        hashes = verify_registry_hashes()
+        self.assertIn("ml_bc_v1", hashes)
+        self.assertIn("ml_bc_v2", hashes)
+        self.assertEqual(hashes["ml_bc_v2"], compute_sha256(v2_path, normalize_eol=True))
+
+        # Standalone python -I isolation (zero torch, zero ml_rl, variable building sizes + empty pooling)
+        probe = (
+            "import importlib.util, sys, numpy as np; "
+            f"spec=importlib.util.spec_from_file_location('iso_v2', r'{v2_path}'); "
+            "mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod); "
+            "assert 'torch' not in sys.modules and 'ml_rl' not in sys.modules; "
+            "eng=mod._get_engine(); "
+            "o1=eng.forward(np.zeros(25,np.float32),np.zeros(12,np.float32),np.zeros((3,22),np.float32),np.zeros((30,20),np.float32),np.arange(30,dtype=np.int64)%3); "
+            "o2=eng.forward(np.zeros(25,np.float32),np.zeros(12,np.float32),np.zeros((11,22),np.float32),np.zeros((101,20),np.float32),np.zeros(101,dtype=np.int64)); "
+            "assert all(np.all(np.isfinite(v)) for v in o1.values()) and all(np.all(np.isfinite(v)) for v in o2.values()); "
+            "print('ISO_V2_OK', mod.EMBEDDED_WEIGHTS_SHA256)"
+        )
+        res = subprocess.run(
+            [sys.executable, "-I", "-c", probe],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        self.assertIn("ISO_V2_OK 5c753453c404b130219dd084ffc7254a8cea6d38147015bc87ae1836ae99fbb7", res.stdout)
+
+        # Official simulator interface & action bounds/dtypes/shapes check
+        v2_cls = load_policy_class("ml_bc_v2", repo_root=ROOT, verify_interface=True)
+        with SmartBuildingMLRLEnv(
+            building="building_train_1",
+            weather="fairbanks_1",
+            max_steps=8,
+            occupancy_seed=17321,
+            random_seed=42,
+        ) as env:
+            _, info = env.reset(occupancy_seed=17321, random_seed=42)
+            pol = v2_cls(env.building_meta_data, env.action_spec)
+            raw_obs = info["raw_obs"]
+            act1 = pol.get_action(raw_obs)
+            self.assertEqual(act1["continuous_action"].dtype, np.float32)
+            self.assertEqual(act1["discrete_action"].dtype, np.int32)
+            self.assertEqual(act1["continuous_action"].shape, env.action_spec["continuous_action"].shape)
+            self.assertEqual(act1["discrete_action"].shape, env.action_spec["discrete_action"].shape)
+            self.assertTrue(np.all(np.isfinite(act1["continuous_action"])))
+            self.assertTrue(np.all(np.abs(act1["continuous_action"]) <= 1.0 + 1e-6))
+            self.assertTrue(np.all((act1["discrete_action"] == 0) | (act1["discrete_action"] == 1)))
+            # Episode reset determinism
+            pol2 = v2_cls(env.building_meta_data, env.action_spec)
+            act2 = pol2.get_action(raw_obs)
+            np.testing.assert_array_equal(act1["discrete_action"], act2["discrete_action"])
+            np.testing.assert_allclose(act1["continuous_action"], act2["continuous_action"], atol=0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
