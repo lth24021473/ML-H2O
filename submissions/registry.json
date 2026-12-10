@@ -565,7 +565,7 @@
         "source_epoch": 3
       },
       "tuning_env_var": null,
-      "source_sha256": "dbaf03a9bc7f957955dd84dab7f217258b755e91ff19d1f9a9df6a83533e1767",
+      "source_sha256": "128f87d646d5cb79a48fbcdec482d0b9ffb8b6219a1d8edeac2963771e15d934",
       "source_commit": "09cc2a59d149f69d7e1b20978b598d92ec3d2000",
       "status": "Experimental",
       "benchmark_evidence": {
@@ -589,6 +589,8 @@
         "validation_10x2016": null,
         "validation_10x2016_note": "Stopped strictly per pre-defined Readiness Gate D-15: PASS G1/G2/G3 and G4 comfort_loss<0.025 (0.004207, 6.04x better than pid_water), but STRICT FAIL G4 occ_comfort_violation_rate (0.6357 vs <0.55) and 16 consecutive occupied steps >5.0K on atlanta_8 (peak 5.52K; 0 steps on fairbanks_8/phoenix_4/singapore_6).",
         "readiness_verdict": "NOT_READY_FOR_TRIAL_SUBMISSION",
+        "kaggle_packaging_status": "KAGGLE_COMPATIBLE_VERIFIED",
+        "kaggle_packaging_note": "Packaging-only rebuild (identical canonical_weights_sha256=9e400779...) adding SmartBuildingsInferenceServer __main__ entrypoint (matching v_9), removing from __future__/dataclass traps, and adding v_9-equivalent metadata/obs hardening (12/12 edge cases + mock server PASS; 24-step PyTorch parity=1.49e-07).",
         "full_30x8640": null,
         "kaggle_public_lb": null
       }

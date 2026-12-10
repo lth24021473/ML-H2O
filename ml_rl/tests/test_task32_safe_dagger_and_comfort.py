@@ -407,6 +407,130 @@ class Task32ComfortAwareWeightingTests(unittest.TestCase):
             np.testing.assert_array_equal(act1["discrete_action"], act2["discrete_action"])
             np.testing.assert_allclose(act1["continuous_action"], act2["continuous_action"], atol=0.0)
 
+    def test_ml_bc_v3_kaggle_server_entrypoint_and_edge_case_compatibility(self):
+        import copy
+        import json
+        import subprocess
+        import tempfile
+        from submissions.registry import load_policy_class
+
+        v3_path = ROOT / "submissions/machine_learning/imitation_learning/ml_bc_v3.py"
+        src = v3_path.read_text(encoding="utf-8")
+        # 1. Must include Kaggle SmartBuildingsInferenceServer __main__ entrypoint & compile in notebook cell
+        self.assertIn("SmartBuildingsInferenceServer", src)
+        self.assertIn("smart_buildings_inference_server.Policy", src)
+        self.assertNotIn("from __future__ import annotations", src)
+        self.assertNotIn("@dataclass", src)
+        compile("import os\n" + src, str(v3_path), "exec")
+
+        v3_cls = load_policy_class("ml_bc_v3", repo_root=ROOT, verify_interface=True)
+        with SmartBuildingMLRLEnv(
+            building="building_train_1",
+            weather="fairbanks_1",
+            max_steps=4,
+            occupancy_seed=17321,
+            random_seed=42,
+        ) as env:
+            _, info = env.reset(occupancy_seed=17321, random_seed=42)
+            meta = copy.deepcopy(env.building_meta_data)
+            spec = env.action_spec
+            raw_obs = np.asarray(info["raw_obs"], dtype=np.float32)
+
+            base_act = v3_cls(meta, spec).get_action(raw_obs)
+
+            # JSON dict action_spec (gateway serialization)
+            json_spec = {
+                "continuous_action": {"shape": [meta["n_continuous_action"]]},
+                "discrete_action": {"shape": [meta["n_discrete_action"]]},
+            }
+            act_json = v3_cls(meta, json_spec).get_action(raw_obs)
+            np.testing.assert_array_equal(act_json["continuous_action"], base_act["continuous_action"])
+            np.testing.assert_array_equal(act_json["discrete_action"], base_act["discrete_action"])
+
+            # Out-of-order AHU keys (K>=10 lexicographic serialization)
+            meta_lex = copy.deepcopy(meta)
+            ahu_keys = list(meta["ahu_zone_assignments"].keys())
+            meta_lex["ahu_zone_assignments"] = {
+                k: meta["ahu_zone_assignments"][k] for k in [ahu_keys[0], ahu_keys[2], ahu_keys[1]] + ahu_keys[3:]
+            }
+            act_lex = v3_cls(meta_lex, json_spec).get_action(raw_obs)
+            np.testing.assert_array_equal(act_lex["continuous_action"], base_act["continuous_action"])
+            np.testing.assert_array_equal(act_lex["discrete_action"], base_act["discrete_action"])
+
+            # occupancy_normalization_constant=None + 2D obs
+            meta_occ_none = copy.deepcopy(meta)
+            meta_occ_none["occupancy_normalization_constant"] = None
+            act_occ = v3_cls(meta_occ_none, None).get_action(raw_obs.reshape(1, -1))
+            np.testing.assert_array_equal(act_occ["continuous_action"], base_act["continuous_action"])
+
+            # Missing optional sensor + NaN sensor resilience
+            meta_miss = copy.deepcopy(meta)
+            meta_miss["observation_field_names"] = [
+                (n + "_absent" if n == "hws_differential_pressure_sensor" else n)
+                for n in meta["observation_field_names"]
+            ]
+            obs_nan = raw_obs.copy()
+            obs_nan[0] = np.nan
+            act_miss = v3_cls(meta_miss, json_spec).get_action(obs_nan)
+            self.assertTrue(np.all(np.isfinite(act_miss["continuous_action"])))
+            self.assertTrue(np.all(np.abs(act_miss["continuous_action"]) <= 1.0))
+
+            # Isolated python -I execution of the __main__ Kaggle inference server block
+            def _jsonable(o):
+                if isinstance(o, np.ndarray):
+                    return o.tolist()
+                if isinstance(o, dict):
+                    return {str(k): _jsonable(v) for k, v in o.items()}
+                if isinstance(o, (list, tuple, set, frozenset)):
+                    return [_jsonable(x) for x in o]
+                if isinstance(o, np.integer):
+                    return int(o)
+                if isinstance(o, np.floating):
+                    return float(o)
+                return o
+
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp_p = Path(tmp)
+                kdir = tmp_p / "fake_kaggle" / "kaggle_evaluation"
+                kdir.mkdir(parents=True)
+                (kdir / "__init__.py").write_text("", encoding="utf-8")
+                (tmp_p / "meta.json").write_text(json.dumps(_jsonable(meta)), encoding="utf-8")
+                (tmp_p / "obs.json").write_text(json.dumps(raw_obs.tolist()), encoding="utf-8")
+                (kdir / "smart_buildings_inference_server.py").write_text(
+                    "import json, pathlib, numpy as np\n"
+                    "class Policy:\n"
+                    "    def __init__(self, building_meta_data, action_spec): pass\n"
+                    "class SmartBuildingsInferenceServer:\n"
+                    "    def __init__(self, policy_cls): self.policy_cls = policy_cls\n"
+                    "    def run(self, competition_data_folder):\n"
+                    f"        m = json.loads(pathlib.Path({str(tmp_p / 'meta.json')!r}).read_text())\n"
+                    f"        o = np.asarray(json.loads(pathlib.Path({str(tmp_p / 'obs.json')!r}).read_text()), dtype=np.float32)\n"
+                    "        sp = {'continuous_action': {'shape': [m['n_continuous_action']]}, 'discrete_action': {'shape': [m['n_discrete_action']]}}\n"
+                    "        pol = self.policy_cls(m, sp)\n"
+                    "        act = pol.get_action(o)\n"
+                    "        assert act['continuous_action'].dtype == np.float32\n"
+                    "        assert act['discrete_action'].dtype == np.int32\n"
+                    "        print('KAGGLE_MOCK_OK')\n",
+                    encoding="utf-8",
+                )
+                harness = tmp_p / "run_sub.py"
+                harness.write_text(
+                    src.replace(
+                        'Path("/kaggle/input/competitions/neurips-2026-smart-buildings")',
+                        f'Path({str(tmp_p / "fake_kaggle")!r})',
+                    ),
+                    encoding="utf-8",
+                )
+                proc = subprocess.run(
+                    [sys.executable, "-I", str(harness)],
+                    cwd=tmp,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(proc.returncode, 0, f"stderr={proc.stderr}\nstdout={proc.stdout}")
+                self.assertIn("KAGGLE_MOCK_OK", proc.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

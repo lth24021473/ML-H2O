@@ -1236,5 +1236,39 @@
       "reason": "Stopped strictly per D-15 because G4 failed; no post-hoc goalpost shifting."
     },
     "final_verdict": "NOT_READY_FOR_TRIAL_SUBMISSION"
+  },
+  "kaggle_compatibility_audit": {
+    "reference_working_submission": {
+      "policy_id": "v_9",
+      "kaggle_public_lb": 0.00944,
+      "has_main_inference_server": true,
+      "edge_case_pass_count": "10/11 (fails only synthetic 2D obs)"
+    },
+    "ml_bc_v2_kaggle_error_root_causes": [
+      "PRIMARY (100% deterministic Kaggle Error): Missing `if __name__ == '__main__':` SmartBuildingsInferenceServer(SubmissionPolicy).run(...) entrypoint present in all 18 working Physics/Hybrid submissions (v_1..v_10); running ml_bc_v2.py exits 0 without ever serving Kaggle's evaluation gateway.",
+      "SECONDARY #1: action_spec['continuous_action'].shape crashes with AttributeError if gateway passes JSON dict action_spec (v_9 ignores action_spec).",
+      "SECONDARY #2: Unsorted ahu_zone_assignments keys crash with ActionCodecError on K>=10 buildings serialized lexicographically (ahu_1, ahu_10, ahu_2...); v_9 sorts numerically.",
+      "SECONDARY #3: occupancy_normalization_constant=None crashes with TypeError in float(None) (v_9 handles safely).",
+      "SECONDARY #4: Strict _require_field() crashes with RepresentationError if any optional sensor is missing/renamed on a hidden building (v_9 uses safe defaults).",
+      "SECONDARY #5: Strict finiteness guard crashes on any transient NaN/Inf sensor value (v_9 uses np.nan_to_num).",
+      "SECONDARY #6: from __future__ import annotations + @dataclass + sys.modules hack fails notebook-cell pasting after any preceding statement."
+    ],
+    "ml_bc_v3_repackaged_artifact": {
+      "submission_path": "submissions/machine_learning/imitation_learning/ml_bc_v3.py",
+      "weights_modified": false,
+      "canonical_weights_sha256": "9e400779d65aad73b8f6a8f408279b5dc7237523c3736f22c6fa26ad726f72e5",
+      "source_checkpoint_sha256": "41d95668e8a7ba7f3159d8e23ab9f334c4ee96883a54399c7a8363797882365a",
+      "submission_sha256_lf": "128f87d646d5cb79a48fbcdec482d0b9ffb8b6219a1d8edeac2963771e15d934",
+      "submission_bytes": 469250,
+      "has_main_inference_server": true,
+      "notebook_cell_compile_passed": true,
+      "edge_case_matrix_passed": "12/12",
+      "pytorch_24step_parity_max_abs_diff": 1.49e-07,
+      "isolated_mock_inference_server_passed": true,
+      "projected_policy_runtime_30x8640_minutes": 7.2,
+      "kaggle_runtime_budget_hours": 9.0,
+      "technical_kaggle_submission_status": "READY_FOR_KAGGLE_SCORING_TEST",
+      "internal_d15_gate_status": "FAIL_G4_UNCHANGED"
+    }
   }
 }
