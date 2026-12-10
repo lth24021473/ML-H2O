@@ -30,7 +30,7 @@ REQUIRED_POLICY_FIELDS = frozenset(
         "benchmark_evidence",
     }
 )
-VALID_CATEGORIES = frozenset({"physics", "ml", "rl", "hybrid", "experimental"})
+VALID_CATEGORIES = frozenset({"physics", "ml", "machine_learning", "rl", "hybrid", "experimental"})
 VALID_STATUSES = frozenset({"Experimental", "Candidate", "Stable", "Archived"})
 REQUIRED_BEST_TRACKERS = frozenset(
     {"best_physics", "best_ml", "best_rl", "best_hybrid", "best_overall"}

@@ -18,6 +18,9 @@ submissions/
 │   └── physics_ml/                    # Hybrid Physics EMPC + Offline Supervised ML (V8 và V10)
 │       ├── v_8.py                     # V8-ML: V7 + 3 model ML offline (OAT Ridge, Residual Ridge, Value MLP)
 │       └── v_10.py                    # V10: V9 + trọng số ML của V8 (mặc định chỉ bật OAT Ridge ở nhánh tích lạnh)
+├── machine_learning/
+│   └── imitation_learning/            # Standalone Pure-ML Policies (không gọi Physics Controller)
+│       └── ml_bc_v1.py                # DeepSets BC V1 (78.377 params, thuần NumPy, Experimental)
 └── experiments/
     ├── v8_mixing/                     # Bản lưu trữ lịch sử V8-mixing (thuần vật lý, sửa phép trộn gió hồi)
     │   └── v_8_mixing.py
@@ -31,7 +34,7 @@ submissions/
         └── v_9_water.py
 ```
 
-Các nhánh `machine_learning/` và `reinforcement_learning/` sẽ được tạo khi triển khai các policy ML/RL độc lập ở các giai đoạn tiếp theo (không tạo thư mục rỗng trước).
+Nhánh `reinforcement_learning/` sẽ được tạo khi triển khai policy RL độc lập ở giai đoạn tiếp theo (không tạo thư mục rỗng trước).
 
 ## 2. Phân biệt rõ hai phiên bản V8
 

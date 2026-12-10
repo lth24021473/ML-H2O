@@ -1,0 +1,808 @@
+{
+  "schema_version": 1,
+  "task": "task22_numpy_export_benchmark_and_first_ml_submission",
+  "generated_utc": "2026-12-10T07:33:27.765864+00:00",
+  "checkpoint_and_source_provenance": {
+    "selected_checkpoint": "results/ml_rl_runs/ml_bc_v1_train_seed42/checkpoints/best_val.pt",
+    "selected_epoch": 4,
+    "checkpoint_sha256": "5082bc998a656c363d0f3ef90c9cf4a5093e2e85faf390c6ff68e65993cab50e",
+    "last_checkpoint_sha256": "87455f25e017d0d5d4e6f2a63023d0ee6cfb1fff0d3ec1833354b1b4766e1e19",
+    "pilot_not_substituted_note": "Pilot 2-epoch run achieved 0.170142 val_loss under a 2-epoch cosine schedule; official 30-epoch run checkpoint (epoch 4, 0.176197) is preserved unchanged as V1.",
+    "git_commit_recorded_at_train_time": "b954daba1a3e9a502bc1c9491a05f147f47e0557",
+    "git_commit_where_training_code_committed": "244ed894bed0d4c8f1d945bb5be205ff39bc8832",
+    "dirty_tree_at_train_time_disclosure": "Training ran on working-tree Task 2.1 source files on top of clean commit b954dab and was committed immediately afterward at 244ed89 without modifying model/training code.",
+    "verified_training_source_sha256_lf": {
+      "ml_rl/training/model_bc_v1.py": "385b57f98e9e613464ea347905596d25fb80060605e0de6d64d065a0ee32a89d",
+      "ml_rl/training/losses.py": "238d0a5f5d1749c03421abe16e85a97c19d4157bf14afb3eb52bf2dc19d02cde",
+      "ml_rl/training/losses_torch.py": "5953678fa581b11ff836864bc3981d398c0d2a802c50feb264d3e3032edc0794",
+      "ml_rl/training/train_bc.py": "bbc0446cb85d2eedb0b4475ce00f035739b60be5121a330187069fad198cbb0a",
+      "ml_rl/training/inference_torch.py": "1fa6a33502cfdcf73b008c91f3a16dd81c5e69b371843d95a11e5a6ec62131ad",
+      "ml_rl/configs/bc_v1_training.yaml": "ec470bdd3621ba32542eef6d979715558b0179557c9cb8dc56e0bba9075ac843"
+    }
+  },
+  "numpy_export_and_submission": {
+    "exported_npz_bytes": 299673,
+    "exported_npz_sha256": "fece2386f226666d10e1e6959b0f63100b4db4cd7bf0a05b611a2a60df7d6722",
+    "canonical_weights_sha256": "021a945949bb74978c2a0a145b88bbb6c40d5ebfca6c371878495f7f5cd87883",
+    "parameter_count": 78377,
+    "dtype": "float32",
+    "layernorm_eps": 9.999999747378752e-06,
+    "submission_path": "submissions/machine_learning/imitation_learning/ml_bc_v1.py",
+    "submission_bytes": 480913,
+    "submission_sha256_lf": "32b699332f5cc4c51dee58b0a6efe57fcc056cfbed7b446de7f1041c77b677d2",
+    "standalone_isolation": {
+      "passed": true,
+      "stdout": "ISOLATED_OK 021a945949bb74978c2a0a145b88bbb6c40d5ebfca6c371878495f7f5cd87883 -7.377085208892822",
+      "zero_torch": true,
+      "zero_ml_rl": true,
+      "isolated_python_flag": "-I"
+    },
+    "pytorch_vs_numpy_parity_1280_dataset_samples": {
+      "max_abs_diff_plant_discrete_logits": 1.907349e-06,
+      "max_abs_diff_ahu_discrete_logits": 2.861023e-06,
+      "max_abs_diff_plant_continuous": 4.172325e-07,
+      "max_abs_diff_ahu_continuous": 6.556511e-07,
+      "max_abs_diff_zone_continuous": 4.693866e-07,
+      "plant_discrete_agreement": "1280/1280 (100.0%)",
+      "ahu_discrete_agreement": "5120/5120 (100.0%)",
+      "near_threshold_agreement": "1/1 (100.0%)",
+      "official_metadata_12step_simulator_parity_atol": 1e-05
+    }
+  },
+  "runtime_and_memory_profiles": {
+    "small_b8": {
+      "K": 3,
+      "V": 30,
+      "mean_ms": 0.4488,
+      "p95_ms": 0.7073,
+      "max_ms": 1.1019,
+      "estimated_8640_steps_seconds": 3.88
+    },
+    "medium_b4": {
+      "K": 6,
+      "V": 54,
+      "mean_ms": 1.9325,
+      "p95_ms": 4.1493,
+      "max_ms": 8.1205,
+      "estimated_8640_steps_seconds": 16.7
+    },
+    "large_b2": {
+      "K": 9,
+      "V": 85,
+      "mean_ms": 3.4022,
+      "p95_ms": 5.588,
+      "max_ms": 8.5752,
+      "estimated_8640_steps_seconds": 29.4
+    },
+    "procedural_ood_5101": {
+      "K": 11,
+      "V": 101,
+      "mean_ms": 4.0983,
+      "p95_ms": 6.2859,
+      "max_ms": 12.4225,
+      "estimated_8640_steps_seconds": 35.41
+    },
+    "leak_check_8640_steps_large_9x85": {
+      "steps": 8640,
+      "total_seconds": 30.872,
+      "mean_ms_per_step": 3.5732,
+      "rss_before_mb": 59.78,
+      "rss_after_mb": 59.85,
+      "rss_delta_mb": 0.07
+    }
+  },
+  "switching_diagnostics_internal_val_b4": {
+    "split": "internal_val (building_train_4, 5 episodes, 10080 transitions)",
+    "plant": {
+      "ml_bc_v1_thr_0.50": {
+        "count": 10080,
+        "tp": 1587,
+        "tn": 8337,
+        "fp": 133,
+        "fn": 23,
+        "balanced_accuracy": 0.985006,
+        "precision": 0.922674,
+        "recall": 0.985714,
+        "f1": 0.953153,
+        "pred_on_rate": 0.170635,
+        "true_on_rate": 0.159722
+      },
+      "persistence_baseline_prev_action": {
+        "count": 10075,
+        "tp": 1564,
+        "tn": 8419,
+        "fp": 46,
+        "fn": 46,
+        "balanced_accuracy": 0.982997,
+        "precision": 0.971429,
+        "recall": 0.971429,
+        "f1": 0.971429,
+        "pred_on_rate": 0.159801,
+        "true_on_rate": 0.159801
+      },
+      "steady_state_accuracy_ml": 0.990784,
+      "steady_state_accuracy_persistence": 1.0,
+      "transition_all_ml": {
+        "count": 92,
+        "tp": 28,
+        "tn": 0,
+        "fp": 46,
+        "fn": 18,
+        "balanced_accuracy": 0.304348,
+        "precision": 0.378378,
+        "recall": 0.608696,
+        "f1": 0.466667,
+        "pred_on_rate": 0.804348,
+        "true_on_rate": 0.5
+      },
+      "transition_all_persistence_accuracy": 0.0,
+      "off_to_on_count": 46,
+      "off_to_on_immediate_acc_ml": 0.608696,
+      "on_to_off_count": 46,
+      "on_to_off_immediate_acc_ml": 0.0,
+      "delay_off_to_on": {
+        "events": 46,
+        "immediate_match_rate": 0.6087,
+        "missed_within_2h": 0,
+        "mean_lag_steps": 0.391,
+        "median_lag_steps": 0.0,
+        "p90_lag_steps": 1.0
+      },
+      "delay_on_to_off": {
+        "events": 46,
+        "immediate_match_rate": 0.0,
+        "missed_within_2h": 12,
+        "mean_lag_steps": 3.382,
+        "median_lag_steps": 1.0,
+        "p90_lag_steps": 11.4
+      },
+      "prev_action_counterfactual_flip_rate": 0.0199,
+      "switching_frequency": {
+        "true_switches": 92,
+        "pred_switches_thr_0.50": 64,
+        "ratio_pred_to_true": 0.696
+      },
+      "on_run_duration_steps": {
+        "true_mean_steps": 35.0,
+        "pred_mean_steps": 53.75,
+        "true_num_runs": 46,
+        "pred_num_runs": 32
+      },
+      "calibration": {
+        "brier_score": 0.012605,
+        "ece_10bin": 0.011016,
+        "mean_prob_when_true_on": 0.9794,
+        "mean_prob_when_true_off": 0.0164,
+        "bins": [
+          {
+            "bin": "[0.0,0.1]",
+            "count": 8300,
+            "mean_prob": 0.0011,
+            "emp_on_rate": 0.0014
+          },
+          {
+            "bin": "[0.1,0.2]",
+            "count": 24,
+            "mean_prob": 0.1405,
+            "emp_on_rate": 0.125
+          },
+          {
+            "bin": "[0.2,0.3]",
+            "count": 11,
+            "mean_prob": 0.2312,
+            "emp_on_rate": 0.0909
+          },
+          {
+            "bin": "[0.3,0.4]",
+            "count": 11,
+            "mean_prob": 0.3432,
+            "emp_on_rate": 0.0909
+          },
+          {
+            "bin": "[0.4,0.5]",
+            "count": 14,
+            "mean_prob": 0.4692,
+            "emp_on_rate": 0.4286
+          },
+          {
+            "bin": "[0.5,0.6]",
+            "count": 6,
+            "mean_prob": 0.5577,
+            "emp_on_rate": 0.3333
+          },
+          {
+            "bin": "[0.6,0.7]",
+            "count": 9,
+            "mean_prob": 0.6558,
+            "emp_on_rate": 0.2222
+          },
+          {
+            "bin": "[0.7,0.8]",
+            "count": 20,
+            "mean_prob": 0.7479,
+            "emp_on_rate": 0.2
+          },
+          {
+            "bin": "[0.8,0.9]",
+            "count": 50,
+            "mean_prob": 0.8587,
+            "emp_on_rate": 0.34
+          },
+          {
+            "bin": "[0.9,1.0]",
+            "count": 1635,
+            "mean_prob": 0.9926,
+            "emp_on_rate": 0.9554
+          }
+        ]
+      },
+      "internal_val_best_f1_threshold": {
+        "threshold": 0.9,
+        "f1": 0.962712,
+        "balanced_accuracy": 0.980784,
+        "precision": 0.955352,
+        "recall": 0.970186,
+        "pred_on_rate": 0.162202,
+        "trans_bal_acc": 0.271739,
+        "trans_off_to_on_acc": 0.413,
+        "trans_on_to_off_acc": 0.1304
+      },
+      "internal_val_best_bal_acc_threshold": {
+        "threshold": 0.35,
+        "f1": 0.95221,
+        "balanced_accuracy": 0.98653,
+        "precision": 0.917146,
+        "recall": 0.990062,
+        "pred_on_rate": 0.172421,
+        "trans_bal_acc": 0.326087,
+        "trans_off_to_on_acc": 0.6522,
+        "trans_on_to_off_acc": 0.0
+      }
+    },
+    "ahu": {
+      "ml_bc_v1_thr_0.50": {
+        "count": 60480,
+        "tp": 22797,
+        "tn": 36585,
+        "fp": 855,
+        "fn": 243,
+        "balanced_accuracy": 0.983308,
+        "precision": 0.963851,
+        "recall": 0.989453,
+        "f1": 0.976484,
+        "pred_on_rate": 0.391071,
+        "true_on_rate": 0.380952
+      },
+      "persistence_baseline_prev_action": {
+        "count": 60450,
+        "tp": 22541,
+        "tn": 36911,
+        "fp": 499,
+        "fn": 499,
+        "balanced_accuracy": 0.982502,
+        "precision": 0.978342,
+        "recall": 0.978342,
+        "f1": 0.978342,
+        "pred_on_rate": 0.381141,
+        "true_on_rate": 0.381141
+      },
+      "steady_state_accuracy_ml": 0.993995,
+      "steady_state_accuracy_persistence": 1.0,
+      "transition_all_ml": {
+        "count": 998,
+        "tp": 256,
+        "tn": 1,
+        "fp": 498,
+        "fn": 243,
+        "balanced_accuracy": 0.257515,
+        "precision": 0.339523,
+        "recall": 0.513026,
+        "f1": 0.408619,
+        "pred_on_rate": 0.755511,
+        "true_on_rate": 0.5
+      },
+      "transition_all_persistence_accuracy": 0.0,
+      "off_to_on_count": 499,
+      "off_to_on_immediate_acc_ml": 0.513026,
+      "on_to_off_count": 499,
+      "on_to_off_immediate_acc_ml": 0.002004,
+      "delay_off_to_on": {
+        "events": 499,
+        "immediate_match_rate": 0.513,
+        "missed_within_2h": 0,
+        "mean_lag_steps": 0.487,
+        "median_lag_steps": 0.0,
+        "p90_lag_steps": 1.0
+      },
+      "delay_on_to_off": {
+        "events": 499,
+        "immediate_match_rate": 0.002,
+        "missed_within_2h": 141,
+        "mean_lag_steps": 1.788,
+        "median_lag_steps": 1.0,
+        "p90_lag_steps": 2.0
+      },
+      "prev_action_counterfactual_flip_rate": 0.0126,
+      "switching_frequency": {
+        "true_switches": 998,
+        "pred_switches_thr_0.50": 694,
+        "ratio_pred_to_true": 0.695
+      },
+      "on_run_duration_steps": {
+        "true_mean_steps": 46.17,
+        "pred_mean_steps": 68.16,
+        "true_num_runs": 499,
+        "pred_num_runs": 347
+      },
+      "calibration": {
+        "brier_score": 0.013609,
+        "ece_10bin": 0.010126,
+        "mean_prob_when_true_on": 0.9796,
+        "mean_prob_when_true_off": 0.0231,
+        "bins": [
+          {
+            "bin": "[0.0,0.1]",
+            "count": 36111,
+            "mean_prob": 0.001,
+            "emp_on_rate": 0.004
+          },
+          {
+            "bin": "[0.1,0.2]",
+            "count": 218,
+            "mean_prob": 0.1466,
+            "emp_on_rate": 0.1147
+          },
+          {
+            "bin": "[0.2,0.3]",
+            "count": 198,
+            "mean_prob": 0.2466,
+            "emp_on_rate": 0.0657
+          },
+          {
+            "bin": "[0.3,0.4]",
+            "count": 141,
+            "mean_prob": 0.3496,
+            "emp_on_rate": 0.1773
+          },
+          {
+            "bin": "[0.4,0.5]",
+            "count": 160,
+            "mean_prob": 0.4529,
+            "emp_on_rate": 0.225
+          },
+          {
+            "bin": "[0.5,0.6]",
+            "count": 263,
+            "mean_prob": 0.5434,
+            "emp_on_rate": 0.1787
+          },
+          {
+            "bin": "[0.6,0.7]",
+            "count": 137,
+            "mean_prob": 0.6589,
+            "emp_on_rate": 0.4234
+          },
+          {
+            "bin": "[0.7,0.8]",
+            "count": 446,
+            "mean_prob": 0.7546,
+            "emp_on_rate": 0.6614
+          },
+          {
+            "bin": "[0.8,0.9]",
+            "count": 595,
+            "mean_prob": 0.8584,
+            "emp_on_rate": 0.7361
+          },
+          {
+            "bin": "[0.9,1.0]",
+            "count": 22211,
+            "mean_prob": 0.9957,
+            "emp_on_rate": 0.9887
+          }
+        ]
+      },
+      "internal_val_best_f1_threshold": {
+        "threshold": 0.7,
+        "f1": 0.980385,
+        "balanced_accuracy": 0.984969,
+        "precision": 0.975916,
+        "recall": 0.984896,
+        "pred_on_rate": 0.384458,
+        "trans_bal_acc": 0.265531,
+        "trans_off_to_on_acc": 0.3427,
+        "trans_on_to_off_acc": 0.1884
+      },
+      "internal_val_best_bal_acc_threshold": {
+        "threshold": 0.6,
+        "f1": 0.979991,
+        "balanced_accuracy": 0.985173,
+        "precision": 0.972679,
+        "recall": 0.987413,
+        "pred_on_rate": 0.386723,
+        "trans_bal_acc": 0.263527,
+        "trans_off_to_on_acc": 0.4349,
+        "trans_on_to_off_acc": 0.0922
+      }
+    }
+  },
+  "fast_dev_4x2016_benchmark": {
+    "protocol": {
+      "split": "fast_dev",
+      "episode_steps": 2016,
+      "random_seed": 42,
+      "occupancy_seed": 17321,
+      "workers": 1,
+      "simulator_fingerprint": "3efd0834e98e744293f927d8edeb8eda252e81f872b1ece4e7f269570639d40c",
+      "splits_manifest_sha256": "ef3398b049ecb55f50c80a7876a81a00221f34b72b462abe7e2f695a37cbb99b",
+      "baseline_evidence_reused": "ml_rl/eval/evidence/task02_fast_dev_baselines.json",
+      "disclaimer": "7-day (2016-step) screening; NOT directly comparable to 2-day smoke, 30-day official benchmark, or Kaggle LB."
+    },
+    "ml_bc_v1_aggregate": {
+      "completed_scenarios": 4,
+      "expected_scenarios": 4,
+      "episode_steps": 2016,
+      "mean_benchmark_score": 0.09099338,
+      "mean_comfort_loss": 0.07146372,
+      "mean_energy_cost": 0.01107182,
+      "mean_carbon_cost": 0.00845785,
+      "total_invalid_actions": 0,
+      "mean_occ_comfort_violation_rate": 0.961472,
+      "mean_inference_ms": 4.12,
+      "max_inference_ms": 50.468,
+      "max_peak_ram_mb": 458.41,
+      "total_wall_clock_s": 869.79
+    },
+    "ml_bc_v1_per_scenario": {
+      "building_train_8/fairbanks_8": {
+        "policy_id": "ml_bc_v1",
+        "building": "building_train_8",
+        "weather": "fairbanks_8",
+        "climate": "cold",
+        "scenario_key": "building_train_8/fairbanks_8",
+        "num_ahus": 3,
+        "num_zones": 30,
+        "episode_steps": 2016,
+        "occupancy_seed": 17321,
+        "random_seed": 42,
+        "benchmark_score": 0.04163295,
+        "total_reward": -83.932027,
+        "comfort_loss": 0.01471593,
+        "energy_cost": 0.00702873,
+        "carbon_cost": 0.01988829,
+        "invalid_actions": 0,
+        "occupied_steps": 780,
+        "comfort_mode_steps": 780,
+        "occupied_comfort_violation_steps": 721,
+        "occupied_comfort_violation_rate": 0.924359,
+        "cold_violation_zone_steps": 20136,
+        "hot_violation_zone_steps": 2724,
+        "occ_cold_violation_zone_steps": 4329,
+        "occ_hot_violation_zone_steps": 2715,
+        "max_cold_undershoot_k": 19.151,
+        "max_hot_overshoot_k": 1.688,
+        "max_occ_cold_undershoot_k": 7.94,
+        "max_occ_hot_overshoot_k": 1.688,
+        "plant_on_rate": 0.447421,
+        "plant_switches": 11,
+        "ahu_on_rate": 0.444444,
+        "ahu_switches": 33,
+        "inference_mean_ms": 4.182,
+        "inference_p95_ms": 6.53,
+        "inference_max_ms": 50.468,
+        "wall_clock_runtime_s": 218.57,
+        "peak_ram_mb": 433.12,
+        "timestamp_utc": "2026-12-10T07:16:44.251489+00:00",
+        "policy_source_sha256": "32b699332f5cc4c51dee58b0a6efe57fcc056cfbed7b446de7f1041c77b677d2",
+        "simulator_fingerprint": "3efd0834e98e744293f927d8edeb8eda252e81f872b1ece4e7f269570639d40c",
+        "splits_manifest_sha256": "ef3398b049ecb55f50c80a7876a81a00221f34b72b462abe7e2f695a37cbb99b"
+      },
+      "building_train_8/phoenix_4": {
+        "policy_id": "ml_bc_v1",
+        "building": "building_train_8",
+        "weather": "phoenix_4",
+        "climate": "hot_dry",
+        "scenario_key": "building_train_8/phoenix_4",
+        "num_ahus": 3,
+        "num_zones": 30,
+        "episode_steps": 2016,
+        "occupancy_seed": 17321,
+        "random_seed": 42,
+        "benchmark_score": 0.18367789,
+        "total_reward": -370.294618,
+        "comfort_loss": 0.15890534,
+        "energy_cost": 0.02010699,
+        "carbon_cost": 0.00466557,
+        "invalid_actions": 0,
+        "occupied_steps": 780,
+        "comfort_mode_steps": 780,
+        "occupied_comfort_violation_steps": 770,
+        "occupied_comfort_violation_rate": 0.987179,
+        "cold_violation_zone_steps": 22356,
+        "hot_violation_zone_steps": 14075,
+        "occ_cold_violation_zone_steps": 22333,
+        "occ_hot_violation_zone_steps": 50,
+        "max_cold_undershoot_k": 7.147,
+        "max_hot_overshoot_k": 7.987,
+        "max_occ_cold_undershoot_k": 7.147,
+        "max_occ_hot_overshoot_k": 1.951,
+        "plant_on_rate": 0.0,
+        "plant_switches": 0,
+        "ahu_on_rate": 0.395007,
+        "ahu_switches": 30,
+        "inference_mean_ms": 4.229,
+        "inference_p95_ms": 6.193,
+        "inference_max_ms": 24.738,
+        "wall_clock_runtime_s": 214.99,
+        "peak_ram_mb": 446.41,
+        "timestamp_utc": "2026-12-10T07:20:19.263121+00:00",
+        "policy_source_sha256": "32b699332f5cc4c51dee58b0a6efe57fcc056cfbed7b446de7f1041c77b677d2",
+        "simulator_fingerprint": "3efd0834e98e744293f927d8edeb8eda252e81f872b1ece4e7f269570639d40c",
+        "splits_manifest_sha256": "ef3398b049ecb55f50c80a7876a81a00221f34b72b462abe7e2f695a37cbb99b"
+      },
+      "building_train_7/singapore_6": {
+        "policy_id": "ml_bc_v1",
+        "building": "building_train_7",
+        "weather": "singapore_6",
+        "climate": "hot_humid",
+        "scenario_key": "building_train_7/singapore_6",
+        "num_ahus": 4,
+        "num_zones": 36,
+        "episode_steps": 2016,
+        "occupancy_seed": 17321,
+        "random_seed": 42,
+        "benchmark_score": 0.11586595,
+        "total_reward": -233.585755,
+        "comfort_loss": 0.09886445,
+        "energy_cost": 0.01378143,
+        "carbon_cost": 0.00322007,
+        "invalid_actions": 0,
+        "occupied_steps": 621,
+        "comfort_mode_steps": 780,
+        "occupied_comfort_violation_steps": 613,
+        "occupied_comfort_violation_rate": 0.987118,
+        "cold_violation_zone_steps": 22519,
+        "hot_violation_zone_steps": 12999,
+        "occ_cold_violation_zone_steps": 20883,
+        "occ_hot_violation_zone_steps": 2,
+        "max_cold_undershoot_k": 6.932,
+        "max_hot_overshoot_k": 5.164,
+        "max_occ_cold_undershoot_k": 6.932,
+        "max_occ_hot_overshoot_k": 0.043,
+        "plant_on_rate": 0.0,
+        "plant_switches": 0,
+        "ahu_on_rate": 0.344618,
+        "ahu_switches": 48,
+        "inference_mean_ms": 4.33,
+        "inference_p95_ms": 6.27,
+        "inference_max_ms": 18.939,
+        "wall_clock_runtime_s": 230.44,
+        "peak_ram_mb": 458.41,
+        "timestamp_utc": "2026-12-10T07:24:09.711624+00:00",
+        "policy_source_sha256": "32b699332f5cc4c51dee58b0a6efe57fcc056cfbed7b446de7f1041c77b677d2",
+        "simulator_fingerprint": "3efd0834e98e744293f927d8edeb8eda252e81f872b1ece4e7f269570639d40c",
+        "splits_manifest_sha256": "ef3398b049ecb55f50c80a7876a81a00221f34b72b462abe7e2f695a37cbb99b"
+      },
+      "building_train_7/atlanta_8": {
+        "policy_id": "ml_bc_v1",
+        "building": "building_train_7",
+        "weather": "atlanta_8",
+        "climate": "transitional",
+        "scenario_key": "building_train_7/atlanta_8",
+        "num_ahus": 4,
+        "num_zones": 36,
+        "episode_steps": 2016,
+        "occupancy_seed": 17321,
+        "random_seed": 42,
+        "benchmark_score": 0.02279674,
+        "total_reward": -45.958229,
+        "comfort_loss": 0.01336915,
+        "energy_cost": 0.00337013,
+        "carbon_cost": 0.00605747,
+        "invalid_actions": 0,
+        "occupied_steps": 777,
+        "comfort_mode_steps": 780,
+        "occupied_comfort_violation_steps": 736,
+        "occupied_comfort_violation_rate": 0.947233,
+        "cold_violation_zone_steps": 15086,
+        "hot_violation_zone_steps": 1119,
+        "occ_cold_violation_zone_steps": 9020,
+        "occ_hot_violation_zone_steps": 1119,
+        "max_cold_undershoot_k": 4.656,
+        "max_hot_overshoot_k": 2.341,
+        "max_occ_cold_undershoot_k": 4.656,
+        "max_occ_hot_overshoot_k": 2.341,
+        "plant_on_rate": 0.420139,
+        "plant_switches": 10,
+        "ahu_on_rate": 0.419271,
+        "ahu_switches": 40,
+        "inference_mean_ms": 3.741,
+        "inference_p95_ms": 7.868,
+        "inference_max_ms": 25.171,
+        "wall_clock_runtime_s": 205.79,
+        "peak_ram_mb": 458.41,
+        "timestamp_utc": "2026-12-10T07:27:35.502259+00:00",
+        "policy_source_sha256": "32b699332f5cc4c51dee58b0a6efe57fcc056cfbed7b446de7f1041c77b677d2",
+        "simulator_fingerprint": "3efd0834e98e744293f927d8edeb8eda252e81f872b1ece4e7f269570639d40c",
+        "splits_manifest_sha256": "ef3398b049ecb55f50c80a7876a81a00221f34b72b462abe7e2f695a37cbb99b"
+      }
+    },
+    "frozen_baselines_comparison": {
+      "pid_water": {
+        "mean_benchmark_score": 0.07578583,
+        "mean_comfort_loss": 0.04510531,
+        "mean_energy_cost": 0.01759517,
+        "mean_carbon_cost": 0.01308534,
+        "mean_policy_inference_ms": 0.472,
+        "per_scenario_score": {
+          "building_train_8/fairbanks_8": 0.08021155,
+          "building_train_8/phoenix_4": 0.14178552,
+          "building_train_7/singapore_6": 0.03050755,
+          "building_train_7/atlanta_8": 0.05063869
+        }
+      },
+      "v_7": {
+        "mean_benchmark_score": 0.00794016,
+        "mean_comfort_loss": 8.615e-05,
+        "mean_energy_cost": 0.00391493,
+        "mean_carbon_cost": 0.00393908,
+        "mean_policy_inference_ms": 6.22,
+        "per_scenario_score": {
+          "building_train_8/fairbanks_8": 0.01365256,
+          "building_train_8/phoenix_4": 0.00875067,
+          "building_train_7/singapore_6": 0.0047198,
+          "building_train_7/atlanta_8": 0.00463759
+        }
+      },
+      "v_9": {
+        "mean_benchmark_score": 0.00793339,
+        "mean_comfort_loss": 8.669e-05,
+        "mean_energy_cost": 0.00391084,
+        "mean_carbon_cost": 0.00393586,
+        "mean_policy_inference_ms": 5.774,
+        "per_scenario_score": {
+          "building_train_8/fairbanks_8": 0.01365142,
+          "building_train_8/phoenix_4": 0.00874931,
+          "building_train_7/singapore_6": 0.00471963,
+          "building_train_7/atlanta_8": 0.00461318
+        }
+      },
+      "v_10": {
+        "mean_benchmark_score": 0.00793339,
+        "mean_comfort_loss": 8.669e-05,
+        "mean_energy_cost": 0.00391084,
+        "mean_carbon_cost": 0.00393586,
+        "mean_policy_inference_ms": 5.186,
+        "per_scenario_score": {
+          "building_train_8/fairbanks_8": 0.01365142,
+          "building_train_8/phoenix_4": 0.00874931,
+          "building_train_7/singapore_6": 0.00471963,
+          "building_train_7/atlanta_8": 0.00461318
+        }
+      }
+    }
+  },
+  "fairbanks_failure_analysis": {
+    "window_576_2d": {
+      "ml_bc_v1": {
+        "steps": 576,
+        "mean_score": 0.028055,
+        "comfort_loss": 0.012539,
+        "energy_cost": 0.004075,
+        "carbon_cost": 0.011442,
+        "occ_comfort_loss_mean": 0.039754,
+        "unocc_comfort_loss_mean": 0.00243,
+        "plant_on_rate": 0.3351,
+        "ahu_on_rate": 0.3322,
+        "first_occ_step": 289,
+        "first_mon_plant_on_step": 266,
+        "first_mon_ahu_on_step": 266,
+        "mon_prewarm_lead_steps": 23,
+        "mon_recovery_steps_to_minus_0.5K": 25,
+        "occ_min_zone_heat_margin_k_worst": -5.365,
+        "occ_mean_zone_heat_margin_k": 1.336,
+        "occ_max_zone_cool_margin_k_worst": 1.688,
+        "plant_w_cmd_mean_when_on": 0.7615,
+        "ahu_sat_cmd_mean_when_on": 0.9648,
+        "zone_reheat_cmd_mean_when_occ": -0.3212,
+        "zone_damper_cmd_mean_when_occ": -0.099
+      },
+      "v_9": {
+        "steps": 576,
+        "mean_score": 0.009007,
+        "comfort_loss": 0.000243,
+        "energy_cost": 0.002265,
+        "carbon_cost": 0.006499,
+        "occ_comfort_loss_mean": 0.0005,
+        "unocc_comfort_loss_mean": 0.000148,
+        "plant_on_rate": 0.2951,
+        "ahu_on_rate": 0.2951,
+        "first_occ_step": 289,
+        "first_mon_plant_on_step": 277,
+        "first_mon_ahu_on_step": 277,
+        "mon_prewarm_lead_steps": 12,
+        "mon_recovery_steps_to_minus_0.5K": 1,
+        "occ_min_zone_heat_margin_k_worst": -0.791,
+        "occ_mean_zone_heat_margin_k": 0.263,
+        "occ_max_zone_cool_margin_k_worst": -0.062,
+        "plant_w_cmd_mean_when_on": -0.0828,
+        "ahu_sat_cmd_mean_when_on": 0.8137,
+        "zone_reheat_cmd_mean_when_occ": -0.3958,
+        "zone_damper_cmd_mean_when_occ": -0.6536
+      }
+    },
+    "window_2016_7d": {
+      "ml_bc_v1": {
+        "steps": 2016,
+        "mean_score": 0.041633,
+        "comfort_loss": 0.014716,
+        "energy_cost": 0.007029,
+        "carbon_cost": 0.019888,
+        "occ_comfort_loss_mean": 0.034357,
+        "unocc_comfort_loss_mean": 0.002321,
+        "plant_on_rate": 0.4474,
+        "ahu_on_rate": 0.4444,
+        "first_occ_step": 289,
+        "first_mon_plant_on_step": 266,
+        "first_mon_ahu_on_step": 266,
+        "mon_prewarm_lead_steps": 23,
+        "mon_recovery_steps_to_minus_0.5K": 25,
+        "occ_min_zone_heat_margin_k_worst": -7.94,
+        "occ_mean_zone_heat_margin_k": 1.211,
+        "occ_max_zone_cool_margin_k_worst": 1.688,
+        "plant_w_cmd_mean_when_on": 0.7731,
+        "ahu_sat_cmd_mean_when_on": 0.799,
+        "zone_reheat_cmd_mean_when_occ": -0.0838,
+        "zone_damper_cmd_mean_when_occ": 0.1334
+      },
+      "v_9": {
+        "steps": 2016,
+        "mean_score": 0.013651,
+        "comfort_loss": 0.000168,
+        "energy_cost": 0.003442,
+        "carbon_cost": 0.010041,
+        "occ_comfort_loss_mean": 0.000227,
+        "unocc_comfort_loss_mean": 0.000131,
+        "plant_on_rate": 0.4048,
+        "ahu_on_rate": 0.4038,
+        "first_occ_step": 289,
+        "first_mon_plant_on_step": 277,
+        "first_mon_ahu_on_step": 277,
+        "mon_prewarm_lead_steps": 12,
+        "mon_recovery_steps_to_minus_0.5K": 1,
+        "occ_min_zone_heat_margin_k_worst": -1.888,
+        "occ_mean_zone_heat_margin_k": 0.315,
+        "occ_max_zone_cool_margin_k_worst": -0.043,
+        "plant_w_cmd_mean_when_on": 0.1749,
+        "ahu_sat_cmd_mean_when_on": 0.5217,
+        "zone_reheat_cmd_mean_when_occ": -0.3885,
+        "zone_damper_cmd_mean_when_occ": -0.6181
+      }
+    },
+    "open_loop_ml_on_v9_trajectory_2016": {
+      "steps": 2016,
+      "plant_disc_agreement_on_v9_states": 0.9866,
+      "plant_v9_on_rate": 0.4048,
+      "plant_ml_shadow_on_rate": 0.4182,
+      "plant_fn_rate_when_v9_on": 0.0,
+      "plant_fp_rate_when_v9_off": 0.0225,
+      "ahu_disc_frac_mae_on_v9_states": 0.0126,
+      "plant_w_cmd_mae_when_v9_on": 0.182,
+      "zone_reheat_mean_mae_when_occ": 0.0685,
+      "zone_damper_mean_mae_when_occ": 0.1826
+    }
+  },
+  "validation_set_stage2_decision": {
+    "status": "STOPPED_AT_FAST_DEV_GATE",
+    "reason": "Severe closed-loop comfort failure observed on Fast Dev 4x2016 (occupied comfort violation rate 92.4%-98.7%, cold undershoot -4.66K to -7.94K including -7.15K in Phoenix and -6.93K in Singapore, mean comfort_loss 0.0715 vs v_9 0.000087 and pid_water 0.0451). Per Task 2.2 Section G, expanded 6-episode validation_set evaluation was halted cleanly."
+  },
+  "submission_readiness_gate": {
+    "technically_valid_submission": true,
+    "experimental_candidate": true,
+    "ready_for_trial_submission": false,
+    "competitive_model": false,
+    "best_overall_model": false,
+    "verdict": "NOT_READY_FOR_TRIAL_SUBMISSION",
+    "blocking_criterion": "Criterion 10 (no unresolved severe blocker): closed-loop comfort failure (-7K overcooling in hot climates & -7.94K cold undershoot in Fairbanks; mean Fast Dev 0.090993 worse than pid_water 0.075786)."
+  }
+}

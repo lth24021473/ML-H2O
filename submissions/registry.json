@@ -15,8 +15,8 @@
     },
     "best_ml": {
       "policy_id": null,
-      "candidate": null,
-      "reason": "No standalone Machine Learning policy implemented yet."
+      "candidate": "ml_bc_v1",
+      "reason": "First standalone DeepSets Behavior Cloning policy (ml_bc_v1); pending complete 30-scenario x 8640-step benchmark before assigning Best."
     },
     "best_rl": {
       "policy_id": null,
@@ -465,6 +465,43 @@
         "kaggle_public_lb": null
       },
       "source_sha256_crlf": "b8815bcf8f5226f880461246d0892343d2d97885ed15bd62d33ccc52449eaff5"
+    },
+    {
+      "id": "ml_bc_v1",
+      "path": "submissions/machine_learning/imitation_learning/ml_bc_v1.py",
+      "category": "machine_learning",
+      "method": "Scale-free Hierarchical DeepSets Behavior Cloning (pure-NumPy standalone, zero Physics Controller)",
+      "parent": null,
+      "key_changes": "First standalone ML policy trained via supervised Behavior Cloning on train_bc_v9_7d (frozen V9 expert, 30,240 train / 10,080 internal_val transitions, Feature Contract v3), exported to embedded float32 NumPy weights (78,377 params).",
+      "ml_weights": {
+        "parameter_count": 78377,
+        "dtype": "float32",
+        "embedded_format": "zlib_base64_in_source",
+        "canonical_weights_sha256": "021a945949bb74978c2a0a145b88bbb6c40d5ebfca6c371878495f7f5cd87883",
+        "source_checkpoint_sha256": "5082bc998a656c363d0f3ef90c9cf4a5093e2e85faf390c6ff68e65993cab50e",
+        "source_epoch": 4
+      },
+      "tuning_env_var": null,
+      "source_sha256": "32b699332f5cc4c51dee58b0a6efe57fcc056cfbed7b446de7f1041c77b677d2",
+      "source_commit": "244ed894bed0d4c8f1d945bb5be205ff39bc8832",
+      "status": "Experimental",
+      "benchmark_evidence": {
+        "internal_val_b4_loss": 0.176197,
+        "fast_dev_4x2016": {
+          "mean_benchmark_score": 0.09099349,
+          "mean_comfort_loss": 0.0714635,
+          "mean_energy_cost": 0.01107175,
+          "mean_carbon_cost": 0.00845775,
+          "invalid_actions": 0,
+          "mean_inference_ms": 4.12,
+          "evidence_file": "ml_rl/eval/evidence/task22_ml_bc_v1_export_and_eval.json"
+        },
+        "validation_10x2016": null,
+        "validation_10x2016_note": "Stopped at Fast Dev gate due to closed-loop comfort failure (-6.9K to -7.9K cold undershoot/overcooling).",
+        "readiness_verdict": "NOT_READY_FOR_TRIAL_SUBMISSION",
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
     }
   ]
 }

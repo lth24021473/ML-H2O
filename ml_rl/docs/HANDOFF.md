@@ -10,13 +10,16 @@
 - **Repository:** `https://github.com/lth24021473/ML-H2O` (thư mục cục bộ: `D:\SmartBuildings\ML-H2O`)
 - **Branch:** `ML_RL`, remote `origin/ML_RL`.
 - **Checkpoint tiếp quản từ Codex:** `9ed5cea70c606396e3bdd38ef90b9d3b8ebb27a0` (Task 1.1 hoàn tất, đã xác minh validator PASS & occupancy parity).
-- **Task hoàn thành gần nhất:** **Task 2.1 — Train DeepSets Behavior Cloning (`ml_bc_v1`)**. Đã sửa công thức chuẩn hóa loss theo `valid_count` (`b954dab`), cài `torch==2.6.0+cpu`, triển khai `model_bc_v1.py`, `losses_torch.py`, `train_bc.py`, `inference_torch.py`, chạy pilot 2 epoch & huấn luyện chính thức `ml_bc_v1_train_seed42` (early stop epoch 12, `best_epoch=4`, `best_val_loss=0.176197`, Peak RAM `444.07 MB`), kiểm chứng smoke closed-loop trên 2 tòa nhà chưa thấy, xuất evidence tại `ml_rl/eval/evidence/task21_ml_bc_v1_training.json`, tổng **108/108 tests PASS**. Dừng để người dùng review trước **Task 2.2**.
+- **Task hoàn thành gần nhất:** **Task 2.2 — NumPy Export, Closed-Loop Benchmark & First ML Submission**. Đã xuất `ml_bc_v1` sang thuần NumPy (`parity <= 2.86e-6`), đóng gói single-file tự chứa `submissions/machine_learning/imitation_learning/ml_bc_v1.py` (`32b69933...`, pass cách ly `python -I`), đăng ký `registry.json` (`Experimental`), chạy switching diagnostics (`b4`), Fast Dev 4×2016 (`0.090993`, 0 invalid actions) & Fairbanks failure analysis vs `v_9`. Do phát hiện lỗi comfort vòng kín nghiêm trọng (`-6.93K..-7.94K` quá lạnh), dừng 6 kịch bản `validation_set` còn lại và đánh nhãn **`NOT_READY_FOR_TRIAL_SUBMISSION`** (tuy *technically valid*). Evidence: `ml_rl/eval/evidence/task22_ml_bc_v1_export_and_eval.json`, tổng **114/114 tests PASS**. Dừng chờ review trước **Task 3.1**.
 - **Tiến trình nền:** Không có.
-- **Provenance Dataset, Split & Checkpoints:**
+- **Provenance Dataset, Split, Checkpoints & Submission:**
   - Dataset `train_bc_v9_7d` (`results/ml_rl_datasets/train_bc_v9_7d/`): 20/20 episodes, 40.320 transitions, contract v3 (`8b5d72b7...`), manifest SHA-256 `28133a72235cdc3a9f9c79b7e9e1f1c880a12e9d2c21790addbd0c8f889ca788`.
   - Split manifest: `split_manifest_sha256 = 68051e574204f42a20fde8be033d04764107afa156cd4eab7487944a7f601552`, `train = {b1, b2, b5}` (30.240), `internal_val = {b4}` (10.080), `plant_pos_weight = 6.269231`, `ahu_pos_weight = 1.638151`.
   - Checkpoints `ml_bc_v1_train_seed42`: `best_val.pt` (`SHA-256: 5082bc998a656c363d0f3ef90c9cf4a5093e2e85faf390c6ff68e65993cab50e`, epoch 4), `last.pt` (`SHA-256: 87455f25e017d0d5d4e6f2a63023d0ee6cfb1fff0d3ec1833354b1b4766e1e19`, epoch 12).
+  - Standalone Submission: `submissions/machine_learning/imitation_learning/ml_bc_v1.py` (`source_sha256 = 32b699332f5cc4c51dee58b0a6efe57fcc056cfbed7b446de7f1041c77b677d2`, `canonical_weights_sha256 = 021a945949bb74978c2a0a145b88bbb6c40d5ebfca6c371878495f7f5cd87883`).
 - **Dữ liệu & Run local hiện có trong `results/` (`.gitignore`d, không đẩy lên Git):**
+  - `results/ml_rl_exports/ml_bc_v1/` — Exported `ml_bc_v1_weights.npz` + `export_metadata.json`.
+  - `results/ml_rl_experiments/task22_ml_bc_v1_eval/` — Fast Dev 4×2016 results & Fairbanks trace vs `v_9`.
   - `results/ml_rl_runs/ml_bc_v1_train_seed42/` — Official BC run (12 epochs, `best_val.pt`, `last.pt`, `metrics_history.jsonl`, `training_summary.json`).
   - `results/ml_rl_runs/ml_bc_v1_pilot_2ep/` — Pilot 2-epoch run.
   - `results/ml_rl_datasets/train_bc_v9_7d/` — 20/20 official expert episodes + `bc_split_manifest.json`.
@@ -27,12 +30,11 @@
 
 ## 2. Phạm vi đã phê duyệt và bước sau
 
-1. **Task 1.1, Task 1.2 & Task 2.1:** Đã hoàn thành và nghiệm thu.
-2. **Task 2.2 — Export NumPy, Benchmark & First ML Submission *(Bước tiếp theo — chờ phê duyệt)*:**
-   - Xuất `best_val.pt` sang trọng số thuần NumPy (~306 KB `.npz`) và kiểm chứng parity `< 1e-5` với PyTorch `DeepSetsBCV1`.
-   - Khảo sát calibration ngưỡng discrete (baseline `0.5` vs ngưỡng tối ưu trên `internal_val` `b4` nếu có lợi — không đụng `strict_final_ood`) để cải thiện switching/comfort.
-   - Chạy benchmark closed-loop 1-worker trên `fast_dev` (4×2016) và `validation_set` (10×2016 hoặc theo phê duyệt) so với frozen baselines (`pid_water`, `v_7`, `v_9`).
-   - Đóng gói submission ML độc lập đầu tiên trong `submissions/machine_learning/imitation_learning/` và đăng ký vào `submissions/registry.json` (kèm kiểm tra guard occupancy Kaggle).
+1. **Task 1.1, Task 1.2, Task 2.1 & Task 2.2:** Đã hoàn thành và nghiệm thu.
+2. **Task 3.1 — Khắc phục lỗi Closed-Loop Comfort (`ml_bc_v2`) *(Bước tiếp theo — chờ phê duyệt)*:**
+   - Cân bằng lại tỷ lệ loss continuous vs discrete (hiện discrete loss ~0.17 lấn át continuous loss ~0.007 gấp ~25× khiến early stopping dừng sớm ở epoch 4).
+   - Thu thập thêm dữ liệu phục hồi / DAgger có kiểm soát (từ trạng thái lệch của `ml_bc_v1` gắn nhãn chuyên gia `v_9` chỉ trên `training_set`, tuyệt đối không đụng `fast_dev`/`validation_set`/`strict_final_ood`) để loại bỏ covariate shift gây quá lạnh `-7K`.
+   - Kiểm chứng ngưỡng discrete hiệu chỉnh trên `internal_val` (`b4`) và benchmark lại Fast Dev 4×2016 + `validation_set` 10×2016 để đạt `READY_FOR_TRIAL_SUBMISSION`.
 
 ---
 

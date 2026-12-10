@@ -1,6 +1,6 @@
 # Tiến độ thực hiện (`ml_rl/` — Branch `ML_RL`)
 
-Cập nhật lần cuối: `2026-12-10` | Branch: `ML_RL` | Kết quả gần nhất: **108/108 PASS** (`48 tools/` + `60 ml_rl/tests/`).
+Cập nhật lần cuối: `2026-12-10` | Branch: `ML_RL` | Kết quả gần nhất: **114/114 PASS** (`48 tools/` + `66 ml_rl/tests/`).
 
 ---
 
@@ -17,7 +17,8 @@ Cập nhật lần cuối: `2026-12-10` | Branch: `ML_RL` | Kết quả gần nh
 | **Task 0.4** | Xây dựng `ml_rl/data/`: `schema.py`, `storage.py` (zero-pickle NPZ + atomic write + SHA-256), `collector.py` (teacher governance + controlled exploration + dynamic RAM guard + resume), `validator.py`, `dataset.py` (streaming padded & graph collators) & chạy Pilot 5×288 | `b4f05dc` | **92/92 PASS** |
 | **Task 1.1** | Thu thập và kiểm chứng `train_bc_v9_7d`, frozen V9, 20×2.016 bước | `9d1bf19`, `7c3b7f3`, `9ed5cea`; evidence tại `ml_rl/eval/evidence/task11_train_bc_v9_7d.json` | **95/95 PASS; dataset validator PASS** |
 | **Task 1.2** | Grouped building split (`val=b4`, 4-fold LOBO), lazy `BCDataLoader`, class-weighted + active-masked Huber loss, streaming metrics, đặc tả `ml_bc_v1` (78.377 params) & kiểm chứng occupancy parity | `4a4acb9`, `b954dab`; evidence tại `ml_rl/eval/evidence/task12_bc_training_prep.json` | **101/101 PASS** |
-| **Task 2.1** | Sửa chuẩn hóa loss theo `valid_count` (`b954dab`), cài `torch==2.6.0+cpu`, triển khai & huấn luyện `ml_bc_v1` (`ml_bc_v1_train_seed42`, 78.377 params, early stop ep 12, `best_epoch=4`, `val_loss=0.176197`), smoke closed-loop 2 tòa nhà chưa thấy | Commit Task 2.1; evidence tại `ml_rl/eval/evidence/task21_ml_bc_v1_training.json` | **108/108 PASS** |
+| **Task 2.1** | Sửa chuẩn hóa loss theo `valid_count` (`b954dab`), cài `torch==2.6.0+cpu`, triển khai & huấn luyện `ml_bc_v1` (`ml_bc_v1_train_seed42`, 78.377 params, early stop ep 12, `best_epoch=4`, `val_loss=0.176197`), smoke closed-loop 2 tòa nhà chưa thấy | `b954dab`, `244ed89`; evidence tại `ml_rl/eval/evidence/task21_ml_bc_v1_training.json` | **108/108 PASS** |
+| **Task 2.2** | Xuất thuần NumPy (`parity <= 2.86e-6`), đóng gói `submissions/machine_learning/imitation_learning/ml_bc_v1.py`, switching diagnostics (`b4`), Fast Dev 4×2016 (`0.090993`, dừng `validation_set` do comfort blocker), Fairbanks analysis vs `v_9`, đăng ký `registry.json` (`Experimental`, `NOT_READY_FOR_TRIAL_SUBMISSION`) | Commit Task 2.2; evidence tại `ml_rl/eval/evidence/task22_ml_bc_v1_export_and_eval.json` | **114/114 PASS** |
 
 ---
 
@@ -83,3 +84,12 @@ Nguồn evidence: `ml_rl/eval/evidence/task04_pilot_dataset_evidence.json` (dữ
 - **Checkpoint local (`.gitignore`d):** `results/ml_rl_runs/ml_bc_v1_train_seed42/checkpoints/best_val.pt` (`SHA-256: 5082bc99...`) và `last.pt` (`SHA-256: 87455f25...`).
 - **Closed-loop smoke (2 ngày = 576 bước gồm Thứ Hai hoạt động, chỉ để kiểm tra ổn định — không phải benchmark chính thức):** `building_train_8/fairbanks_8` (`K=3, V=30`, `occ=156`, `plant_on=33.5%`, `ahu_on=33.2%`, `invalid=0`, `12.50 ms/step`) và `building_train_7/singapore_6` (`K=4, V=36`, `plant_on=0.0%`, `ahu_on=11.3%`, `invalid=0`, `12.47 ms/step`).
 - **Bàn giao:** Dừng tại cuối Task 2.1 để người dùng review trước **Task 2.2 — Export NumPy, Benchmark Fast Dev/Validation & First ML Submission**.
+
+## 8. Nghiệm thu Task 2.2 (NumPy Export, Closed-Loop Benchmark & First ML Submission)
+
+- **NumPy Export & Parity:** Xuất `best_val.pt` (`5082bc99...`, ep 4) sang float32 thuần NumPy (`ml_rl/export/numpy_bc_v1.py`, `canonical_weights_sha256 = 021a9459...`). Parity trên 1.280 mẫu thực tế `train_bc_v9_7d`: max abs diff `2.86e-6 <= 1e-5` trên toàn bộ 5 head, đồng nhất discrete `100.0%` (`1.280/1.280` Plant, `5.120/5.120` AHU); 12-step simulator parity trên `evaluate.create_building_meta_data` khớp `<= 1e-5`.
+- **Single-File Submission:** Đóng gói tự chứa `submissions/machine_learning/imitation_learning/ml_bc_v1.py` (`480.913` bytes, `source_sha256 = 32b69933...`), pass kiểm tra cách ly `python -I` (0 `torch`, 0 `ml_rl`, 0 file ngoài), đăng ký `submissions/registry.json` (`category = machine_learning`, `status = Experimental`, `best_ml.policy_id = null`). Tốc độ forward thuần NumPy `0.45–4.10 ms/step`, kiểm tra 8.640 bước trên tòa nhà 85 zone có biến thiên RAM `+0.07 MB` (không leak).
+- **Switching Diagnostics (`internal_val` `b4`):** Không phải persistence mù (tỷ lệ lật phản thực `prev_action` chỉ `1.99%` Plant / `1.26%` AHU), phát hiện tức thời `60.9%` Plant / `51.3%` AHU OFF→ON (`p90_lag = 1 bước`), nhưng trễ chiều ON→OFF (`0.0%` / `0.2%` tức thời) do dịch xác suất từ `pos_weight`.
+- **Fast Dev 4×2016 (`ml_bc_v1.py`, 0 invalid actions, inference `4.12 ms/step`, Peak RAM `458.4 MB`):** `mean_score = 0.090993` (`C = 0.071464`, `E = 0.011072`, `G = 0.008458`) — thắng `pid_water` ở Fairbanks (`0.0416` vs `0.0802`) và Atlanta (`0.0228` vs `0.0506`), nhưng **thất bại comfort nặng** ở Phoenix (`0.1837`, quá lạnh `-7.15K`) và Singapore (`0.1159`, quá lạnh `-6.93K`), tỷ lệ vi phạm comfort khi có người `92.4%–98.7%`.
+- **Fairbanks Root Cause vs Frozen `v_9`:** Open-loop trên trạng thái của `v_9`, `ml_bc_v1` đạt đồng thuận Plant `98.66%` (`0%` FN) và `zone_damper MAE = 0.183`, nhưng khi chạy vòng kín `zone_damper` trôi `+0.75` (`-0.618 -> +0.133`), đẩy vùng lạnh nhất xuống `-7.94K` (compounding error / covariate shift + continuous loss bị discrete loss lấn át ~25×).
+- **Readiness Gate & Validation Stage 2:** Dừng 6 kịch bản `validation_set` còn lại theo Mục G; kết luận **Technically Valid & Experimental, `NOT_READY_FOR_TRIAL_SUBMISSION`** cho đến khi khắc phục lỗi comfort vòng kín ở Task 3.1.

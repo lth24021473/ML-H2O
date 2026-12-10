@@ -30,7 +30,7 @@ from submissions.registry import (
 class RegistryValidationTests(unittest.TestCase):
     def test_live_registry_hashes_and_historical_ids(self):
         hashes = verify_registry_hashes()
-        expected_canonical = {f"v_{i}" for i in range(1, 11)} | {
+        expected_historical = {f"v_{i}" for i in range(1, 11)} | {
             "v_8_mixing",
             "v_9_bank",
             "v_9_model",
@@ -40,8 +40,10 @@ class RegistryValidationTests(unittest.TestCase):
             "v_9_temper",
             "v_9_water",
         }
+        expected_canonical = expected_historical | {"ml_bc_v1"}
         self.assertEqual(set(hashes.keys()), expected_canonical)
         self.assertEqual(set(list_policy_ids()), expected_canonical)
+        self.assertTrue(expected_historical.issubset(set(hashes.keys())))
 
         # Verify V8-ML and V8-mixing are distinct policies with distinct files & hashes
         self.assertNotEqual(resolve_policy_path("v_8"), resolve_policy_path("v_8_mixing"))
