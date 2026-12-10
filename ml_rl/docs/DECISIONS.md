@@ -58,3 +58,12 @@ Tài liệu ghi lại các quyết định kiến trúc/khoa học cốt lõi v�
 ## D-12: Grouped Building Split (`val = building_train_4`), Building-Size Invariant Loss & Kiến trúc `ml_bc_v1` (Task 1.2)
 - **Quyết định:** Chia nội bộ theo tòa nhà (`train = {b1, b2, b5}` 30.240 transitions, `internal_val = {b4}` 10.080 transitions; kèm 4-fold LOBO manifest); tuyệt đối không chia ngẫu nhiên theo transition. Tính class weights duy nhất trên `train` (`plant_pos_weight = 6.269`, `ahu_pos_weight = 1.638`). Chuẩn hóa loss theo trung bình nút hợp lệ **trên từng mẫu** trước khi trung bình theo batch để tòa nhà 85 zone không lấn át tòa nhà 39 zone; giữ `inactive_weight = 0.10` (active = `1.0`) với Huber $\delta = 0.25$.
 - **Lý do:** Giữ `{b1, b2, b5}` trong `train` đảm bảo phủ đủ cả 4 khí hậu (chỉ `b1` và `b2` có `hot_dry`) và toàn dải quy mô (`39..85` zone), trong khi `b4` (`54` zone, 6 AHU) kiểm tra zero-shot imitation trên tòa nhà chưa thấy. Kiến trúc Hierarchical DeepSets `ml_bc_v1` gọn nhẹ (**78.377** tham số, ~306 KB fp32) giúp train nhanh trên PyTorch CPU và xuất trực tiếp sang suy luận thuần NumPy không gọi Physics Controller.
+
+## D-13: Chuẩn hóa Loss theo `valid_count`, dùng `F.huber_loss` & `torch==2.6.0+cpu` trên Windows (Task 2.1)
+- **Quyết định:**
+  1. Trong `_per_sample_masked_mean()` (cả NumPy `losses.py` và PyTorch `losses_torch.py`), chia tổng loss có trọng số cho **số phần tử hợp lệ (`valid_count`)** thay vì tổng trọng số `sum(eff_w)`.
+  2. Dùng `F.huber_loss(..., delta=0.25, reduction="none")` (không dùng `F.smooth_l1_loss` vốn lệch hệ số `1/delta` khi `delta != 1.0`).
+  3. Cài đặt **`torch==2.6.0+cpu`** từ index chính thức `https://download.pytorch.org/whl/cpu` (không CUDA, không torchvision/torchaudio).
+- **Lý do:**
+  1. Chia cho `sum(eff_w)` trước đây làm triệt tiêu hoàn toàn `inactive_weight = 0.10` khi cả mẫu đều OFF (đặc biệt trên `plant_continuous`). Chuẩn hóa theo `valid_count` bảo toàn chính xác tỷ lệ gradient `0.10x` cho mẫu OFF đồng thời giữ padding bằng `0.0` và bất biến kích thước tòa nhà.
+  2. Bản mới nhất `torch==2.15.0+cpu` bị Windows Smart App Control chặn `torch_python.dll` (`WinError 4551`) do chưa có danh tiếng đám mây Microsoft, trong khi `torch==2.6.0+cpu` vượt kiểm duyệt sạch trong sandbox mà không cần tắt chính sách bảo mật Windows hay thay đổi bất kỳ dependency nào của simulator.

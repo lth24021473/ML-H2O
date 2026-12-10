@@ -1,6 +1,6 @@
 # Tiến độ thực hiện (`ml_rl/` — Branch `ML_RL`)
 
-Cập nhật lần cuối: `2026-12-10` | Branch: `ML_RL` | Kết quả gần nhất: **101/101 PASS** (`48 tools/` + `53 ml_rl/tests/`).
+Cập nhật lần cuối: `2026-12-10` | Branch: `ML_RL` | Kết quả gần nhất: **108/108 PASS** (`48 tools/` + `60 ml_rl/tests/`).
 
 ---
 
@@ -16,7 +16,8 @@ Cập nhật lần cuối: `2026-12-10` | Branch: `ML_RL` | Kết quả gần nh
 | **Review 0.3** | Chặn `recreate_env=False` khi đổi seed hoặc sau khi `step()`, khóa `strict_final_ood` theo nội dung `config_dir`, bảo vệ thứ tự số AHU khi fallback, thêm `feature_contract_sha256()` | `9ae8675` | 78/78 PASS |
 | **Task 0.4** | Xây dựng `ml_rl/data/`: `schema.py`, `storage.py` (zero-pickle NPZ + atomic write + SHA-256), `collector.py` (teacher governance + controlled exploration + dynamic RAM guard + resume), `validator.py`, `dataset.py` (streaming padded & graph collators) & chạy Pilot 5×288 | `b4f05dc` | **92/92 PASS** |
 | **Task 1.1** | Thu thập và kiểm chứng `train_bc_v9_7d`, frozen V9, 20×2.016 bước | `9d1bf19`, `7c3b7f3`, `9ed5cea`; evidence tại `ml_rl/eval/evidence/task11_train_bc_v9_7d.json` | **95/95 PASS; dataset validator PASS** |
-| **Task 1.2** | Grouped building split (`val=b4`, 4-fold LOBO), lazy `BCDataLoader`, class-weighted + active-masked Huber loss, streaming metrics, đặc tả `ml_bc_v1` (78.377 params) & kiểm chứng occupancy parity | Commit Task 1.2; evidence tại `ml_rl/eval/evidence/task12_bc_training_prep.json` | **101/101 PASS** |
+| **Task 1.2** | Grouped building split (`val=b4`, 4-fold LOBO), lazy `BCDataLoader`, class-weighted + active-masked Huber loss, streaming metrics, đặc tả `ml_bc_v1` (78.377 params) & kiểm chứng occupancy parity | `4a4acb9`, `b954dab`; evidence tại `ml_rl/eval/evidence/task12_bc_training_prep.json` | **101/101 PASS** |
+| **Task 2.1** | Sửa chuẩn hóa loss theo `valid_count` (`b954dab`), cài `torch==2.6.0+cpu`, triển khai & huấn luyện `ml_bc_v1` (`ml_bc_v1_train_seed42`, 78.377 params, early stop ep 12, `best_epoch=4`, `val_loss=0.176197`), smoke closed-loop 2 tòa nhà chưa thấy | Commit Task 2.1; evidence tại `ml_rl/eval/evidence/task21_ml_bc_v1_training.json` | **108/108 PASS** |
 
 ---
 
@@ -73,3 +74,12 @@ Nguồn evidence: `ml_rl/eval/evidence/task04_pilot_dataset_evidence.json` (dữ
 - **Class weights (chỉ tính từ `train`):** `plant_pos_weight = 6.269231` (ON 13,76%), `ahu_pos_weight = 1.638151` (ON 37,91%); hoạt động continuous: `plant 13,76%`, `ahu 37,91%`, `zone_damper 37,90%`, `zone_reheat 13,47%`.
 - **Hiệu năng `BCDataLoader` streaming (`batch_size=64`, `episode_window_size=2`):** 1 epoch train (30.240 transitions) mất `5.76 s` (`5.247 transitions/s`), 1 epoch val + loss + metrics (10.080 transitions) mất `3.86 s`, RSS sau train `64.24 MB`, Peak RAM `133.69 MB`.
 - **Kiến trúc & cấu hình `ml_bc_v1`:** Hierarchical DeepSets gọn nhẹ **78.377 tham số (~306 KB fp32)** tại `ml_rl/configs/bc_v1_training.yaml` và `ml_rl/docs/BC_V1_ARCHITECTURE_AND_TRAINING_SPEC.md`; chưa cài PyTorch và chưa train. Dừng chờ phê duyệt **Task 2.1 — Train DeepSets Behavior Cloning bằng PyTorch CPU**.
+
+## 7. Nghiệm thu Task 2.1 (Train DeepSets Behavior Cloning `ml_bc_v1`)
+
+- **Sửa lỗi loss Task 1.2 (`b954dab`):** Sửa `_per_sample_masked_mean()` chia cho số phần tử hợp lệ (`valid_count`) thay vì tổng trọng số `sum(eff_w)`, bảo toàn chính xác tỷ lệ `inactive_weight/active_weight = 0.10` cả trên loss lẫn gradient PyTorch (`F.huber_loss` với `delta=0.25`, khớp NumPy reference < `1e-5`).
+- **Môi trường PyTorch CPU:** Cài `torch==2.6.0+cpu` từ index chính thức `https://download.pytorch.org/whl/cpu` (không CUDA, không làm đổi dependency simulator; tránh `WinError 4551` Smart App Control gặp trên `torch==2.15.0+cpu`).
+- **Huấn luyện chính thức (`ml_bc_v1_train_seed42`, 78.377 tham số):** Chạy 12/30 epochs (early stopping `patience=8`, Peak RAM `444.07 MB`), `best_epoch = 4`, `best_val_loss = 0.176197` (`train_loss = 0.108696 → 0.082035`). Tại `best_epoch=4` trên `building_train_4`: Plant `bal_acc=0.985`, `F1=0.953`, `pred_on=17.06%` vs `true_on=15.97%`; AHU `bal_acc=0.983`, `F1=0.976`, `pred_on=39.11%` vs `true_on=38.10%`; `zone_damper active_mae=0.0895`, `zone_reheat active_mae=0.0359`, `invalid_action_rate=0.0`.
+- **Checkpoint local (`.gitignore`d):** `results/ml_rl_runs/ml_bc_v1_train_seed42/checkpoints/best_val.pt` (`SHA-256: 5082bc99...`) và `last.pt` (`SHA-256: 87455f25...`).
+- **Closed-loop smoke (2 ngày = 576 bước gồm Thứ Hai hoạt động, chỉ để kiểm tra ổn định — không phải benchmark chính thức):** `building_train_8/fairbanks_8` (`K=3, V=30`, `occ=156`, `plant_on=33.5%`, `ahu_on=33.2%`, `invalid=0`, `12.50 ms/step`) và `building_train_7/singapore_6` (`K=4, V=36`, `plant_on=0.0%`, `ahu_on=11.3%`, `invalid=0`, `12.47 ms/step`).
+- **Bàn giao:** Dừng tại cuối Task 2.1 để người dùng review trước **Task 2.2 — Export NumPy, Benchmark Fast Dev/Validation & First ML Submission**.

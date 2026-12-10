@@ -1,0 +1,660 @@
+{
+  "schema_version": 1,
+  "task": "task21_train_deepsets_bc_ml_bc_v1",
+  "environment": {
+    "python_version": "3.12.10",
+    "torch_version": "2.6.0+cpu",
+    "cuda_available": false,
+    "torch_num_threads": 4,
+    "numpy_version": "2.0.2"
+  },
+  "loss_formula_fix": {
+    "commit": "b954dab",
+    "summary": "Normalized per-sample weighted continuous loss by valid (non-padded) element count instead of sum of weights, preserving active_weight=1.0 vs inactive_weight=0.10 ratio even when an entire sample is OFF (e.g. plant_continuous)."
+  },
+  "pilot_2ep": {
+    "run_id": "ml_bc_v1_pilot_2ep",
+    "epochs_completed": 2,
+    "best_epoch": 2,
+    "best_val_loss": 0.170142,
+    "total_wall_seconds": 185.575,
+    "peak_ram_mb": 431.18,
+    "epoch_curves": [
+      {
+        "epoch": 1,
+        "lr": 0.001,
+        "train_total_loss": 0.292024,
+        "val_total_loss": 0.518693,
+        "val_losses": {
+          "total_loss": 0.518693,
+          "plant_discrete_loss": 0.38597,
+          "ahu_discrete_loss": 0.115627,
+          "plant_continuous_loss": 0.001214,
+          "ahu_continuous_loss": 0.010906,
+          "zone_continuous_loss": 0.003318
+        },
+        "plant_bal_acc": 0.917443,
+        "plant_f1": 0.896757,
+        "ahu_bal_acc": 0.96565,
+        "ahu_f1": 0.953212,
+        "invalid_action_rate": 0.0,
+        "epoch_seconds": 93.069,
+        "peak_ram_mb": 413.23
+      },
+      {
+        "epoch": 2,
+        "lr": 0.000505,
+        "train_total_loss": 0.132679,
+        "val_total_loss": 0.170142,
+        "val_losses": {
+          "total_loss": 0.170142,
+          "plant_discrete_loss": 0.086964,
+          "ahu_discrete_loss": 0.074481,
+          "plant_continuous_loss": 0.001702,
+          "ahu_continuous_loss": 0.004068,
+          "zone_continuous_loss": 0.001951
+        },
+        "plant_bal_acc": 0.984126,
+        "plant_f1": 0.939617,
+        "ahu_bal_acc": 0.983614,
+        "ahu_f1": 0.976348,
+        "invalid_action_rate": 0.0,
+        "epoch_seconds": 91.91,
+        "peak_ram_mb": 431.18
+      }
+    ]
+  },
+  "official_run": {
+    "schema_version": 1,
+    "run_id": "ml_bc_v1_train_seed42",
+    "status": "completed",
+    "model_id": "ml_bc_v1",
+    "parameter_count": 78377,
+    "parameter_breakdown": {
+      "global_encoder": 5952,
+      "plant_encoder": 480,
+      "zone_encoder": 11776,
+      "ahu_encoder": 20096,
+      "plant_head": 14723,
+      "ahu_head": 10692,
+      "zone_head": 14658,
+      "total": 78377
+    },
+    "provenance": {
+      "dataset_id": "train_bc_v9_7d",
+      "dataset_manifest_sha256": "28133a72235cdc3a9f9c79b7e9e1f1c880a12e9d2c21790addbd0c8f889ca788",
+      "split_manifest_sha256": "68051e574204f42a20fde8be033d04764107afa156cd4eab7487944a7f601552",
+      "feature_contract_sha256": "8b5d72b7ac834a4fcef97a8d6ac008e36b6df56747a9034db9532bc2f1c14a35",
+      "model_config_sha256": "fcc649da7a3f48a5d42354937ef6b1071b201e61ba999faacf8c325b844367c1",
+      "training_config_sha256": "58fa87fe67ec2a54146eb0f4037bec5912b0aa28ddf7284bba9b5d8549462720",
+      "seed": 42,
+      "git_commit": "b954daba1a3e9a502bc1c9491a05f147f47e0557",
+      "torch_version": "2.6.0+cpu"
+    },
+    "training_config": {
+      "seed": 42,
+      "batch_size": 64,
+      "max_epochs": 30,
+      "learning_rate": 0.001,
+      "weight_decay": 0.0001,
+      "min_lr": 1e-05,
+      "grad_clip_norm": 1.0,
+      "early_stopping_patience": 8,
+      "episode_window_size": 2,
+      "loss_config": {
+        "plant_pos_weight": 6.269231,
+        "ahu_pos_weight": 1.638151,
+        "continuous_loss_type": "huber",
+        "huber_delta": 0.25,
+        "active_weight": 1.0,
+        "inactive_weight": 0.1,
+        "w_plant_discrete": 1.0,
+        "w_ahu_discrete": 1.0,
+        "w_plant_continuous": 1.0,
+        "w_ahu_continuous": 1.0,
+        "w_zone_continuous": 1.5
+      }
+    },
+    "primary_split": {
+      "train_buildings": [
+        "building_train_1",
+        "building_train_2",
+        "building_train_5"
+      ],
+      "val_buildings": [
+        "building_train_4"
+      ],
+      "train_episodes": 15,
+      "val_episodes": 5,
+      "train_transitions": 30240,
+      "val_transitions": 10080
+    },
+    "epochs_completed": 12,
+    "max_epochs": 30,
+    "stopped_early": true,
+    "best_epoch": 4,
+    "best_val_loss": 0.176197,
+    "best_val_losses": {
+      "total_loss": 0.176197,
+      "plant_discrete_loss": 0.095935,
+      "ahu_discrete_loss": 0.072576,
+      "plant_continuous_loss": 0.001269,
+      "ahu_continuous_loss": 0.003254,
+      "zone_continuous_loss": 0.002108
+    },
+    "best_val_metrics": {
+      "evaluation_note": "Offline imitation metrics only; never use offline loss/MAE alone to claim closed-loop HVAC control quality. Always validate closed-loop on fast_dev/validation_set.",
+      "discrete": {
+        "plant": {
+          "count": 10080,
+          "balanced_accuracy": 0.985006,
+          "precision": 0.922674,
+          "recall": 0.985714,
+          "f1": 0.953153,
+          "accuracy": 0.984524,
+          "pred_on_rate": 0.170635,
+          "true_on_rate": 0.159722
+        },
+        "ahu": {
+          "count": 60480,
+          "balanced_accuracy": 0.983308,
+          "precision": 0.963851,
+          "recall": 0.989453,
+          "f1": 0.976484,
+          "accuracy": 0.981845,
+          "pred_on_rate": 0.391071,
+          "true_on_rate": 0.380952
+        }
+      },
+      "transition_steps": {
+        "plant": {
+          "count": 92,
+          "balanced_accuracy": 0.304348,
+          "precision": 0.378378,
+          "recall": 0.608696,
+          "f1": 0.466667,
+          "accuracy": 0.304348,
+          "pred_on_rate": 0.804348,
+          "true_on_rate": 0.5
+        },
+        "ahu": {
+          "count": 998,
+          "balanced_accuracy": 0.257515,
+          "precision": 0.339523,
+          "recall": 0.513026,
+          "f1": 0.408619,
+          "accuracy": 0.257515,
+          "pred_on_rate": 0.755511,
+          "true_on_rate": 0.5
+        }
+      },
+      "continuous_heads": {
+        "plant_supply_water_temp": {
+          "count": 10080,
+          "mae": 0.027409,
+          "rmse": 0.098843,
+          "active_count": 1610,
+          "active_mae": 0.088126,
+          "active_rmse": 0.175677,
+          "inactive_mae": 0.015868
+        },
+        "plant_differential_pressure": {
+          "count": 10080,
+          "mae": 0.014491,
+          "rmse": 0.062446,
+          "active_count": 1610,
+          "active_mae": 0.060097,
+          "active_rmse": 0.143884,
+          "inactive_mae": 0.005822
+        },
+        "ahu_supply_air_temp": {
+          "count": 60480,
+          "mae": 0.059785,
+          "rmse": 0.173676,
+          "active_count": 23040,
+          "active_mae": 0.120928,
+          "active_rmse": 0.230546,
+          "inactive_mae": 0.022158
+        },
+        "ahu_static_pressure": {
+          "count": 60480,
+          "mae": 0.014226,
+          "rmse": 0.030067,
+          "active_count": 23040,
+          "active_mae": 0.013335,
+          "active_rmse": 0.027162,
+          "inactive_mae": 0.014774
+        },
+        "ahu_recirculation": {
+          "count": 60480,
+          "mae": 0.042239,
+          "rmse": 0.141444,
+          "active_count": 23040,
+          "active_mae": 0.076374,
+          "active_rmse": 0.193046,
+          "inactive_mae": 0.021232
+        },
+        "zone_damper": {
+          "count": 544320,
+          "mae": 0.050234,
+          "rmse": 0.149105,
+          "active_count": 207571,
+          "active_mae": 0.089459,
+          "active_rmse": 0.185388,
+          "inactive_mae": 0.026055
+        },
+        "zone_reheat": {
+          "count": 544320,
+          "mae": 0.008606,
+          "rmse": 0.054823,
+          "active_count": 84621,
+          "active_mae": 0.035882,
+          "active_rmse": 0.112233,
+          "inactive_mae": 0.003585
+        }
+      },
+      "by_building": {
+        "building_train_4": {
+          "plant_discrete_bal_acc": 0.985006,
+          "ahu_discrete_bal_acc": 0.983308,
+          "ahu_temp_active_mae": 0.120928,
+          "plant_water_active_mae": 0.088126,
+          "zone_damper_active_mae": 0.089459,
+          "zone_reheat_active_mae": 0.035882,
+          "transitions": 10080
+        }
+      },
+      "by_climate": {
+        "cold": {
+          "plant_discrete_bal_acc": 0.981217,
+          "ahu_discrete_bal_acc": 0.984549,
+          "ahu_temp_active_mae": 0.164906,
+          "plant_water_active_mae": 0.113532,
+          "zone_damper_active_mae": 0.080515,
+          "zone_reheat_active_mae": 0.0448,
+          "transitions": 2016
+        },
+        "hot_humid": {
+          "plant_discrete_bal_acc": 1.0,
+          "ahu_discrete_bal_acc": 0.986221,
+          "ahu_temp_active_mae": 0.04802,
+          "plant_water_active_mae": 0.0,
+          "zone_damper_active_mae": 0.066799,
+          "zone_reheat_active_mae": 0.0,
+          "transitions": 4032
+        },
+        "transitional": {
+          "plant_discrete_bal_acc": 0.975533,
+          "ahu_discrete_bal_acc": 0.980171,
+          "ahu_temp_active_mae": 0.182229,
+          "plant_water_active_mae": 0.067156,
+          "zone_damper_active_mae": 0.121221,
+          "zone_reheat_active_mae": 0.028358,
+          "transitions": 4032
+        }
+      },
+      "by_occupancy": {
+        "occupied": {
+          "plant_discrete_bal_acc": 0.972726,
+          "ahu_discrete_bal_acc": 0.688784,
+          "ahu_temp_active_mae": 0.112755,
+          "plant_water_active_mae": 0.079121,
+          "zone_damper_active_mae": 0.076681,
+          "zone_reheat_active_mae": 0.029587,
+          "transitions": 3740
+        },
+        "unoccupied": {
+          "plant_discrete_bal_acc": 0.954523,
+          "ahu_discrete_bal_acc": 0.921326,
+          "ahu_temp_active_mae": 0.265105,
+          "plant_water_active_mae": 0.32486,
+          "zone_damper_active_mae": 0.314478,
+          "zone_reheat_active_mae": 0.200751,
+          "transitions": 6340
+        }
+      },
+      "by_comfort_mode": {
+        "comfort": {
+          "plant_discrete_bal_acc": 0.972379,
+          "ahu_discrete_bal_acc": 0.812465,
+          "ahu_temp_active_mae": 0.113871,
+          "plant_water_active_mae": 0.081982,
+          "zone_damper_active_mae": 0.077791,
+          "zone_reheat_active_mae": 0.030106,
+          "transitions": 3900
+        },
+        "eco": {
+          "plant_discrete_bal_acc": 0.934976,
+          "ahu_discrete_bal_acc": 0.910006,
+          "ahu_temp_active_mae": 0.269024,
+          "plant_water_active_mae": 0.329277,
+          "zone_damper_active_mae": 0.333674,
+          "zone_reheat_active_mae": 0.264394,
+          "transitions": 6180
+        }
+      },
+      "invalid_action_rate": 0.0
+    },
+    "total_wall_seconds": 3808.851,
+    "peak_ram_mb": 444.07,
+    "checkpoints": {
+      "last_pt": "results\\ml_rl_runs\\ml_bc_v1_train_seed42\\checkpoints\\last.pt",
+      "last_pt_sha256": "87455f25e017d0d5d4e6f2a63023d0ee6cfb1fff0d3ec1833354b1b4766e1e19",
+      "last_pt_bytes": 1001008,
+      "best_val_pt": "results\\ml_rl_runs\\ml_bc_v1_train_seed42\\checkpoints\\best_val.pt",
+      "best_val_pt_sha256": "5082bc998a656c363d0f3ef90c9cf4a5093e2e85faf390c6ff68e65993cab50e",
+      "best_val_pt_bytes": 1002052
+    },
+    "epoch_curves": [
+      {
+        "epoch": 1,
+        "lr": 0.001,
+        "train_total_loss": 0.292024,
+        "val_total_loss": 0.518693,
+        "val_losses": {
+          "total_loss": 0.518693,
+          "plant_discrete_loss": 0.38597,
+          "ahu_discrete_loss": 0.115627,
+          "plant_continuous_loss": 0.001214,
+          "ahu_continuous_loss": 0.010906,
+          "zone_continuous_loss": 0.003318
+        },
+        "plant_bal_acc": 0.917443,
+        "plant_f1": 0.896757,
+        "ahu_bal_acc": 0.96565,
+        "ahu_f1": 0.953212,
+        "invalid_action_rate": 0.0,
+        "epoch_seconds": 92.214,
+        "peak_ram_mb": 414.38
+      },
+      {
+        "epoch": 2,
+        "lr": 0.0009972883382072953,
+        "train_total_loss": 0.137887,
+        "val_total_loss": 0.213722,
+        "val_losses": {
+          "total_loss": 0.213722,
+          "plant_discrete_loss": 0.093537,
+          "ahu_discrete_loss": 0.108377,
+          "plant_continuous_loss": 0.002579,
+          "ahu_continuous_loss": 0.005226,
+          "zone_continuous_loss": 0.002669
+        },
+        "plant_bal_acc": 0.981413,
+        "plant_f1": 0.922677,
+        "ahu_bal_acc": 0.96639,
+        "ahu_f1": 0.949733,
+        "invalid_action_rate": 0.0,
+        "epoch_seconds": 89.652,
+        "peak_ram_mb": 431.69
+      },
+      {
+        "epoch": 3,
+        "lr": 0.0009891830623632338,
+        "train_total_loss": 0.124047,
+        "val_total_loss": 0.208138,
+        "val_losses": {
+          "total_loss": 0.208138,
+          "plant_discrete_loss": 0.104104,
+          "ahu_discrete_loss": 0.095671,
+          "plant_continuous_loss": 0.001392,
+          "ahu_continuous_loss": 0.003881,
+          "zone_continuous_loss": 0.00206
+        },
+        "plant_bal_acc": 0.98592,
+        "plant_f1": 0.960024,
+        "ahu_bal_acc": 0.974214,
+        "ahu_f1": 0.969059,
+        "invalid_action_rate": 0.0,
+        "epoch_seconds": 90.151,
+        "peak_ram_mb": 431.69
+      },
+      {
+        "epoch": 4,
+        "lr": 0.0009757729755661011,
+        "train_total_loss": 0.108696,
+        "val_total_loss": 0.176197,
+        "val_losses": {
+          "total_loss": 0.176197,
+          "plant_discrete_loss": 0.095935,
+          "ahu_discrete_loss": 0.072576,
+          "plant_continuous_loss": 0.001269,
+          "ahu_continuous_loss": 0.003254,
+          "zone_continuous_loss": 0.002108
+        },
+        "plant_bal_acc": 0.985006,
+        "plant_f1": 0.953153,
+        "ahu_bal_acc": 0.983308,
+        "ahu_f1": 0.976484,
+        "invalid_action_rate": 0.0,
+        "epoch_seconds": 3144.107,
+        "peak_ram_mb": 443.21
+      },
+      {
+        "epoch": 5,
+        "lr": 0.0009572050015330874,
+        "train_total_loss": 0.105626,
+        "val_total_loss": 0.323802,
+        "val_losses": {
+          "total_loss": 0.323802,
+          "plant_discrete_loss": 0.232999,
+          "ahu_discrete_loss": 0.081482,
+          "plant_continuous_loss": 0.001465,
+          "ahu_continuous_loss": 0.005062,
+          "zone_continuous_loss": 0.001864
+        },
+        "plant_bal_acc": 0.965151,
+        "plant_f1": 0.949654,
+        "ahu_bal_acc": 0.97927,
+        "ahu_f1": 0.974561,
+        "invalid_action_rate": 0.0,
+        "epoch_seconds": 86.95,
+        "peak_ram_mb": 443.21
+      },
+      {
+        "epoch": 6,
+        "lr": 0.0009336825748732973,
+        "train_total_loss": 0.1014,
+        "val_total_loss": 0.222466,
+        "val_losses": {
+          "total_loss": 0.222466,
+          "plant_discrete_loss": 0.131551,
+          "ahu_discrete_loss": 0.082833,
+          "plant_continuous_loss": 0.000808,
+          "ahu_continuous_loss": 0.003634,
+          "zone_continuous_loss": 0.002427
+        },
+        "plant_bal_acc": 0.978761,
+        "plant_f1": 0.953865,
+        "ahu_bal_acc": 0.976965,
+        "ahu_f1": 0.972463,
+        "invalid_action_rate": 0.0,
+        "epoch_seconds": 30.389,
+        "peak_ram_mb": 443.21
+      },
+      {
+        "epoch": 7,
+        "lr": 0.0009054634122155991,
+        "train_total_loss": 0.097762,
+        "val_total_loss": 0.185338,
+        "val_losses": {
+          "total_loss": 0.185338,
+          "plant_discrete_loss": 0.087188,
+          "ahu_discrete_loss": 0.086874,
+          "plant_continuous_loss": 0.002012,
+          "ahu_continuous_loss": 0.00676,
+          "zone_continuous_loss": 0.00167
+        },
+        "plant_bal_acc": 0.98604,
+        "plant_f1": 0.955789,
+        "ahu_bal_acc": 0.976401,
+        "ahu_f1": 0.971209,
+        "invalid_action_rate": 0.0,
+        "epoch_seconds": 31.368,
+        "peak_ram_mb": 443.21
+      },
+      {
+        "epoch": 8,
+        "lr": 0.0008728566886113102,
+        "train_total_loss": 0.093805,
+        "val_total_loss": 0.177218,
+        "val_losses": {
+          "total_loss": 0.177218,
+          "plant_discrete_loss": 0.082485,
+          "ahu_discrete_loss": 0.08554,
+          "plant_continuous_loss": 0.000982,
+          "ahu_continuous_loss": 0.003988,
+          "zone_continuous_loss": 0.002815
+        },
+        "plant_bal_acc": 0.983474,
+        "plant_f1": 0.941142,
+        "ahu_bal_acc": 0.979414,
+        "ahu_f1": 0.97628,
+        "invalid_action_rate": 0.0,
+        "epoch_seconds": 31.098,
+        "peak_ram_mb": 443.21
+      },
+      {
+        "epoch": 9,
+        "lr": 0.0008362196501476349,
+        "train_total_loss": 0.091053,
+        "val_total_loss": 0.236425,
+        "val_losses": {
+          "total_loss": 0.236425,
+          "plant_discrete_loss": 0.164565,
+          "ahu_discrete_loss": 0.065116,
+          "plant_continuous_loss": 0.000817,
+          "ahu_continuous_loss": 0.003199,
+          "zone_continuous_loss": 0.001819
+        },
+        "plant_bal_acc": 0.975948,
+        "plant_f1": 0.957006,
+        "ahu_bal_acc": 0.983085,
+        "ahu_f1": 0.978939,
+        "invalid_action_rate": 0.0,
+        "epoch_seconds": 32.328,
+        "peak_ram_mb": 444.07
+      },
+      {
+        "epoch": 10,
+        "lr": 0.0007959536998847742,
+        "train_total_loss": 0.089155,
+        "val_total_loss": 0.210969,
+        "val_losses": {
+          "total_loss": 0.210969,
+          "plant_discrete_loss": 0.121961,
+          "ahu_discrete_loss": 0.080922,
+          "plant_continuous_loss": 0.001445,
+          "ahu_continuous_loss": 0.003663,
+          "zone_continuous_loss": 0.001984
+        },
+        "plant_bal_acc": 0.986269,
+        "plant_f1": 0.971657,
+        "ahu_bal_acc": 0.982477,
+        "ahu_f1": 0.975208,
+        "invalid_action_rate": 0.0,
+        "epoch_seconds": 31.19,
+        "peak_ram_mb": 444.07
+      },
+      {
+        "epoch": 11,
+        "lr": 0.0007525,
+        "train_total_loss": 0.08228,
+        "val_total_loss": 0.219411,
+        "val_losses": {
+          "total_loss": 0.219411,
+          "plant_discrete_loss": 0.149629,
+          "ahu_discrete_loss": 0.062915,
+          "plant_continuous_loss": 0.001178,
+          "ahu_continuous_loss": 0.003021,
+          "zone_continuous_loss": 0.001778
+        },
+        "plant_bal_acc": 0.974883,
+        "plant_f1": 0.956603,
+        "ahu_bal_acc": 0.982906,
+        "ahu_f1": 0.977661,
+        "invalid_action_rate": 0.0,
+        "epoch_seconds": 56.243,
+        "peak_ram_mb": 444.07
+      },
+      {
+        "epoch": 12,
+        "lr": 0.0007063346383225212,
+        "train_total_loss": 0.082035,
+        "val_total_loss": 0.217734,
+        "val_losses": {
+          "total_loss": 0.217734,
+          "plant_discrete_loss": 0.122933,
+          "ahu_discrete_loss": 0.088624,
+          "plant_continuous_loss": 0.000848,
+          "ahu_continuous_loss": 0.003002,
+          "zone_continuous_loss": 0.001552
+        },
+        "plant_bal_acc": 0.979737,
+        "plant_f1": 0.956256,
+        "ahu_bal_acc": 0.977205,
+        "ahu_f1": 0.972844,
+        "invalid_action_rate": 0.0,
+        "epoch_seconds": 90.926,
+        "peak_ram_mb": 444.07
+      }
+    ],
+    "completed_utc": "2026-12-10T06:06:08.617204+00:00"
+  },
+  "closed_loop_active_smoke": {
+    "disclaimer": "2-day (576 steps = Sun + active Mon) closed-loop smoke test strictly to verify valid actions, active equipment response, and zero crashes across unseen building scales. NEVER use to claim superiority over V9 or submission readiness; official 7d/validation benchmarks belong to Task 2.2.",
+    "checkpoint_used": "results\\ml_rl_runs\\ml_bc_v1_train_seed42\\checkpoints\\best_val.pt",
+    "checkpoint_sha256": "5082bc998a656c363d0f3ef90c9cf4a5093e2e85faf390c6ff68e65993cab50e",
+    "discrete_threshold": 0.5,
+    "scenarios": [
+      {
+        "building": "building_train_8",
+        "weather": "fairbanks_8",
+        "climate": "cold",
+        "num_ahus": 3,
+        "num_zones": 30,
+        "steps": 576,
+        "occupied_steps": 156,
+        "comfort_mode_steps": 156,
+        "plant_on_steps": 193,
+        "plant_on_rate": 0.335069,
+        "plant_switches": 3,
+        "ahu_on_rate": 0.332176,
+        "ahu_switches": 9,
+        "invalid_actions": 0,
+        "smoke_mean_score_2d_not_benchmark": 0.028055,
+        "smoke_mean_comfort_loss": 0.012539,
+        "smoke_mean_energy_cost": 0.004075,
+        "smoke_mean_carbon_cost": 0.011442,
+        "inference_mean_ms": 12.503,
+        "inference_p95_ms": 16.614,
+        "wall_seconds": 134.01,
+        "peak_ram_mb": 565.75
+      },
+      {
+        "building": "building_train_7",
+        "weather": "singapore_6",
+        "climate": "hot_humid",
+        "num_ahus": 4,
+        "num_zones": 36,
+        "steps": 576,
+        "occupied_steps": 0,
+        "comfort_mode_steps": 156,
+        "plant_on_steps": 0,
+        "plant_on_rate": 0.0,
+        "plant_switches": 0,
+        "ahu_on_rate": 0.112847,
+        "ahu_switches": 20,
+        "invalid_actions": 0,
+        "smoke_mean_score_2d_not_benchmark": 0.004232,
+        "smoke_mean_comfort_loss": 0.0,
+        "smoke_mean_energy_cost": 0.003434,
+        "smoke_mean_carbon_cost": 0.000798,
+        "inference_mean_ms": 12.47,
+        "inference_p95_ms": 16.399,
+        "wall_seconds": 112.81,
+        "peak_ram_mb": 597.04
+      }
+    ]
+  }
+}

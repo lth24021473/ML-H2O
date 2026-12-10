@@ -2,7 +2,7 @@
 
 Thư mục này chứa hạ tầng nghiên cứu độc lập cho hướng **Machine Learning & Reinforcement Learning** trong cuộc thi **NeurIPS 2026 Smart Buildings Foundation Model Competition** (tách biệt hoàn toàn với pipeline `ml/` cũ của V8/V10 và nhánh Physics).
 
-## 1. Cấu trúc hiện tại (Task 0.2 – 1.2)
+## 1. Cấu trúc hiện tại (Task 0.2 – 2.1)
 
 ```text
 ml_rl/
@@ -37,8 +37,12 @@ ml_rl/
 │   ├── __init__.py
 │   ├── splits.py                  # Grouped building split (val=b4, LOBO) & training-only class weights
 │   ├── dataloader.py              # Lazy BCDataLoader, chống target leakage, deterministic shuffle
-│   ├── losses.py                  # Class-weighted BCE + active-masked Huber (size-invariant, 0 padding loss)
-│   └── metrics.py                 # Streaming imitation metrics (bal-acc, F1, transition, active MAE, slices)
+│   ├── losses.py                  # Reference NumPy BC loss (valid-count normalized active/inactive Huber + BCE)
+│   ├── losses_torch.py            # Differentiable PyTorch BC loss (parity < 1e-5 với NumPy reference)
+│   ├── metrics.py                 # Streaming imitation metrics (bal-acc, F1, transition, active MAE, slices)
+│   ├── model_bc_v1.py             # Scale-free Hierarchical DeepSets ml_bc_v1 (78.377 params, zero Physics)
+│   ├── train_bc.py                # Reproducible PyTorch CPU trainer với atomic checkpoint & exact --resume
+│   └── inference_torch.py         # Experimental PyTorch TransferPolicy adapter (causal history, zero Physics)
 ├── experiments/
 │   ├── __init__.py
 │   └── logger.py                  # ExperimentLogger tái lập, không ghi đè, hỗ trợ resume
@@ -48,7 +52,8 @@ ml_rl/
 │   │   ├── task02_fast_dev_baselines.json     # Bằng chứng tổng hợp Fast Dev 4x7d
 │   │   ├── task04_pilot_dataset_evidence.json # Bằng chứng pilot collection 5x288
 │   │   ├── task11_train_bc_v9_7d.json         # Evidence dataset Expert 20x2016
-│   │   └── task12_bc_training_prep.json       # Evidence split manifest, class weights & DataLoader RAM
+│   │   ├── task12_bc_training_prep.json       # Evidence split manifest, class weights & DataLoader RAM
+│   │   └── task21_ml_bc_v1_training.json      # Evidence huấn luyện ml_bc_v1 (pilot + official + smoke)
 │   ├── splits.py                  # Trình nạp split, kiểm tra leakage & sinh procedural
 │   └── benchmark.py               # Benchmark 1-worker theo dõi peak RAM, hỗ trợ resume
 └── tests/
@@ -64,7 +69,8 @@ ml_rl/
     ├── test_dataset_collector.py
     ├── test_dataset_leakage.py
     ├── test_dataset_integration.py
-    └── test_training_prep.py
+    ├── test_training_prep.py
+    └── test_bc_v1_training.py
 ```
 
 ## 2. Quy chuẩn 6 tầng tập dữ liệu (`configs/splits.yaml`)

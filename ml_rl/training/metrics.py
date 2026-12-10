@@ -55,6 +55,8 @@ class _BinaryConfusion:
                 "recall": 0.0,
                 "f1": 0.0,
                 "accuracy": 0.0,
+                "pred_on_rate": 0.0,
+                "true_on_rate": 0.0,
             }
         tpr = self.tp / max(self.tp + self.fn, 1)
         tnr = self.tn / max(self.tn + self.fp, 1)
@@ -74,6 +76,8 @@ class _BinaryConfusion:
             "recall": round(float(rec), 6),
             "f1": round(float(f1), 6),
             "accuracy": round(float((self.tp + self.tn) / total), 6),
+            "pred_on_rate": round(float((self.tp + self.fp) / total), 6),
+            "true_on_rate": round(float((self.tp + self.fn) / total), 6),
         }
 
 
