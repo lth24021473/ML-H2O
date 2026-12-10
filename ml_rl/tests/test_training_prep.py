@@ -262,17 +262,59 @@ class TrainingPreparationTests(unittest.TestCase):
                     loss_clean["plant_continuous_loss"], loss_off["plant_continuous_loss"], places=6
                 )
 
-            # Building-size invariance: uniform error e=0.2 on small building vs large building gives identical zone loss
-            preds_exact = {
+            # Active vs inactive weighting: identical error MUST scale strictly by active/inactive weights
+            # (valid_count normalization, never cancelling inactive_weight when all elements in a sample are OFF)
+            huber_02 = 0.5 * (0.2 ** 2)  # delta=0.25 -> quadratic region -> 0.02
+            preds_err = {
                 "plant_discrete_logits": np.where(batch.targets["plant_discrete"] == 1, 10.0, -10.0).astype(np.float32),
                 "ahu_discrete_logits": np.where(batch.targets["ahu_discrete"] == 1, 10.0, -10.0).astype(np.float32),
-                "plant_continuous": batch.targets["plant_continuous"].copy(),
-                "ahu_continuous": batch.targets["ahu_continuous"].copy(),
+                "plant_continuous": batch.targets["plant_continuous"] + 0.2,
+                "ahu_continuous": batch.targets["ahu_continuous"] + 0.2,
                 "zone_continuous": batch.targets["zone_continuous"] + 0.2,
             }
-            loss_uniform = compute_bc_loss_numpy(preds_exact, batch, loss_cfg)
-            # Huber(0.2, delta=0.25) = 0.5 * 0.2^2 = 0.02 regardless of building V_i
-            self.assertAlmostEqual(loss_uniform["zone_continuous_loss"], 0.02, places=6)
+            all_on_batch = copy.deepcopy(batch)
+            all_on_batch.targets["plant_active_mask"][:] = True
+            all_on_batch.targets["ahu_active_mask"][:] = batch.inputs["ahu_mask"]
+            all_on_batch.targets["zone_damper_active_mask"][:] = batch.inputs["zone_mask"]
+            all_on_batch.targets["zone_reheat_active_mask"][:] = batch.inputs["zone_mask"]
+            loss_all_active = compute_bc_loss_numpy(preds_err, all_on_batch, loss_cfg)
+
+            all_off_batch = copy.deepcopy(batch)
+            all_off_batch.targets["plant_active_mask"][:] = False
+            all_off_batch.targets["ahu_active_mask"][:] = False
+            all_off_batch.targets["zone_damper_active_mask"][:] = False
+            all_off_batch.targets["zone_reheat_active_mask"][:] = False
+            loss_all_inactive = compute_bc_loss_numpy(preds_err, all_off_batch, loss_cfg)
+
+            ratio = loss_cfg.inactive_weight / loss_cfg.active_weight  # 0.10
+            for key in ("plant_continuous_loss", "ahu_continuous_loss", "zone_continuous_loss"):
+                self.assertAlmostEqual(loss_all_active[key], huber_02 * loss_cfg.active_weight, places=6)
+                self.assertAlmostEqual(loss_all_inactive[key], huber_02 * loss_cfg.inactive_weight, places=6)
+                self.assertAlmostEqual(loss_all_inactive[key] / loss_all_active[key], ratio, places=6)
+
+            # Building-size invariance: small building (V=8) vs large building (V=20) with same error
+            # and active fraction yield identical per-sample zone_continuous_loss
+            small_mask = batch.inputs["zone_mask"].sum(axis=1) == 8
+            large_mask = batch.inputs["zone_mask"].sum(axis=1) == 20
+            if np.any(small_mask) and np.any(large_mask):
+                for sub_idx in (small_mask, large_mask):
+                    sub_b = copy.deepcopy(all_on_batch)
+                    for k, v in sub_b.inputs.items():
+                        sub_b.inputs[k] = v[sub_idx]
+                    for k, v in sub_b.targets.items():
+                        sub_b.targets[k] = v[sub_idx]
+                    sub_p = {k: v[sub_idx] for k, v in preds_err.items()}
+                    sub_loss = compute_bc_loss_numpy(sub_p, sub_b, loss_cfg)
+                    self.assertAlmostEqual(sub_loss["zone_continuous_loss"], huber_02, places=6)
+
+            # Division-by-zero safety when valid masks are completely empty
+            empty_mask_batch = copy.deepcopy(batch)
+            empty_mask_batch.inputs["ahu_mask"][:] = False
+            empty_mask_batch.inputs["zone_mask"][:] = False
+            loss_empty = compute_bc_loss_numpy(preds_err, empty_mask_batch, loss_cfg)
+            self.assertEqual(loss_empty["ahu_discrete_loss"], 0.0)
+            self.assertEqual(loss_empty["ahu_continuous_loss"], 0.0)
+            self.assertEqual(loss_empty["zone_continuous_loss"], 0.0)
 
     def test_metrics_accumulator_perfect_and_invalid_predictions_and_padding_isolation(self):
         with tempfile.TemporaryDirectory() as tmp:

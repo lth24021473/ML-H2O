@@ -105,20 +105,25 @@ def _per_sample_masked_mean(
     weights: np.ndarray,
     valid_mask: np.ndarray,
 ) -> float:
-    """Compute weighted mean per sample across variable node axis, then mean over batch.
+    """Compute weighted element loss normalized by valid (non-padded) element count per sample.
 
-    This guarantees a building with 85 zones carries the exact same weight as a 39-zone building,
-    and padded positions contribute strictly 0.0.
+    Normalizing by ``valid_count`` rather than ``sum(weights)`` preserves the true active/inactive
+    weight ratio (so ``inactive_weight = 0.10`` genuinely reduces idle loss/gradient by 10x even
+    when an entire sample is OFF, e.g. ``plant_continuous``), while guaranteeing:
+    - Padded positions (``valid_mask == False``) contribute strictly ``0.0``.
+    - Building-size invariance: an 85-zone building has the same sample weight as a 39-zone one.
+    - Division-by-zero safety when a sample has zero valid elements.
     """
-    eff_w = np.where(valid_mask, weights, 0.0)
+    mask_f = np.asarray(valid_mask, dtype=np.bool_)
+    eff_w = np.where(mask_f, weights, 0.0)
     # Sum over all axes except batch axis 0
     reduce_axes = tuple(range(1, elem_loss.ndim))
-    num = np.sum(np.where(valid_mask, elem_loss, 0.0) * eff_w, axis=reduce_axes)
-    den = np.sum(eff_w, axis=reduce_axes)
-    valid_samples = den > 0.0
+    num = np.sum(np.where(mask_f, elem_loss, 0.0) * eff_w, axis=reduce_axes, dtype=np.float64)
+    valid_count = np.sum(mask_f, axis=reduce_axes, dtype=np.float64)
+    valid_samples = valid_count > 0.0
     if not np.any(valid_samples):
         return 0.0
-    return float(np.mean(num[valid_samples] / den[valid_samples]))
+    return float(np.mean(num[valid_samples] / valid_count[valid_samples]))
 
 
 def compute_bc_loss_numpy(
