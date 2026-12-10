@@ -16,7 +16,15 @@ from typing import Any
 
 import numpy as np
 
+from ml_rl.envs.representation import GLOBAL_FEATURE_NAMES, ZONE_FEATURE_NAMES
 from ml_rl.training.dataloader import BCBatch
+
+_IDX_OCC = GLOBAL_FEATURE_NAMES.index("occupants_per_zone")
+_IDX_CM_NOW = GLOBAL_FEATURE_NAMES.index("comfort_mode_now")
+_IDX_CM_SOON = GLOBAL_FEATURE_NAMES.index("comfort_mode_soon")
+_IDX_Z_TEMP = ZONE_FEATURE_NAMES.index("zone_temp_norm")
+_IDX_Z_HSP = ZONE_FEATURE_NAMES.index("zone_heat_sp_norm")
+_IDX_Z_CSP = ZONE_FEATURE_NAMES.index("zone_cool_sp_norm")
 
 
 @dataclass(frozen=True)
@@ -34,6 +42,14 @@ class BCLossConfig:
     w_plant_continuous: float = 1.0
     w_ahu_continuous: float = 1.0
     w_zone_continuous: float = 1.5
+    # Optional causal comfort-aware supervised sample weighting (obs_t ONLY; never reward_t/obs_{t+1})
+    comfort_weight_enabled: bool = False
+    comfort_weight_occ_base: float = 1.25
+    comfort_weight_preheat_base: float = 1.25
+    comfort_weight_margin_slope: float = 0.60
+    comfort_weight_max: float = 3.0
+    comfort_weight_zone_boost: float = 0.50
+    comfort_weight_normalize_batch: bool = True
 
     def __post_init__(self) -> None:
         if self.plant_pos_weight <= 0.0 or self.ahu_pos_weight <= 0.0:
@@ -48,6 +64,12 @@ class BCLossConfig:
             raise ValueError(
                 "inactive_weight must be > 0 so continuous actions retain safe idle supervision when OFF."
             )
+        if self.comfort_weight_occ_base < 1.0 or self.comfort_weight_preheat_base < 1.0:
+            raise ValueError("comfort_weight bases must be >= 1.0.")
+        if self.comfort_weight_margin_slope < 0.0 or self.comfort_weight_zone_boost < 0.0:
+            raise ValueError("comfort_weight slopes must be non-negative.")
+        if self.comfort_weight_max < max(1.0, self.comfort_weight_occ_base, self.comfort_weight_preheat_base):
+            raise ValueError("comfort_weight_max must be >= bases and >= 1.0.")
 
     @classmethod
     def from_split_manifest(
@@ -100,10 +122,73 @@ def _elementwise_continuous_loss(
     )
 
 
+def compute_comfort_sample_weights_numpy(
+    obs_global: np.ndarray,
+    obs_zone: np.ndarray,
+    zone_mask: np.ndarray,
+    config: BCLossConfig,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Compute strictly causal, bounded, padding-invariant sample & zone comfort weights from obs_t.
+
+    Returns ``(sample_weights, zone_weights)`` with shapes ``(B,)`` and ``(B, V_max)``.
+    Uses ONLY causal features at timestep t (never ``reward_t`` or ``obs_{t+1}``).
+    """
+    B = int(obs_global.shape[0])
+    V = int(obs_zone.shape[1])
+    if not config.comfort_weight_enabled:
+        return np.ones((B,), dtype=np.float64), np.ones((B, V), dtype=np.float64)
+
+    g = np.asarray(obs_global, dtype=np.float64)
+    z = np.asarray(obs_zone, dtype=np.float64)
+    zm = np.asarray(zone_mask, dtype=np.bool_)
+
+    occ_now = g[:, _IDX_OCC] > 1e-6
+    cm_now = g[:, _IDX_CM_NOW] > 0.5
+    cm_soon = g[:, _IDX_CM_SOON] > 0.5
+    active_comfort = occ_now | cm_now
+    preheat_only = cm_soon & (~active_comfort)
+
+    cold_k = np.where(zm, np.maximum(0.0, (z[:, :, _IDX_Z_HSP] - z[:, :, _IDX_Z_TEMP]) * 5.0), 0.0)
+    hot_k = np.where(zm, np.maximum(0.0, (z[:, :, _IDX_Z_TEMP] - z[:, :, _IDX_Z_CSP]) * 5.0), 0.0)
+    viol_k = np.maximum(cold_k, hot_k)  # (B, V), strictly 0 on padded zones
+
+    valid_z = np.maximum(np.sum(zm, axis=1, dtype=np.float64), 1.0)
+    max_viol_k = np.max(viol_k, axis=1) if V > 0 else np.zeros((B,), dtype=np.float64)
+    mean_viol_k = np.sum(viol_k, axis=1, dtype=np.float64) / valid_z
+    severity_k = 0.5 * max_viol_k + 0.5 * mean_viol_k
+
+    raw_w = np.ones((B,), dtype=np.float64)
+    raw_w = np.where(
+        active_comfort,
+        config.comfort_weight_occ_base + config.comfort_weight_margin_slope * severity_k,
+        raw_w,
+    )
+    raw_w = np.where(
+        preheat_only,
+        config.comfort_weight_preheat_base + 0.5 * config.comfort_weight_margin_slope * severity_k,
+        raw_w,
+    )
+    raw_w = np.clip(raw_w, 1.0, config.comfort_weight_max)
+    if config.comfort_weight_normalize_batch:
+        raw_w = raw_w / max(float(np.mean(raw_w)), 1e-12)
+
+    # Mild per-zone focus inside violating occupied/preheat samples (normalized per sample so building size stays invariant)
+    if config.comfort_weight_zone_boost > 0.0 and V > 0:
+        z_focus = 1.0 + config.comfort_weight_zone_boost * np.clip(viol_k, 0.0, 2.0)
+        z_focus = np.where((active_comfort | preheat_only)[:, None] & zm, z_focus, np.where(zm, 1.0, 0.0))
+        z_mean = np.sum(z_focus, axis=1, keepdims=True, dtype=np.float64) / valid_z[:, None]
+        z_w = np.where(zm, z_focus / np.maximum(z_mean, 1e-12), 0.0)
+    else:
+        z_w = np.where(zm, 1.0, 0.0)
+
+    return raw_w, z_w
+
+
 def _per_sample_masked_mean(
     elem_loss: np.ndarray,
     weights: np.ndarray,
     valid_mask: np.ndarray,
+    sample_weights: np.ndarray | None = None,
 ) -> float:
     """Compute weighted element loss normalized by valid (non-padded) element count per sample.
 
@@ -123,7 +208,11 @@ def _per_sample_masked_mean(
     valid_samples = valid_count > 0.0
     if not np.any(valid_samples):
         return 0.0
-    return float(np.mean(num[valid_samples] / valid_count[valid_samples]))
+    per_sample = num[valid_samples] / valid_count[valid_samples]
+    if sample_weights is not None:
+        sw = np.asarray(sample_weights, dtype=np.float64)[valid_samples]
+        return float(np.mean(per_sample * sw))
+    return float(np.mean(per_sample))
 
 
 def compute_bc_loss_numpy(
@@ -136,6 +225,9 @@ def compute_bc_loss_numpy(
     inp = batch.inputs
     ahu_mask = inp["ahu_mask"]  # (B, K_max)
     zone_mask = inp["zone_mask"]  # (B, V_max)
+    sample_w, zone_comfort_w = compute_comfort_sample_weights_numpy(
+        inp["obs_global"], inp["obs_zone"], zone_mask, config
+    )
 
     # 1. Plant discrete (B,)
     plant_bce = _bce_with_logits(
@@ -143,7 +235,7 @@ def compute_bc_loss_numpy(
         t["plant_discrete"],
         pos_weight=config.plant_pos_weight,
     )
-    loss_plant_disc = float(np.mean(plant_bce))
+    loss_plant_disc = float(np.mean(plant_bce * sample_w))
 
     # 2. AHU discrete (B, K_max) — building-size invariant
     ahu_bce = _bce_with_logits(
@@ -152,7 +244,7 @@ def compute_bc_loss_numpy(
         pos_weight=config.ahu_pos_weight,
     )
     loss_ahu_disc = _per_sample_masked_mean(
-        ahu_bce, np.ones_like(ahu_bce), ahu_mask
+        ahu_bce, np.ones_like(ahu_bce), ahu_mask, sample_weights=sample_w
     )
 
     # 3. Plant continuous (B, 2) — active-weighted by plant_active_mask
@@ -167,7 +259,10 @@ def compute_bc_loss_numpy(
     )
     plant_w = np.broadcast_to(plant_w, plant_cont_elem.shape)
     loss_plant_cont = _per_sample_masked_mean(
-        plant_cont_elem, plant_w, np.ones(plant_cont_elem.shape, dtype=np.bool_)
+        plant_cont_elem,
+        plant_w,
+        np.ones(plant_cont_elem.shape, dtype=np.bool_),
+        sample_weights=sample_w,
     )
 
     # 4. AHU continuous (B, K_max, 3) — active-weighted by ahu_active_mask, masked by ahu_mask
@@ -182,7 +277,9 @@ def compute_bc_loss_numpy(
     )
     ahu_w = np.broadcast_to(ahu_w, ahu_cont_elem.shape)
     ahu_valid_3 = np.broadcast_to(ahu_mask[:, :, None], ahu_cont_elem.shape)
-    loss_ahu_cont = _per_sample_masked_mean(ahu_cont_elem, ahu_w, ahu_valid_3)
+    loss_ahu_cont = _per_sample_masked_mean(
+        ahu_cont_elem, ahu_w, ahu_valid_3, sample_weights=sample_w
+    )
 
     # 5. Zone continuous (B, V_max, 2): damper gated by serving AHU; reheat gated by AHU & Plant
     zone_cont_elem = _elementwise_continuous_loss(
@@ -197,9 +294,11 @@ def compute_bc_loss_numpy(
     z_w_reheat = np.where(
         t["zone_reheat_active_mask"], config.active_weight, config.inactive_weight
     )
-    zone_w = np.stack([z_w_damper, z_w_reheat], axis=-1)
+    zone_w = np.stack([z_w_damper, z_w_reheat], axis=-1) * zone_comfort_w[:, :, None]
     zone_valid_2 = np.broadcast_to(zone_mask[:, :, None], zone_cont_elem.shape)
-    loss_zone_cont = _per_sample_masked_mean(zone_cont_elem, zone_w, zone_valid_2)
+    loss_zone_cont = _per_sample_masked_mean(
+        zone_cont_elem, zone_w, zone_valid_2, sample_weights=sample_w
+    )
 
     total = (
         config.w_plant_discrete * loss_plant_disc

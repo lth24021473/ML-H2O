@@ -1,8 +1,9 @@
 """Unit & integration tests for Task 3.2:
 - Baseline evidence consistency across task02, task22, task31, and registry.json.
-- Safe-intervention DAgger pre-occupancy / boiler / hysteresis logic & raw thermal margins.
-- Comfort-aware causal sample weighting & padding invariance.
-- Standalone ml_bc_v3 export, parity, isolation, and registry integration.
+- Unclipped raw Kelvin thermal margin extraction from raw_obs + metadata.
+- Safe-intervention DAgger pre-occupancy / boiler / hysteresis logic.
+- V9ExpertTeacherAdapter Plant/AHU ON<->OFF switching and consecutive intervention sync.
+- Causal, bounded, padding-invariant comfort-aware sample weights & NumPy/PyTorch parity.
 """
 
 from __future__ import annotations
@@ -12,10 +13,31 @@ from pathlib import Path
 import sys
 import unittest
 
+import numpy as np
+import torch
+
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from ml_rl.data.dagger_collector import (
+    DAggerRolloutConfig,
+    SafeInterventionController,
+    compute_raw_thermal_state,
+)
+from ml_rl.data.v9_teacher import V9ExpertTeacherAdapter
+from ml_rl.envs.representation import GLOBAL_FEATURE_NAMES, ZONE_FEATURE_NAMES
+from ml_rl.envs.wrapper import SmartBuildingMLRLEnv
+from ml_rl.training.dataloader import BCBatch
+from ml_rl.training.losses import (
+    BCLossConfig,
+    compute_bc_loss_numpy,
+    compute_comfort_sample_weights_numpy,
+)
+from ml_rl.training.losses_torch import (
+    compute_bc_loss_torch,
+    compute_comfort_sample_weights_torch,
+)
 from submissions.registry import compute_sha256, load_registry
 
 
@@ -32,12 +54,10 @@ class Task32BaselineEvidenceTests(unittest.TestCase):
         )
         reg = load_registry(repo_root=ROOT)
 
-        # Simulator fingerprint must match across Task 0.2, Task 2.2, and Task 3.1
         sim_fp = t02["provenance"]["simulator_fingerprint"]
         ref = t31["frozen_baselines_fast_dev_4x2016_reference"]
         self.assertEqual(ref["simulator_fingerprint"], sim_fp)
 
-        # Exact match for V9, V7, V10, and PID Water aggregate + per-scenario metrics
         for pid in ("v_9", "v_7", "v_10", "pid_water"):
             p02 = t02["policies"][pid]
             p31 = ref[pid]
@@ -49,7 +69,6 @@ class Task32BaselineEvidenceTests(unittest.TestCase):
                 self.assertEqual(p31["per_scenario"][sk]["benchmark_score"], sv["benchmark_score"])
                 self.assertEqual(p31["per_scenario"][sk]["comfort_loss"], sv["comfort_loss"])
 
-        # Exact match for frozen ml_bc_v1 & ml_bc_v2 hashes and registry best_ml policy_id=null
         self.assertEqual(
             compute_sha256(ROOT / "submissions/machine_learning/imitation_learning/ml_bc_v1.py", normalize_eol=True),
             "32b699332f5cc4c51dee58b0a6efe57fcc056cfbed7b446de7f1041c77b677d2",
@@ -64,6 +83,273 @@ class Task32BaselineEvidenceTests(unittest.TestCase):
         )
         self.assertIsNone(reg["best_trackers"]["best_ml"]["policy_id"])
         self.assertIn(reg["best_trackers"]["best_ml"]["candidate"], {"ml_bc_v2", "ml_bc_v3"})
+
+
+class Task32SafeInterventionAndSyncTests(unittest.TestCase):
+    def test_safe_intervention_preheat_boiler_and_hysteresis(self):
+        cfg = DAggerRolloutConfig(
+            beta_expert=0.30,
+            intervention_temp_margin_k=3.0,
+            preheat_intervention_margin_k=3.0,
+            boiler_min_preheat_temp_k=313.15,  # 40 C
+            intervention_release_margin_k=1.5,
+            intervention_min_steps=3,
+            intervention_max_steps=6,
+        )
+        ctrl = SafeInterventionController(cfg)
+
+        # 1. Pre-occupancy boiler droop triggers BEFORE occupancy arrives!
+        act, reason = ctrl.decide(
+            occ_now=False, cm_now=False, cm_soon=True,
+            raw_max_cold_k=0.0, raw_max_hot_k=0.0, min_zone_temp_k=293.0,
+            hws_temp_k=301.15, oat_k=260.0, expert_plant_on=1,
+        )
+        self.assertTrue(act)
+        self.assertEqual(reason, "boiler")
+
+        # 2. Multi-step hysteresis holds for at least min_steps=3 even if temp briefly improves
+        act2, r2 = ctrl.decide(
+            occ_now=False, cm_now=False, cm_soon=True,
+            raw_max_cold_k=0.5, raw_max_hot_k=0.0, min_zone_temp_k=293.5,
+            hws_temp_k=318.15, oat_k=260.0, expert_plant_on=1,
+        )
+        self.assertTrue(act2)
+        self.assertEqual(r2, "hold")
+        act3, r3 = ctrl.decide(
+            occ_now=False, cm_now=False, cm_soon=True,
+            raw_max_cold_k=0.5, raw_max_hot_k=0.0, min_zone_temp_k=293.5,
+            hws_temp_k=318.15, oat_k=260.0, expert_plant_on=1,
+        )
+        self.assertTrue(act3)
+        self.assertEqual(r3, "hold")
+
+        # 3. Releases cleanly once burst >= min_steps AND both thermal & boiler recovered
+        act4, r4 = ctrl.decide(
+            occ_now=False, cm_now=False, cm_soon=True,
+            raw_max_cold_k=0.5, raw_max_hot_k=0.0, min_zone_temp_k=293.5,
+            hws_temp_k=318.15, oat_k=260.0, expert_plant_on=1,
+        )
+        self.assertFalse(act4)
+        self.assertIsNone(r4)
+        self.assertEqual(ctrl.burst_durations[-1], 3)
+
+        # 4. Pre-occupancy zone cold gap triggers preheat intervention even if boiler is warm
+        act_pre, r_pre = ctrl.decide(
+            occ_now=False, cm_now=False, cm_soon=True,
+            raw_max_cold_k=0.0, raw_max_hot_k=0.0, min_zone_temp_k=289.5,  # 4.65K below 294.15K
+            hws_temp_k=325.0, oat_k=270.0, expert_plant_on=1,
+        )
+        self.assertTrue(act_pre)
+        self.assertEqual(r_pre, "preheat")
+
+        # 5. Caps burst at max_steps=6 so expert cannot hijack episode forever
+        for _ in range(5):
+            still_on, _ = ctrl.decide(
+                occ_now=True, cm_now=True, cm_soon=True,
+                raw_max_cold_k=4.0, raw_max_hot_k=0.0, min_zone_temp_k=289.0,
+                hws_temp_k=300.0, oat_k=260.0, expert_plant_on=1,
+            )
+            self.assertTrue(still_on)
+        capped, _ = ctrl.decide(
+            occ_now=True, cm_now=True, cm_soon=True,
+            raw_max_cold_k=4.0, raw_max_hot_k=0.0, min_zone_temp_k=289.0,
+            hws_temp_k=300.0, oat_k=260.0, expert_plant_on=1,
+        )
+        self.assertFalse(capped)
+        self.assertEqual(ctrl.burst_durations[-1], 6)
+
+    def test_raw_thermal_margin_unclipped_and_v9_on_off_consecutive_intervention_sync(self):
+        with SmartBuildingMLRLEnv(
+            building="building_train_1",
+            weather="fairbanks_1",
+            max_steps=8,
+            occupancy_seed=17321,
+            random_seed=42,
+        ) as env:
+            _, info = env.reset(occupancy_seed=17321, random_seed=42)
+            raw_obs = info["raw_obs"].copy()
+            ext = env.obs_extractor
+
+            # Inject an extreme -18 K cold zone into a synthetic copy of raw_obs to prove NO feature clipping
+            extreme_obs = raw_obs.copy()
+            z0_idx = int(ext._z_temp_idx[0])
+            hsp0_idx = int(ext._z_hsp_idx[0])
+            hsp0_k = float(extreme_obs[hsp0_idx]) * ext._z_hsp_s + ext._z_hsp_m
+            extreme_obs[z0_idx] = (hsp0_k - 18.0 - ext._z_temp_m) / ext._z_temp_s
+            th = compute_raw_thermal_state(extreme_obs, ext)
+            self.assertAlmostEqual(th["max_cold_k"], 18.0, places=3)
+            self.assertGreater(th["hws_temp_k"], 273.15)
+
+            # Test V9ExpertTeacherAdapter under Plant/AHU ON<->OFF flips + consecutive expert interventions
+            teacher = V9ExpertTeacherAdapter(env.building_meta_data, env.action_spec, repo_root=ROOT)
+            obs_cur = raw_obs
+            for step in range(6):
+                exp_act = teacher.label_state(obs_cur)
+                if step in (0, 1):
+                    # Divergent learner forces Plant & all AHUs ON
+                    exec_act = {
+                        "continuous_action": np.zeros_like(exp_act["continuous_action"], dtype=np.float32),
+                        "discrete_action": np.ones_like(exp_act["discrete_action"], dtype=np.int32),
+                    }
+                    synced = teacher.sync_executed_action(obs_cur, exec_act)
+                    if not (
+                        np.array_equal(exec_act["discrete_action"], exp_act["discrete_action"])
+                        and np.allclose(exec_act["continuous_action"], exp_act["continuous_action"], atol=1e-6)
+                    ):
+                        self.assertTrue(synced)
+                    self.assertTrue(np.all(teacher.v9.prev_ahu_on == 1))
+                    self.assertIsNotNone(teacher.v9.last_water_sp_cmd)
+                elif step == 2:
+                    # Divergent learner flips Plant & all AHUs OFF
+                    exec_act = {
+                        "continuous_action": -np.ones_like(exp_act["continuous_action"], dtype=np.float32),
+                        "discrete_action": np.zeros_like(exp_act["discrete_action"], dtype=np.int32),
+                    }
+                    teacher.sync_executed_action(obs_cur, exec_act)
+                    self.assertTrue(np.all(teacher.v9.prev_ahu_on == 0))
+                    self.assertIsNone(teacher.v9.last_water_sp_cmd)
+                    self.assertAlmostEqual(float(np.sum(teacher.v9.prev_zone_f_act)), 0.0, places=6)
+                else:
+                    # Steps 3, 4, 5: 3 consecutive expert interventions (executed == expert)
+                    exec_act = exp_act
+                    synced = teacher.sync_executed_action(obs_cur, exec_act)
+                    self.assertFalse(synced)
+                _, _, _, _, info = env.step(exec_act)
+                obs_cur = info["raw_obs"]
+            self.assertGreaterEqual(teacher.exact_match_steps, 3)
+
+
+class Task32ComfortAwareWeightingTests(unittest.TestCase):
+    def test_comfort_weights_bounds_causality_padding_and_numpy_torch_parity(self):
+        rng = np.random.default_rng(123)
+        B, K, V = 4, 3, 5
+        obs_g = np.zeros((B, len(GLOBAL_FEATURE_NAMES)), dtype=np.float32)
+        obs_z = np.zeros((B, V, len(ZONE_FEATURE_NAMES)), dtype=np.float32)
+        zone_mask = np.array(
+            [
+                [True, True, True, False, False],
+                [True, True, True, True, False],
+                [True, True, True, True, True],
+                [True, True, False, False, False],
+            ],
+            dtype=np.bool_,
+        )
+        ahu_mask = np.ones((B, K), dtype=np.bool_)
+
+        idx_occ = GLOBAL_FEATURE_NAMES.index("occupants_per_zone")
+        idx_cm = GLOBAL_FEATURE_NAMES.index("comfort_mode_now")
+        idx_cms = GLOBAL_FEATURE_NAMES.index("comfort_mode_soon")
+        idx_zt = ZONE_FEATURE_NAMES.index("zone_temp_norm")
+        idx_hsp = ZONE_FEATURE_NAMES.index("zone_heat_sp_norm")
+        idx_csp = ZONE_FEATURE_NAMES.index("zone_cool_sp_norm")
+
+        # Sample 0: unoccupied eco
+        # Sample 1: preheat (comfort_mode_soon only) with 2K cold margin
+        obs_g[1, idx_cms] = 1.0
+        obs_z[1, :4, idx_hsp] = 0.0
+        obs_z[1, 0, idx_zt] = -0.4  # 2K cold
+        # Sample 2: occupied with 2K hot margin on zone 0
+        obs_g[2, idx_occ] = 0.5
+        obs_g[2, idx_cm] = 1.0
+        obs_z[2, :5, idx_csp] = 0.2
+        obs_z[2, 0, idx_zt] = 0.6  # 2K hot
+        # Sample 3: occupied extreme 15K cold (must saturate at max_weight=3.0!)
+        obs_g[3, idx_occ] = 0.5
+        obs_g[3, idx_cm] = 1.0
+        obs_z[3, :2, idx_hsp] = 0.0
+        obs_z[3, :2, idx_zt] = -3.0
+
+        cfg_raw = BCLossConfig(
+            plant_pos_weight=6.0,
+            ahu_pos_weight=1.6,
+            w_plant_continuous=10.0,
+            w_ahu_continuous=10.0,
+            w_zone_continuous=15.0,
+            comfort_weight_enabled=True,
+            comfort_weight_occ_base=1.25,
+            comfort_weight_preheat_base=1.25,
+            comfort_weight_margin_slope=0.60,
+            comfort_weight_max=3.0,
+            comfort_weight_zone_boost=0.50,
+            comfort_weight_normalize_batch=False,
+        )
+        sw_np, zw_np = compute_comfort_sample_weights_numpy(obs_g, obs_z, zone_mask, cfg_raw)
+        self.assertAlmostEqual(sw_np[0], 1.0, places=6)
+        self.assertGreater(sw_np[1], sw_np[0])
+        self.assertGreater(sw_np[2], sw_np[0])
+        self.assertAlmostEqual(sw_np[3], 3.0, places=6)  # bounded strictly <= max_weight!
+        # Violating zone 0 in sample 2 must get higher zone weight than non-violating zone 1
+        self.assertGreater(zw_np[2, 0], zw_np[2, 1])
+        # Padded zone slots must get strictly 0.0 zone weight
+        self.assertEqual(zw_np[0, 3], 0.0)
+        self.assertEqual(zw_np[0, 4], 0.0)
+
+        # Padding invariance: corrupt padded zone slots with extreme values -> weights MUST NOT change
+        obs_z_corrupt = obs_z.copy()
+        obs_z_corrupt[~zone_mask] = 999.0
+        sw_np_c, zw_np_c = compute_comfort_sample_weights_numpy(obs_g, obs_z_corrupt, zone_mask, cfg_raw)
+        np.testing.assert_allclose(sw_np, sw_np_c, atol=0.0)
+        np.testing.assert_allclose(zw_np, zw_np_c, atol=0.0)
+
+        # Exact NumPy vs PyTorch loss parity with batch normalization enabled
+        cfg_norm = BCLossConfig(
+            plant_pos_weight=6.0,
+            ahu_pos_weight=1.6,
+            w_plant_continuous=10.0,
+            w_ahu_continuous=10.0,
+            w_zone_continuous=15.0,
+            comfort_weight_enabled=True,
+            comfort_weight_normalize_batch=True,
+        )
+        sw_t, zw_t = compute_comfort_sample_weights_torch(
+            torch.from_numpy(obs_g), torch.from_numpy(obs_z_corrupt), torch.from_numpy(zone_mask), cfg_norm
+        )
+        sw_n2, zw_n2 = compute_comfort_sample_weights_numpy(obs_g, obs_z, zone_mask, cfg_norm)
+        np.testing.assert_allclose(sw_t.numpy(), sw_n2, atol=1e-6)
+        np.testing.assert_allclose(zw_t.numpy(), zw_n2, atol=1e-6)
+        self.assertAlmostEqual(float(np.mean(sw_n2)), 1.0, places=6)
+
+        preds_np = {
+            "plant_discrete_logits": rng.normal(size=(B,)).astype(np.float32),
+            "ahu_discrete_logits": rng.normal(size=(B, K)).astype(np.float32),
+            "plant_continuous": rng.uniform(-1, 1, size=(B, 2)).astype(np.float32),
+            "ahu_continuous": rng.uniform(-1, 1, size=(B, K, 3)).astype(np.float32),
+            "zone_continuous": rng.uniform(-1, 1, size=(B, V, 2)).astype(np.float32),
+        }
+        inputs_np = {
+            "obs_global": obs_g,
+            "obs_plant": np.zeros((B, 12), dtype=np.float32),
+            "obs_ahu": np.zeros((B, K, 22), dtype=np.float32),
+            "obs_zone": obs_z_corrupt,
+            "zone_to_ahu": np.zeros((B, V), dtype=np.int32),
+            "ahu_mask": ahu_mask,
+            "zone_mask": zone_mask,
+        }
+        targets_np = {
+            "plant_discrete": np.array([0, 1, 0, 1], dtype=np.int32),
+            "ahu_discrete": np.ones((B, K), dtype=np.int32),
+            "plant_continuous": rng.uniform(-1, 1, size=(B, 2)).astype(np.float32),
+            "ahu_continuous": rng.uniform(-1, 1, size=(B, K, 3)).astype(np.float32),
+            "zone_continuous": rng.uniform(-1, 1, size=(B, V, 2)).astype(np.float32),
+            "plant_active_mask": np.array([False, True, False, True], dtype=np.bool_),
+            "ahu_active_mask": np.ones((B, K), dtype=np.bool_),
+            "zone_damper_active_mask": zone_mask.copy(),
+            "zone_reheat_active_mask": zone_mask & np.array([False, True, False, True])[:, None],
+        }
+        batch = BCBatch(
+            inputs=inputs_np,
+            targets=targets_np,
+            meta={"episode_ids": ["e0", "e1", "e2", "e3"]},
+        )
+        loss_np = compute_bc_loss_numpy(preds_np, batch, cfg_norm)
+        loss_t = compute_bc_loss_torch(
+            {k: torch.from_numpy(v) for k, v in preds_np.items()},
+            {k: torch.from_numpy(v) for k, v in inputs_np.items()},
+            {k: torch.from_numpy(v) for k, v in targets_np.items()},
+            cfg_norm,
+        )
+        for k in loss_np:
+            self.assertAlmostEqual(float(loss_t[k].item()), loss_np[k], places=5)
 
 
 if __name__ == "__main__":

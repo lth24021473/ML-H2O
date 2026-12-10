@@ -65,20 +65,196 @@ FORBIDDEN_DAGGER_BUILDINGS = frozenset(
 
 @dataclass(frozen=True)
 class DAggerRolloutConfig:
-    """Controlled learner/expert mixture & optional safety intervention parameters."""
+    """Controlled learner/expert mixture & safe causal intervention parameters (data collection only)."""
 
-    beta_expert: float = 0.0  # probability of executing expert action instead of learner (0.0 = pure learner rollout)
+    beta_expert: float = 0.0  # probability of executing expert action instead of learner
     mixture_seed: int = 2026
-    intervention_temp_margin_k: float | None = None  # optional extreme recovery cap (e.g., 10.0 K); None = disabled
+    intervention_temp_margin_k: float | None = None  # occupied/comfort-mode trigger margin in raw Kelvin
+    preheat_intervention_margin_k: float | None = None  # preheating (comfort_mode_soon) trigger below 21C comfort target
+    boiler_min_preheat_temp_k: float | None = None  # min boiler water temp (K) during cold preheat/occ when expert wants boiler ON
+    boiler_cold_oat_k: float = 285.15  # 12 C cold/cool threshold for boiler preheat guard
+    intervention_release_margin_k: float | None = None  # hysteresis release threshold (< trigger)
+    intervention_min_steps: int = 1  # minimum consecutive expert recovery steps once triggered
+    intervention_max_steps: int = 24  # cap burst duration so expert cannot hijack an episode
+    preheat_comfort_target_k: float = 294.15  # 21 C reference target for preheating readiness check
 
     def __post_init__(self) -> None:
         if not (0.0 <= self.beta_expert <= 1.0):
             raise ValueError(f"beta_expert must be in [0, 1], got {self.beta_expert}")
         if self.intervention_temp_margin_k is not None and self.intervention_temp_margin_k <= 0.0:
             raise ValueError("intervention_temp_margin_k must be positive when set.")
+        if self.preheat_intervention_margin_k is not None and self.preheat_intervention_margin_k <= 0.0:
+            raise ValueError("preheat_intervention_margin_k must be positive when set.")
+        if self.boiler_min_preheat_temp_k is not None and self.boiler_min_preheat_temp_k < 273.15:
+            raise ValueError("boiler_min_preheat_temp_k must be in Kelvin (>= 273.15 K).")
+        if self.intervention_release_margin_k is not None:
+            if self.intervention_release_margin_k < 0.0:
+                raise ValueError("intervention_release_margin_k must be non-negative.")
+            if (
+                self.intervention_temp_margin_k is not None
+                and self.intervention_release_margin_k >= self.intervention_temp_margin_k
+            ):
+                raise ValueError(
+                    "intervention_release_margin_k must be strictly less than intervention_temp_margin_k."
+                )
+        if self.intervention_min_steps < 1:
+            raise ValueError("intervention_min_steps must be >= 1.")
+        if self.intervention_max_steps < self.intervention_min_steps:
+            raise ValueError("intervention_max_steps must be >= intervention_min_steps.")
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+def compute_raw_thermal_state(raw_obs: np.ndarray, extractor: Any) -> dict[str, Any]:
+    """Compute exact unclipped Kelvin thermal margins & boiler water temp from raw_obs + metadata.
+
+    Strictly causal: reads only current observation indices mapped by ``building_meta_data`` and
+    denormalizes using ``observation_normalization_metadata`` without feature clipping.
+    """
+    obs = np.asarray(raw_obs, dtype=np.float64)
+    z_temp_k = obs[extractor._z_temp_idx] * extractor._z_temp_s + extractor._z_temp_m
+    z_hsp_k = obs[extractor._z_hsp_idx] * extractor._z_hsp_s + extractor._z_hsp_m
+    z_csp_k = obs[extractor._z_csp_idx] * extractor._z_csp_s + extractor._z_csp_m
+    cold_dev_k = np.maximum(0.0, z_hsp_k - z_temp_k)
+    hot_dev_k = np.maximum(0.0, z_temp_k - z_csp_k)
+    hws_temp_k = float(obs[extractor._idx_hws_temp]) * extractor._dn_hws_temp[1] + extractor._dn_hws_temp[0]
+    oat_k = float(np.mean(obs[extractor._ahu_oat_idx] * extractor._ahu_oat_s + extractor._ahu_oat_m))
+    return {
+        "zone_temps_k": z_temp_k,
+        "zone_heat_sp_k": z_hsp_k,
+        "zone_cool_sp_k": z_csp_k,
+        "cold_dev_k": cold_dev_k,
+        "hot_dev_k": hot_dev_k,
+        "max_cold_k": float(np.max(cold_dev_k)) if cold_dev_k.size else 0.0,
+        "mean_cold_k": float(np.mean(cold_dev_k)) if cold_dev_k.size else 0.0,
+        "max_hot_k": float(np.max(hot_dev_k)) if hot_dev_k.size else 0.0,
+        "mean_hot_k": float(np.mean(hot_dev_k)) if hot_dev_k.size else 0.0,
+        "min_zone_temp_k": float(np.min(z_temp_k)) if z_temp_k.size else 294.15,
+        "hws_temp_k": hws_temp_k,
+        "oat_k": oat_k,
+    }
+
+
+class SafeInterventionController:
+    """Causal multi-step hysteresis safety intervention for DAgger data collection ONLY.
+
+    Never used inside any ML submission policy. Prevents runaway pre-occupancy / boiler tank
+    collapse during learner rollouts while keeping expert intervention bounded so the learner
+    still visits genuine recovery states.
+    """
+
+    def __init__(self, cfg: DAggerRolloutConfig) -> None:
+        self.cfg = cfg
+        self._active: bool = False
+        self._burst_steps: int = 0
+        self._cooldown_steps: int = 0
+        self.burst_durations: list[int] = []
+        self.trigger_counts: dict[str, int] = {"occupied": 0, "preheat": 0, "boiler": 0}
+
+    def reset(self) -> None:
+        if self._active and self._burst_steps > 0:
+            self.burst_durations.append(self._burst_steps)
+        self._active = False
+        self._burst_steps = 0
+        self._cooldown_steps = 0
+
+    def decide(
+        self,
+        *,
+        occ_now: bool,
+        cm_now: bool,
+        cm_soon: bool,
+        raw_max_cold_k: float,
+        raw_max_hot_k: float,
+        min_zone_temp_k: float,
+        hws_temp_k: float,
+        oat_k: float,
+        expert_plant_on: int,
+    ) -> tuple[bool, str | None]:
+        """Return (should_intervene, trigger_reason_or_hold)."""
+        cfg = self.cfg
+        preheat_active = bool(cm_soon and not cm_now and not occ_now)
+        active_window = bool(occ_now or cm_now)
+        raw_max_dev = max(float(raw_max_cold_k), float(raw_max_hot_k))
+        preheat_cold_gap = max(0.0, float(cfg.preheat_comfort_target_k) - float(min_zone_temp_k))
+
+        occ_trigger = (
+            cfg.intervention_temp_margin_k is not None
+            and active_window
+            and raw_max_dev >= cfg.intervention_temp_margin_k
+        )
+        preheat_trigger = (
+            cfg.preheat_intervention_margin_k is not None
+            and preheat_active
+            and preheat_cold_gap >= cfg.preheat_intervention_margin_k
+        )
+        boiler_trigger = (
+            cfg.boiler_min_preheat_temp_k is not None
+            and (active_window or preheat_active)
+            and float(oat_k) < float(cfg.boiler_cold_oat_k)
+            and int(expert_plant_on) == 1
+            and float(hws_temp_k) < float(cfg.boiler_min_preheat_temp_k)
+        )
+
+        # Hysteresis release check if currently inside an intervention burst
+        if self._active:
+            if self._burst_steps >= cfg.intervention_max_steps:
+                self.burst_durations.append(self._burst_steps)
+                self._active = False
+                self._burst_steps = 0
+                self._cooldown_steps = 4  # return control briefly to learner before any re-trigger
+                return False, None
+
+            release_k = (
+                cfg.intervention_release_margin_k
+                if cfg.intervention_release_margin_k is not None
+                else (
+                    0.5 * cfg.intervention_temp_margin_k
+                    if cfg.intervention_temp_margin_k is not None
+                    else 1.5
+                )
+            )
+            recovered_thermal = (
+                (not active_window or raw_max_dev <= release_k)
+                and (not preheat_active or preheat_cold_gap <= release_k)
+            )
+            recovered_boiler = (
+                cfg.boiler_min_preheat_temp_k is None
+                or not (active_window or preheat_active)
+                or int(expert_plant_on) == 0
+                or float(hws_temp_k) >= float(cfg.boiler_min_preheat_temp_k) + 3.0
+            )
+            if self._burst_steps >= cfg.intervention_min_steps and recovered_thermal and recovered_boiler:
+                self.burst_durations.append(self._burst_steps)
+                self._active = False
+                self._burst_steps = 0
+                return False, None
+            self._burst_steps += 1
+            return True, "hold"
+
+        if self._cooldown_steps > 0:
+            self._cooldown_steps -= 1
+            return False, None
+
+        reason: str | None = None
+        if occ_trigger:
+            reason = "occupied"
+        elif boiler_trigger:
+            reason = "boiler"
+        elif preheat_trigger:
+            reason = "preheat"
+
+        if reason is not None:
+            self.trigger_counts[reason] += 1
+            if cfg.intervention_min_steps > 1 or cfg.intervention_release_margin_k is not None:
+                self._active = True
+                self._burst_steps = 1
+            else:
+                self.burst_durations.append(1)
+            return True, reason
+
+        return False, None
 
 
 def assert_allowed_dagger_building(building: str) -> None:
@@ -136,9 +312,7 @@ def run_dagger_episode(
 
     idx_occ = GLOBAL_FEATURE_NAMES.index("occupants_per_zone")
     idx_cm = GLOBAL_FEATURE_NAMES.index("comfort_mode_now")
-    idx_zt = ZONE_FEATURE_NAMES.index("zone_temp_norm")
-    idx_hsp = ZONE_FEATURE_NAMES.index("zone_heat_sp_norm")
-    idx_csp = ZONE_FEATURE_NAMES.index("zone_cool_sp_norm")
+    idx_cms = GLOBAL_FEATURE_NAMES.index("comfort_mode_soon")
 
     with SmartBuildingMLRLEnv(
         building=building,
@@ -150,6 +324,7 @@ def run_dagger_episode(
         allow_strict_final_ood=False,
     ) as env:
         codec = env.action_codec
+        extractor = env.obs_extractor
         K = codec.num_ahus
         V = codec.num_zones
 
@@ -160,6 +335,7 @@ def run_dagger_episode(
             repo_root=repo_root,
             frozen_baselines_path=frozen_baselines_path,
         )
+        intervention_ctrl = SafeInterventionController(dagger_cfg)
 
         s_obs, info0 = env.reset(occupancy_seed=occupancy_seed, random_seed=random_seed)
         if hasattr(learner, "reset"):
@@ -191,18 +367,28 @@ def run_dagger_episode(
         truncated = np.empty((steps,), dtype=np.bool_)
         timesteps = np.arange(steps, dtype=np.int32)
 
-        # Telemetry counters
+        # Telemetry counters (using unclipped raw Kelvin thermal margins)
         learner_exec_steps = 0
         expert_mix_steps = 0
         intervention_steps = 0
         occ_steps = 0
         cm_steps = 0
+        preheat_steps = 0
         occ_comfort_viol_steps = 0
         recovery_cold_gt_1k_steps = 0
         recovery_cold_gt_2k_steps = 0
+        recovery_cold_gt_3k_steps = 0
+        recovery_cold_gt_5k_steps = 0
         recovery_hot_gt_1k_steps = 0
+        recovery_hot_gt_3k_steps = 0
+        preheat_recovery_cold_gt_1k_steps = 0
         max_cold_undershoot_k = 0.0
         max_hot_overshoot_k = 0.0
+        raw_max_occ_cold_k = 0.0
+        raw_max_occ_hot_k = 0.0
+        raw_max_preheat_cold_gap_k = 0.0
+        boiler_occ_c: list[float] = []
+        boiler_preheat_c: list[float] = []
         disagree_p_disc = 0
         disagree_a_disc = 0
         disagree_z_damper_sum = 0.0
@@ -213,24 +399,42 @@ def run_dagger_episode(
         for t in range(steps):
             occ_now = float(s_obs.global_features[idx_occ]) > 1e-6
             cm_now = float(s_obs.global_features[idx_cm]) > 0.5
-            if occ_now:
-                occ_steps += 1
-            if cm_now:
-                cm_steps += 1
+            cm_soon = float(s_obs.global_features[idx_cms]) > 0.5
+            preheat_now = bool(cm_soon and not cm_now and not occ_now)
 
-            heat_margin_k = (s_obs.zone_features[:, idx_zt] - s_obs.zone_features[:, idx_hsp]) * 5.0
-            cool_margin_k = (s_obs.zone_features[:, idx_zt] - s_obs.zone_features[:, idx_csp]) * 5.0
-            cold_u = float(np.max(np.maximum(0.0, -heat_margin_k)))
-            hot_o = float(np.max(np.maximum(0.0, cool_margin_k)))
+            raw_th = compute_raw_thermal_state(raw_obs, extractor)
+            cold_u = raw_th["max_cold_k"]
+            hot_o = raw_th["max_hot_k"]
+            hws_c = raw_th["hws_temp_k"] - 273.15
             max_cold_undershoot_k = max(max_cold_undershoot_k, cold_u)
             max_hot_overshoot_k = max(max_hot_overshoot_k, hot_o)
+
             if occ_now:
+                occ_steps += 1
+                boiler_occ_c.append(hws_c)
+                raw_max_occ_cold_k = max(raw_max_occ_cold_k, cold_u)
+                raw_max_occ_hot_k = max(raw_max_occ_hot_k, hot_o)
                 if cold_u > 1.0:
                     recovery_cold_gt_1k_steps += 1
                 if cold_u > 2.0:
                     recovery_cold_gt_2k_steps += 1
+                if cold_u > 3.0:
+                    recovery_cold_gt_3k_steps += 1
+                if cold_u > 5.0:
+                    recovery_cold_gt_5k_steps += 1
                 if hot_o > 1.0:
                     recovery_hot_gt_1k_steps += 1
+                if hot_o > 3.0:
+                    recovery_hot_gt_3k_steps += 1
+            if cm_now:
+                cm_steps += 1
+            if preheat_now:
+                preheat_steps += 1
+                boiler_preheat_c.append(hws_c)
+                preheat_gap = max(0.0, dagger_cfg.preheat_comfort_target_k - raw_th["min_zone_temp_k"])
+                raw_max_preheat_cold_gap_k = max(raw_max_preheat_cold_gap_k, preheat_gap)
+                if preheat_gap > 1.0:
+                    preheat_recovery_cold_gt_1k_steps += 1
 
             # 1. Query learner & synchronized frozen V9 on EXACTLY the same learner-visited state obs_t
             learner_raw = learner.get_action(raw_obs)
@@ -247,11 +451,17 @@ def run_dagger_episode(
             disagree_ahu_sat_sum += float(np.mean(np.abs(ls.ahu_continuous[:, 0] - es.ahu_continuous[:, 0])))
             disagree_plant_w_sum += abs(float(ls.plant_continuous[0] - es.plant_continuous[0]))
 
-            # 2. Decide executed action (learner, beta-mixture expert, or optional extreme intervention)
-            intervene = (
-                dagger_cfg.intervention_temp_margin_k is not None
-                and occ_now
-                and max(cold_u, hot_o) >= dagger_cfg.intervention_temp_margin_k
+            # 2. Decide executed action (safe preheat/boiler/margin intervention, beta-mixture, or learner)
+            intervene, _ = intervention_ctrl.decide(
+                occ_now=occ_now,
+                cm_now=cm_now,
+                cm_soon=cm_soon,
+                raw_max_cold_k=cold_u,
+                raw_max_hot_k=hot_o,
+                min_zone_temp_k=raw_th["min_zone_temp_k"],
+                hws_temp_k=raw_th["hws_temp_k"],
+                oat_k=raw_th["oat_k"],
+                expert_plant_on=int(es.plant_discrete),
             )
             if intervene:
                 executed_raw = expert_raw
@@ -305,6 +515,7 @@ def run_dagger_episode(
             a_list.append(s_next.ahu_features.copy())
             z_list.append(s_next.zone_features.copy())
 
+        intervention_ctrl.reset()
         mem = get_memory_stats_mb()
         traj = EpisodeTrajectory(
             global_features=np.stack(g_list, axis=0).astype(np.float32),
@@ -340,6 +551,7 @@ def run_dagger_episode(
 
     gc.collect()
     wall_s = time.perf_counter() - t0
+    bursts = intervention_ctrl.burst_durations
     meta = {
         "split": "training_set",
         "climate": climate,
@@ -350,19 +562,44 @@ def run_dagger_episode(
         "peak_ram_mb": mem.get("peak_ram_mb"),
         "mean_benchmark_score": round(float(-np.mean(rewards)), 8),
         "mean_comfort_loss": round(float(np.mean(c_losses)), 8),
+        "mean_energy_cost": round(float(np.mean(e_costs)), 8),
+        "mean_carbon_cost": round(float(np.mean(g_costs)), 8),
         "dagger_telemetry": {
             "learner_executed_steps": learner_exec_steps,
+            "learner_execution_rate": round(learner_exec_steps / max(steps, 1), 4),
             "expert_mixture_steps": expert_mix_steps,
+            "expert_mixture_rate": round(expert_mix_steps / max(steps, 1), 4),
             "intervention_steps": intervention_steps,
+            "intervention_rate": round(intervention_steps / max(steps, 1), 4),
+            "intervention_burst_count": len(bursts),
+            "intervention_mean_duration_steps": round(float(np.mean(bursts)), 2) if bursts else 0.0,
+            "intervention_max_duration_steps": int(max(bursts)) if bursts else 0,
+            "intervention_triggers": dict(intervention_ctrl.trigger_counts),
             "occupied_steps": occ_steps,
             "comfort_mode_steps": cm_steps,
+            "preheat_steps": preheat_steps,
             "occ_comfort_violation_steps": occ_comfort_viol_steps,
             "occ_comfort_violation_rate": round(occ_comfort_viol_steps / max(occ_steps, 1), 4),
             "recovery_occ_cold_gt_1k_steps": recovery_cold_gt_1k_steps,
             "recovery_occ_cold_gt_2k_steps": recovery_cold_gt_2k_steps,
+            "recovery_occ_cold_gt_3k_steps": recovery_cold_gt_3k_steps,
+            "recovery_occ_cold_gt_5k_steps": recovery_cold_gt_5k_steps,
             "recovery_occ_hot_gt_1k_steps": recovery_hot_gt_1k_steps,
+            "recovery_occ_hot_gt_3k_steps": recovery_hot_gt_3k_steps,
+            "preheat_recovery_cold_gt_1k_steps": preheat_recovery_cold_gt_1k_steps,
             "max_cold_undershoot_k": round(max_cold_undershoot_k, 3),
             "max_hot_overshoot_k": round(max_hot_overshoot_k, 3),
+            "raw_max_occ_cold_k": round(raw_max_occ_cold_k, 3),
+            "raw_max_occ_hot_k": round(raw_max_occ_hot_k, 3),
+            "raw_max_preheat_cold_gap_k": round(raw_max_preheat_cold_gap_k, 3),
+            "boiler_temp_occ_min_c": round(float(np.min(boiler_occ_c)), 2) if boiler_occ_c else None,
+            "boiler_temp_occ_p10_c": round(float(np.percentile(boiler_occ_c, 10)), 2) if boiler_occ_c else None,
+            "boiler_temp_occ_median_c": round(float(np.median(boiler_occ_c)), 2) if boiler_occ_c else None,
+            "boiler_temp_preheat_p10_c": round(float(np.percentile(boiler_preheat_c, 10)), 2) if boiler_preheat_c else None,
+            "expert_plant_on_rate": round(float(np.mean(exp_p_disc)), 4),
+            "expert_ahu_on_rate": round(float(np.mean(exp_a_disc)), 4),
+            "executed_plant_on_rate": round(float(np.mean(exec_p_disc)), 4),
+            "executed_ahu_on_rate": round(float(np.mean(exec_a_disc)), 4),
             "plant_disc_disagreement_rate": round(disagree_p_disc / steps, 4),
             "ahu_disc_disagreement_rate": round(disagree_a_disc / max(steps * K, 1), 4),
             "zone_damper_disagreement_mae": round(disagree_z_damper_sum / steps, 4),
@@ -532,6 +769,8 @@ def collect_dagger_dataset(
             "peak_ram_mb": meta["peak_ram_mb"],
             "mean_benchmark_score": meta["mean_benchmark_score"],
             "mean_comfort_loss": meta["mean_comfort_loss"],
+            "mean_energy_cost": meta["mean_energy_cost"],
+            "mean_carbon_cost": meta["mean_carbon_cost"],
             "dagger_telemetry": meta["dagger_telemetry"],
             "status": "completed",
             "completed_utc": datetime.now(timezone.utc).isoformat(),
@@ -540,9 +779,9 @@ def collect_dagger_dataset(
         dt = meta["dagger_telemetry"]
         print(
             f"[DAGGER] {eid} | T={episode_steps} K={meta['num_ahus']} V={meta['num_zones']} | "
-            f"occ={dt['occupied_steps']} rec_cold>1K={dt['recovery_occ_cold_gt_1k_steps']} "
-            f"max_cold={dt['max_cold_undershoot_k']:.2f}K | z_damp_dis={dt['zone_damper_disagreement_mae']:.3f} | "
-            f"wall={meta['runtime_seconds']:.1f}s ram={meta['peak_ram_mb']}MB",
+            f"lrn={dt['learner_execution_rate']:.2f} mix={dt['expert_mixture_rate']:.2f} int={dt['intervention_rate']:.2f} | "
+            f"occ_c={dt['raw_max_occ_cold_k']:.2f}K occ_h={dt['raw_max_occ_hot_k']:.2f}K bw_p10={dt['boiler_temp_occ_p10_c']}C | "
+            f"zd_dis={dt['zone_damper_disagreement_mae']:.3f} wall={meta['runtime_seconds']:.1f}s ram={meta['peak_ram_mb']}MB",
             flush=True,
         )
         del traj
@@ -557,11 +796,16 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--learner-id", type=str, required=True)
     parser.add_argument("--learner-path", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--preset", choices=["pilot_4", "train_15"], required=True)
+    parser.add_argument("--preset", choices=["pilot_4", "train_15", "cold_trans_10"], required=True)
     parser.add_argument("--steps", type=int, default=2016)
     parser.add_argument("--beta-expert", type=float, default=0.0)
     parser.add_argument("--mixture-seed", type=int, default=2026)
     parser.add_argument("--intervention-margin-k", type=float, default=None)
+    parser.add_argument("--preheat-margin-k", type=float, default=None)
+    parser.add_argument("--boiler-min-temp-c", type=float, default=None)
+    parser.add_argument("--release-margin-k", type=float, default=None)
+    parser.add_argument("--min-intervention-steps", type=int, default=1)
+    parser.add_argument("--max-intervention-steps", type=int, default=24)
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args(argv)
 
@@ -578,6 +822,8 @@ def main(argv: list[str] | None = None) -> None:
             ("building_train_5", "denver_3"),      # transitional
         }
         scenarios = [s for s in all_train if (s["building"], s["weather"]) in wanted]
+    elif args.preset == "cold_trans_10":
+        scenarios = [s for s in all_train if s["climate"] in {"cold", "transitional"}]
     else:
         scenarios = all_train
 
@@ -585,6 +831,13 @@ def main(argv: list[str] | None = None) -> None:
         beta_expert=args.beta_expert,
         mixture_seed=args.mixture_seed,
         intervention_temp_margin_k=args.intervention_margin_k,
+        preheat_intervention_margin_k=args.preheat_margin_k,
+        boiler_min_preheat_temp_k=(
+            float(args.boiler_min_temp_c) + 273.15 if args.boiler_min_temp_c is not None else None
+        ),
+        intervention_release_margin_k=args.release_margin_k,
+        intervention_min_steps=args.min_intervention_steps,
+        intervention_max_steps=args.max_intervention_steps,
     )
     manifest = collect_dagger_dataset(
         dataset_id=args.dataset_id,

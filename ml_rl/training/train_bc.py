@@ -141,6 +141,7 @@ def _assert_finite_dict(tensors: dict[str, torch.Tensor], label: str) -> None:
 def _build_loss_config(cfg: dict[str, Any], split_manifest: dict[str, Any]) -> BCLossConfig:
     lcfg = cfg.get("loss", {})
     hw = lcfg.get("head_weights", {})
+    cw = lcfg.get("comfort_weighting", {})
     return BCLossConfig.from_split_manifest(
         split_manifest,
         continuous_loss_type=str(lcfg.get("continuous_loss_type", "huber")),
@@ -152,6 +153,13 @@ def _build_loss_config(cfg: dict[str, Any], split_manifest: dict[str, Any]) -> B
         w_plant_continuous=float(hw.get("plant_continuous", 1.0)),
         w_ahu_continuous=float(hw.get("ahu_continuous", 1.0)),
         w_zone_continuous=float(hw.get("zone_continuous", 1.5)),
+        comfort_weight_enabled=bool(cw.get("enabled", False)),
+        comfort_weight_occ_base=float(cw.get("occ_base", 1.25)),
+        comfort_weight_preheat_base=float(cw.get("preheat_base", 1.25)),
+        comfort_weight_margin_slope=float(cw.get("margin_slope", 0.60)),
+        comfort_weight_max=float(cw.get("max_weight", 3.0)),
+        comfort_weight_zone_boost=float(cw.get("zone_boost", 0.50)),
+        comfort_weight_normalize_batch=bool(cw.get("normalize_batch", True)),
     )
 
 
@@ -430,6 +438,13 @@ def train_bc_model(
             "w_plant_continuous": loss_cfg.w_plant_continuous,
             "w_ahu_continuous": loss_cfg.w_ahu_continuous,
             "w_zone_continuous": loss_cfg.w_zone_continuous,
+            "comfort_weight_enabled": loss_cfg.comfort_weight_enabled,
+            "comfort_weight_occ_base": loss_cfg.comfort_weight_occ_base,
+            "comfort_weight_preheat_base": loss_cfg.comfort_weight_preheat_base,
+            "comfort_weight_margin_slope": loss_cfg.comfort_weight_margin_slope,
+            "comfort_weight_max": loss_cfg.comfort_weight_max,
+            "comfort_weight_zone_boost": loss_cfg.comfort_weight_zone_boost,
+            "comfort_weight_normalize_batch": loss_cfg.comfort_weight_normalize_batch,
         },
     }
     provenance = {

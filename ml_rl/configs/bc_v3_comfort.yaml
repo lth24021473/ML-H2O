@@ -1,0 +1,90 @@
+# Task 3.2 Ablation 2: ml_bc_v3_comfort
+# Identical data, initialization, and hyperparameters to ml_bc_v3_dagger;
+# isolates strictly causal, bounded comfort-aware supervised sample & zone weighting (obs_t ONLY).
+
+schema_version: 1
+model_id: ml_bc_v3_comfort
+architecture_family: hierarchical_deepsets_factorized_bc
+uses_physics_controller_at_inference: false
+export_format: pure_numpy_npz
+
+dataset:
+  dataset_id: train_bc_v9_7d
+  dataset_dir: results/ml_rl_datasets/train_bc_v9_7d
+  recovery_dataset_dir: results/ml_rl_datasets/dagger_v32_round2
+  recovery_sampling_ratio: 0.20
+  feature_contract_version: 3
+  feature_contract_sha256: 8b5d72b7ac834a4fcef97a8d6ac008e36b6df56747a9034db9532bc2f1c14a35
+  split_strategy: grouped_by_building
+  internal_val_building: building_train_4
+  train_buildings: [building_train_1, building_train_2, building_train_5]
+  split_seed: 42
+  collate: padded
+  episode_window_size: 2
+  verify_sha256: true
+
+model:
+  input_dims:
+    global: 25
+    plant: 12
+    ahu: 22
+    zone: 20
+  hidden_dims:
+    global_embed: 64
+    plant_embed: 32
+    zone_embed: 64
+    ahu_embed: 64
+    head_hidden: 64
+  pooling: mean_max_concat
+  activation: relu
+  normalization: layernorm
+  continuous_output_activation: tanh
+  discrete_output: binary_logit
+  discrete_threshold_inference: 0.5
+  exact_parameter_count: 78377
+
+loss:
+  pos_weight_source: training_subset_only
+  pos_weight_cap: 20.0
+  continuous_loss_type: huber
+  huber_delta: 0.25
+  active_weight: 1.0
+  inactive_weight: 0.10
+  head_weights:
+    plant_discrete: 1.0
+    ahu_discrete: 1.0
+    plant_continuous: 10.0
+    ahu_continuous: 10.0
+    zone_continuous: 15.0
+  comfort_weighting:
+    enabled: true
+    occ_base: 1.25
+    preheat_base: 1.25
+    margin_slope: 0.60
+    max_weight: 3.0
+    zone_boost: 0.50
+    normalize_batch: true
+  node_reduction: per_sample_valid_count_mean_then_batch_mean
+
+training:
+  framework: pytorch_cpu
+  device: cpu
+  torch_num_threads: 4
+  seed: 42
+  batch_size: 64
+  max_epochs: 15
+  optimizer: adamw
+  learning_rate: 1.5e-4
+  weight_decay: 1.0e-4
+  lr_scheduler: cosine_annealing
+  min_lr: 1.0e-5
+  grad_clip_norm: 1.0
+  early_stopping_patience: 6
+  warm_start_checkpoint: results/ml_rl_runs/ml_bc_v2_loss_10x_seed42/checkpoints/best_val.pt
+  selection_metric_internal: composite_bc_v2
+  selection_metric_closed_loop: fast_dev_4x2016_mean_benchmark_score
+
+checkpointing:
+  runs_root: results/ml_rl_runs
+  save_every_epoch: true
+  resume_supported: true
