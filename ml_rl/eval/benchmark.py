@@ -231,6 +231,7 @@ def _evaluate_episode(env, evaluate, policy_id, config_dir, steps):
         "num_ahus": num_ahus,
         "invalid_actions": 0,
         "action_dtypes_match_spec": dtypes_match_spec,
+        "policy_fallback_actions": getattr(policy, "action_fallbacks", None),
     }
 
 

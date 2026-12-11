@@ -713,6 +713,28 @@
         "full_30x8640": null,
         "kaggle_public_lb": null
       }
+    },
+    {
+      "id": "v_13_physics",
+      "path": "submissions/physics/adaptive_empc/v_13_physics.py",
+      "category": "physics",
+      "method": "Standalone multi-zone 3R3C EMPC with independent experimental physics corrections",
+      "parent": "v_11_physics",
+      "key_changes": [
+        "Separate scheduled internal gain from end-of-step comfort scoring and align observed occupants with the observer history.",
+        "Match the inter-zone regression to the symmetric conductance used by the thermal model.",
+        "Test surplus boiler inventory pricing and allow a rollout AHU to coast inside the scored band."
+      ],
+      "ml_weights": null,
+      "tuning_env_var": "V13_TUNE",
+      "source_sha256": "ab72d01df5e72c135ae11615cbdc3d95a4f5b460468b838668769a9a6105151d",
+      "source_commit": "task7_v13_ablation",
+      "status": "Experimental",
+      "benchmark_evidence": {
+        "fast_dev_4x2016": null,
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
     }
   ]
 }
