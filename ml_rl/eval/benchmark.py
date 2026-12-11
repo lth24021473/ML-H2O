@@ -253,6 +253,7 @@ def run_benchmark(
     allow_strict_final_ood: bool = False,
     conclusion: str | None = None,
     training_scenarios: list[str] | None = None,
+    validation_scenarios: list[str] | None = None,
 ) -> dict[str, Any]:
     """Execute a reproducible, RAM-safe, resumable benchmark over a named split."""
     if workers != 1:
@@ -265,6 +266,9 @@ def run_benchmark(
             "strict_final_ood is LOCKED against accidental evaluation during development. "
             "Pass allow_strict_final_ood=True only at final milestone evaluation."
         )
+
+    if validation_scenarios is not None and split_name != "validation_set":
+        raise ExperimentError("Validation scenario selection requires split validation_set.")
 
     verify_no_data_leakage(splits_path=splits_path)
     manifest_hash = splits_manifest_sha256(splits_path)
@@ -279,6 +283,20 @@ def run_benchmark(
             (building, weather) for building, weather in scenario_pairs
             if f"{building}/{weather}" in selected
         ]
+    if validation_scenarios is not None:
+        fast_dev_pairs = {
+            (s["building"], s["weather"])
+            for s in get_split_scenarios("fast_dev", splits_path=splits_path)
+        }
+        selected = set(validation_scenarios)
+        scenario_pairs = [
+            (building, weather) for building, weather in scenario_pairs
+            if (building, weather) not in fast_dev_pairs and f"{building}/{weather}" in selected
+        ]
+        if not selected or len(scenario_pairs) != len(selected):
+            raise ExperimentError(
+                "Validation scenario selection requires a nonempty subset of validation_set outside fast_dev."
+            )
     policy_meta = {pid: resolve_policy_metadata(pid) for pid in policy_ids}
 
     logger = ExperimentLogger(
@@ -410,7 +428,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--experiment-id", required=True)
     parser.add_argument("--split", default="fast_dev")
     parser.add_argument("--policies", nargs="+", default=["pid_water", "v_7", "v_9", "v_10"])
-    parser.add_argument("--training-scenarios", nargs="+", metavar="BUILDING/WEATHER")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--training-scenarios", nargs="+", metavar="BUILDING/WEATHER")
+    selection.add_argument("--validation-scenarios", nargs="+", metavar="BUILDING/WEATHER")
     parser.add_argument("--steps", type=int, default=int(defaults["episodes"]["fast_dev_steps"]))
     parser.add_argument("--random-seed", type=int, default=int(defaults["seeds"]["random_seed"]))
     parser.add_argument("--occupancy-seed", type=int, default=int(defaults["seeds"]["occupancy_seed"]))
@@ -441,6 +461,7 @@ def main(argv: list[str] | None = None) -> int:
         min_available_ram_mb=args.min_avail_ram_mb,
         conclusion=args.conclusion,
         training_scenarios=args.training_scenarios,
+        validation_scenarios=args.validation_scenarios,
     )
     print(f"\nSummary saved -> {out_dir / 'summary.json'} | status={summary['status']}", flush=True)
     return 0 if summary["status"] == "completed" else 1

@@ -32,6 +32,40 @@ class ResumeBenchmarkTests(unittest.TestCase):
                         steps=288,
                     )
 
+    def test_validation_selection_excludes_fast_dev_and_logs_manifest_order(self):
+        cold = "building_train_7/fairbanks_7"
+        hot = "building_train_8/singapore_7"
+        with tempfile.TemporaryDirectory() as tmp:
+            common = {
+                "experiment_id": "validation_selection",
+                "policy_ids": ["v_7"],
+                "output_dir": Path(tmp),
+                "steps": 288,
+            }
+            for split, selected, error in (
+                ("validation_set", [cold, "building_train_8/phoenix_4"], "outside fast_dev"),
+                ("validation_set", ["building_train_1/phoenix_5"], "outside fast_dev"),
+                ("validation_set", [], "outside fast_dev"),
+                ("training_set", [cold], "requires split validation_set"),
+                ("fast_dev", [cold], "requires split validation_set"),
+                ("strict_final_ood", [cold], "LOCKED"),
+            ):
+                with self.subTest(split=split, selected=selected), self.assertRaisesRegex(
+                    ExperimentError, error
+                ):
+                    run_benchmark(split_name=split, validation_scenarios=selected, **common)
+
+            policy_meta = {"source_sha256": "source", "policy_config_sha256": "config"}
+            with patch("ml_rl.eval.benchmark.ExperimentLogger") as logger_type, patch(
+                "ml_rl.eval.benchmark.resolve_policy_metadata", return_value=policy_meta
+            ):
+                logger_type.return_value.load_completed_record.return_value = {"benchmark_score": 0.0}
+                run_benchmark(split_name="validation_set", validation_scenarios=[hot, cold], **common)
+                self.assertEqual(
+                    logger_type.call_args.kwargs["expected_scenarios"],
+                    [("building_train_7", "fairbanks_7"), ("building_train_8", "singapore_7")],
+                )
+
     def test_resume_skips_completed_and_finishes_remaining_scenarios(self):
         calls: list[tuple[str, str, str]] = []
 
