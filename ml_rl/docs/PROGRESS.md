@@ -193,3 +193,8 @@ Người dùng xác nhận năm điểm Public ngày 12/12/2026. **Physics V13 c
 | V9 Plus | `v_9_plus` | `0.00943` |
 | Hybrid Residual V1 | `hybrid_v9_plus_res_v1` | `0.00943` |
 | Pure ML BC V3 | `ml_bc_v3` | `0.74668` |
+
+## 18. Task 10 (Advanced Adaptive Nonlinear Economic MPC)
+
+- Khóa đối chứng V13 tại `4ac5ebe`. SciPy 1.16.3 hoạt động trên Windows với Python 3.12.10 và NumPy 2.0.2. Không cần cài thêm bộ giải để chạy oracle.
+- Giai đoạn 1 tối ưu trực tiếp các lệnh thiết bị trong 18 bước, dùng quỹ đạo V13 làm điểm khởi tạo. Đánh giá cả cửa sổ lẫn 72 bước chạy tiếp bằng V13 trên simulator. Bốn ca đã chốt theo hai quy mô 39/85 zone và hai khí hậu Fairbanks/Phoenix, chỉ thuộc `training_set`. Chi tiết giao thức và điều kiện mở giai đoạn online ở D-25.
