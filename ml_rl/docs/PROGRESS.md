@@ -177,3 +177,5 @@ Nguồn evidence: `ml_rl/eval/evidence/task04_pilot_dataset_evidence.json` (dữ
 ## 16. Task 9 (Hierarchical Economic MPC)
 
 - Giai đoạn kiểm toán dùng V13 khóa tại `3e0a0fc`, Fairbanks và Phoenix trên hai quy mô tòa nhà training. Tách công tơ fan, chiller, boiler, heat pump và pump, cân bằng nhiệt bồn và đo tải gió tươi. Dùng các đối chứng vật lý có điều kiện để chọn cơ chế điều khiển đáng sàng lọc.
+- V13 hoàn tất 4×720 bước, 0 hành động lỗi, 0 fallback, tổng thời gian episode 417,1 giây và RSS đỉnh 747,11 MiB. Ở Fairbanks, gas boiler chiếm 96,5% và 89,9% tổng điểm. Ở Phoenix, chiller chiếm 94,7% và 94,0%. Gió tươi ở sát mức tối thiểu cho lưu lượng đã cấp trên cả bốn ca. [Evidence kiểm toán](../eval/evidence/task90_v13_energy_headroom.json).
+- Loại hướng chỉ lập lịch boiler vì ngay cả khi giữ nguyên nhiệt cấp, trả lại trạng thái bồn cuối kỳ và giả định bỏ hết điểm bơm, mức giảm tối đa ở Fairbanks 1 là 0,962%. Ngưỡng ở Fairbanks 2 là 1,099% và cần bỏ ít nhất 88,5% điểm bơm để đạt 1%, với gas đã tiết kiệm tối đa. Sàng lọc đúng một planner dự báo chuyển tải lạnh khi AHU đang chạy ở hai ca Phoenix.

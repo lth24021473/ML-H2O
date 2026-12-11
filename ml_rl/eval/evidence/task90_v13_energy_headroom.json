@@ -1,0 +1,302 @@
+{
+  "schema_version": 1,
+  "experiment_id": "task90_v13_energy_headroom",
+  "start_checkpoint": "3e0a0fcf1ac44861f3a496061a449010fe647617",
+  "run_checkpoint": "4602474b6aa6f76eb88f76bf4b32a1a622af9b85",
+  "policy_id": "v_13_physics",
+  "policy_source_sha256": "3eabc07cac2f3ef11a4c66d16fa4aa7395db3dd1d7432f8a05883b5bc8f899e4",
+  "policy_config_sha256": "754534a83abdc52d51cc9d450ac62cb04e831f8f17e443acf9b332aa3821785c",
+  "simulator_fingerprint": "3efd0834e98e744293f927d8edeb8eda252e81f872b1ece4e7f269570639d40c",
+  "split_name": "training_set",
+  "split_manifest_sha256": "ef3398b049ecb55f50c80a7876a81a00221f34b72b462abe7e2f695a37cbb99b",
+  "episode_steps": 720,
+  "random_seed": 42,
+  "occupancy_seed": 17321,
+  "workers": 1,
+  "min_available_ram_mib": 250,
+  "action_checks": {
+    "total": 2880,
+    "invalid": 0,
+    "fallbacks": 0
+  },
+  "runs": [
+    {
+      "scenario": "building_train_1/fairbanks_1",
+      "zones": 39,
+      "ahus": 4,
+      "score": 0.018984716628842255,
+      "comfort": 0.0001860806034279353,
+      "energy": 0.005261336722596314,
+      "carbon": 0.013537299621076986,
+      "wall_seconds": 78.05618680000771,
+      "peak_ram_mib": 560.71,
+      "device_kwh": {
+        "fan": 42.921900980631555,
+        "chiller": 0,
+        "pump": 9.522694818536435,
+        "heat_pump": 0,
+        "boiler_gas": 4002.197935221355
+      },
+      "device_mean_energy_score": {
+        "fan": 0.0003122407435763913,
+        "chiller": 0,
+        "pump": 0.00006878069819549765,
+        "heat_pump": 0,
+        "boiler_gas": 0.004880315273938049
+      },
+      "device_mean_carbon_score": {
+        "fan": 0.00007693343617059659,
+        "chiller": 0,
+        "pump": 0.00001679868955110941,
+        "heat_pump": 0,
+        "boiler_gas": 0.013443567476870108
+      },
+      "thermal_kwh": {
+        "reheat": 3954.658814392497,
+        "boiler_standing_loss": 30.12246177863688,
+        "boiler_inventory_change": 17.41666666666667,
+        "boiler_balance_residual": -0.000007616446460313628,
+        "burner_without_water_flow": 4.391164388020833,
+        "outdoor_air_heating_burden": 1953.1849181350249,
+        "outdoor_air_cooling_burden": 0,
+        "minimum_outdoor_air_heating_at_same_flow": 1953.1848405224364,
+        "minimum_outdoor_air_cooling_at_same_flow": 0,
+        "site_cooling_reheat_overlap": 0,
+        "building_inventory_change": -4654.365516034797
+      },
+      "conditional_proxy_mean_score": {
+        "all_tank_loss_removed": 0.00014075858314673578,
+        "all_pump_energy_removed": 0.00008557938774660705,
+        "hvac_during_zero_occupancy_including_preconditioning": 0.002210118020738714,
+        "all_fan_pressure_premium_removed": 0.000056320592783878776,
+        "perfect_same_kwh_chiller_price_shift": 0
+      }
+    },
+    {
+      "scenario": "building_train_1/phoenix_5",
+      "zones": 39,
+      "ahus": 4,
+      "score": 0.012529474382366365,
+      "comfort": 0.00002717625673602201,
+      "energy": 0.010154336602139848,
+      "carbon": 0.002347961710699366,
+      "wall_seconds": 73.59056229999987,
+      "peak_ram_mib": 572.41,
+      "device_kwh": {
+        "fan": 64.73481763203935,
+        "chiller": 1215.5253872070305,
+        "pump": 0,
+        "heat_pump": 0,
+        "boiler_gas": 0
+      },
+      "device_mean_energy_score": {
+        "fan": 0.000513030710528692,
+        "chiller": 0.009641305889925749,
+        "pump": 0,
+        "heat_pump": 0,
+        "boiler_gas": 0
+      },
+      "device_mean_carbon_score": {
+        "fan": 0.00011840653715538378,
+        "chiller": 0.002229555172627261,
+        "pump": 0,
+        "heat_pump": 0,
+        "boiler_gas": 0
+      },
+      "thermal_kwh": {
+        "reheat": 0,
+        "boiler_standing_loss": 9.947950924849087,
+        "boiler_inventory_change": -9.947950924849303,
+        "boiler_balance_residual": 1.9922778704550836e-13,
+        "burner_without_water_flow": 0,
+        "outdoor_air_heating_burden": 0,
+        "outdoor_air_cooling_burden": 1061.0470712707213,
+        "minimum_outdoor_air_heating_at_same_flow": 0,
+        "minimum_outdoor_air_cooling_at_same_flow": 1061.0470291084996,
+        "site_cooling_reheat_overlap": 0,
+        "building_inventory_change": 2510.1844964005913
+      },
+      "conditional_proxy_mean_score": {
+        "all_tank_loss_removed": 0.00004397484537999393,
+        "all_pump_energy_removed": 0,
+        "hvac_during_zero_occupancy_including_preconditioning": 0.00015238582172846912,
+        "all_fan_pressure_premium_removed": 0.000007714489648692338,
+        "perfect_same_kwh_chiller_price_shift": 0.0006156442962721319
+      }
+    },
+    {
+      "scenario": "building_train_2/fairbanks_2",
+      "zones": 85,
+      "ahus": 9,
+      "score": 0.021657857064206434,
+      "comfort": 0.0013425003848102747,
+      "energy": 0.005700139438514346,
+      "carbon": 0.014615217635647503,
+      "wall_seconds": 133.4117751000158,
+      "peak_ram_mib": 745.52,
+      "device_kwh": {
+        "fan": 159.81384695943177,
+        "chiller": 0,
+        "pump": 46.44155363965034,
+        "heat_pump": 0,
+        "boiler_gas": 9645.793799443567
+      },
+      "device_mean_energy_score": {
+        "fan": 0.0005268434923491636,
+        "chiller": 0,
+        "pump": 0.00015198511850751577,
+        "heat_pump": 0,
+        "boiler_gas": 0.005021310812528693
+      },
+      "device_mean_carbon_score": {
+        "fan": 0.00012563170241975896,
+        "chiller": 0,
+        "pump": 0.000035887269238432896,
+        "heat_pump": 0,
+        "boiler_gas": 0.014453698661680291
+      },
+      "thermal_kwh": {
+        "reheat": 9596.745388400113,
+        "boiler_standing_loss": 31.631753572672107,
+        "boiler_inventory_change": 17.41666666666667,
+        "boiler_balance_residual": -0.000009195892291525634,
+        "burner_without_water_flow": 3.3756640268961533,
+        "outdoor_air_heating_burden": 5351.7640328886555,
+        "outdoor_air_cooling_burden": 0,
+        "minimum_outdoor_air_heating_at_same_flow": 5351.76382022867,
+        "minimum_outdoor_air_cooling_at_same_flow": 0,
+        "site_cooling_reheat_overlap": 0,
+        "building_inventory_change": -837.8111279566674
+      },
+      "conditional_proxy_mean_score": {
+        "all_tank_loss_removed": 0.00006428466831982653,
+        "all_pump_energy_removed": 0.00018787238774594847,
+        "hvac_during_zero_occupancy_including_preconditioning": 0.003961745450257977,
+        "all_fan_pressure_premium_removed": 0.00021853550968024555,
+        "perfect_same_kwh_chiller_price_shift": 0
+      }
+    },
+    {
+      "scenario": "building_train_2/phoenix_6",
+      "zones": 85,
+      "ahus": 9,
+      "score": 0.008795104077499774,
+      "comfort": 0.00006865198332997862,
+      "energy": 0.007091150144231568,
+      "carbon": 0.0016353020804606687,
+      "wall_seconds": 132.07867819999228,
+      "peak_ram_mib": 747.11,
+      "device_kwh": {
+        "fan": 106.84968553670247,
+        "chiller": 1904.5188544921868,
+        "pump": 0,
+        "heat_pump": 0,
+        "boiler_gas": 0
+      },
+      "device_mean_energy_score": {
+        "fan": 0.00037605568056359265,
+        "chiller": 0.006715094457898717,
+        "pump": 0,
+        "heat_pump": 0,
+        "boiler_gas": 0
+      },
+      "device_mean_carbon_score": {
+        "fan": 0.00008621161025577944,
+        "chiller": 0.0015490904677443185,
+        "pump": 0,
+        "heat_pump": 0,
+        "boiler_gas": 0
+      },
+      "thermal_kwh": {
+        "reheat": 0,
+        "boiler_standing_loss": 10.328446645599083,
+        "boiler_inventory_change": -10.328446645598401,
+        "boiler_balance_residual": -6.823500098285251e-13,
+        "burner_without_water_flow": 0,
+        "outdoor_air_heating_burden": 0,
+        "outdoor_air_cooling_burden": 1720.4660268373905,
+        "minimum_outdoor_air_heating_at_same_flow": 0,
+        "minimum_outdoor_air_cooling_at_same_flow": 1720.4659584722165,
+        "site_cooling_reheat_overlap": 0,
+        "building_inventory_change": 751.9513857227107
+      },
+      "conditional_proxy_mean_score": {
+        "all_tank_loss_removed": 0.000020308973189820664,
+        "all_pump_energy_removed": 0,
+        "hvac_during_zero_occupancy_including_preconditioning": 0.00014169529174520317,
+        "all_fan_pressure_premium_removed": 0.00003341524515234663,
+        "perfect_same_kwh_chiller_price_shift": 0.00042384523664360397
+      }
+    }
+  ],
+  "interpretation": {
+    "outdoor_air": "Thermal burden at the measured delivered airflow; the minimum uses the installed recirculation cap. It is already part of other heat flows and must not be added to the billed kWh.",
+    "inventory": "Signed net heat accumulation. Negative boiler stock supplies loss in Phoenix, with zero metered gas. Cooler building stock is not a meter saving.",
+    "zero_occupancy": "Energy while no occupants were present includes useful preconditioning. Removing all of it is not a feasible saving estimate.",
+    "chiller_time_shift": "All measured chiller kWh at the cheapest combined normalized carrier weight of the episode. No capacity, comfort, timing or storage constraints; optimistic proxy only.",
+    "thermal_overlap": "Site-wide coincident gross flows only. There was no overlap in these episodes."
+  },
+  "cold_fixed_service": {
+    "verdict": "Do not screen a boiler-only planner",
+    "conditions": [
+      "same per-zone reheat and air service",
+      "same initial and terminal boiler stock",
+      "310–350 K water temperatures",
+      "maximum rise of 2.5 K per 300 s",
+      "cost/carbon at simulator reward timing",
+      "arbitrary instantaneous drawdown and no minimum load constraint in the relaxation",
+      "complete pump score removed in combined ceiling"
+    ],
+    "water_capacitance_j_per_k": 6270000,
+    "usable_water_stock_kwh": 69.666666666667,
+    "tank_ua_w_per_k": 6.25,
+    "cases": [
+      {
+        "scenario": "building_train_1/fairbanks_1",
+        "floor_loss_kwh": 17.8266,
+        "avoidable_loss_kwh_ceiling": 12.2959,
+        "avoidable_loss_score_ceiling": 0.00005745996,
+        "baseline_timing_max": 0.000032117916,
+        "alternative_timing_plus_variable_loss_min": -0.000007466069,
+        "gas_score_ceiling": 0.00009704395,
+        "gas_plus_all_pump_ceiling_pct": 0.96195
+      },
+      {
+        "scenario": "building_train_2/fairbanks_2",
+        "floor_loss_kwh": 21.0822,
+        "avoidable_loss_kwh_ceiling": 10.5496,
+        "avoidable_loss_score_ceiling": 0.00002132496,
+        "baseline_timing_max": 0.000019870204,
+        "alternative_timing_plus_variable_loss_min": -0.000009028422,
+        "gas_score_ceiling": 0.00005022358,
+        "gas_plus_all_pump_ceiling_pct": 1.09935,
+        "pump_score_required_for_one_percent_pct": 88.55
+      }
+    ]
+  },
+  "next_training_screen": {
+    "direction": "Same occupied AHU service with early thermal charging during active hot-weather cooling",
+    "reason": "Chillers dominate Phoenix; the relaxed tariff-only relocation proxy leaves 4.91%/4.82% before enforcing thermal degradation, tariff access or actuator constraints.",
+    "scenarios": [
+      "building_train_1/phoenix_5",
+      "building_train_2/phoenix_6"
+    ],
+    "baseline_experiment": "task90_v13_energy_headroom",
+    "promotion_training_gate": {
+      "min_pct_improvement_of_paired_mean": 1,
+      "allow_per_case_regression": false,
+      "require_active_action_change": true,
+      "maximum_invalid_actions": 0,
+      "maximum_fallbacks": 0,
+      "require_terminal_stock_review": true
+    },
+    "future_confirmation_if_qualified": {
+      "fast_dev": "4 x 2016",
+      "validation_steps": 2016,
+      "validation_scenarios": [
+        "building_train_7/phoenix_3",
+        "building_train_8/denver_6"
+      ]
+    }
+  }
+}
