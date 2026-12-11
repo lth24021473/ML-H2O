@@ -10,7 +10,8 @@
 - **Repository:** `https://github.com/lth24021473/ML-H2O` (thư mục cục bộ: `D:\SmartBuildings\ML-H2O`)
 - **Branch:** `ML_RL`, remote `origin/ML_RL`.
 - **Kaggle Public Leaderboard đã được người dùng xác nhận.** Physics V13 (`0.00941`) là ứng viên có điểm Public tốt nhất hiện tại của dự án. Physics V11 đạt `0.00942`, V9 Plus và Hybrid Residual V1 cùng đạt `0.00943`, Pure ML BC V3 đạt `0.74668`. Chưa có kết quả Private Leaderboard. [Evidence Kaggle](../eval/evidence/kaggle_public_leaderboard_2026-12-12.json).
-- Task 10 bắt đầu từ `4ac5ebe`. Oracle ngoại tuyến dùng V13 làm nghiệm khởi tạo và chạy các cặp training Fairbanks/Phoenix theo D-25. Lệnh `.venv\Scripts\python.exe -m ml_rl.eval.task10_runner` lưu sau từng cặp ở `results/ml_rl_experiments/task10_local_oracle/checkpoint.json`. Dùng `--resume` khi bị gián đoạn, một worker, ngưỡng RAM 250 MiB. Mã oracle nằm dưới `ml_rl/eval/` dành cho kiểm toán ngoại tuyến.
+- **Task 10 đã hoàn tất và giữ Physics V13.** Oracle đổi 72/72 hành động trong bốn ca training Fairbanks/Phoenix. Loss trung bình trên simulator giảm 3,912% trong 18 bước can thiệp và giảm 0,261% khi tính cả 72 bước chạy tiếp. Ngưỡng mở NMPC online là 1%. Mã chạy nằm ở commit `ddc269d`, công thức và giới hạn ở D-25. Vòng oracle đã dừng và phiên bản nộp tiếp tục là V13. [Checkpoint và evidence](../eval/evidence/task100_oracle_screen.json).
+- Oracle có thể phát lại bằng `.venv\Scripts\python.exe -m ml_rl.eval.task10_runner`. Job đã hoàn tất ở `results/ml_rl_experiments/task10_local_oracle/checkpoint.json`. `--resume` dùng lại các cặp đã hoàn tất nếu SHA nguồn, simulator và cấu hình khớp. Một worker, ngưỡng RAM 250 MiB. Kiểm thử lịch sử `48/48`, kiểm thử liên quan `19/19` đạt.
 - Task 9 bắt đầu tại `3e0a0fc`. Kiểm toán đối chứng V13 hoàn tất 4×720 bước trên Fairbanks và Phoenix ở `building_train_1` và `building_train_2`, seed `42/17321`, một worker. [Evidence](../eval/evidence/task90_v13_energy_headroom.json). Dữ liệu công tơ và trạng thái simulator chỉ vào observer của benchmark. Policy nhận observation như cũ.
 - **Task 9 hoàn tất. Giữ V13 làm ứng viên Kaggle.** Planner chuyển tải lạnh cập nhật mỗi 30 phút, dùng chân trời 3 giờ và để V13 quyết định mỗi 5 phút. Hai ca Phoenix 720 bước đều hòa V13 về C/E/G và nhiệt tích trữ ròng cuối kỳ. Trong 240 lượt lập kế hoạch, không có đề xuất đổi mục tiêu. Điểm trung bình `0,0106622892` ở cả hai cấu hình, mức cải thiện 0% so với yêu cầu 1%. Dừng sau sàng lọc, chưa dùng Fast Dev hoặc validation và chưa đóng gói V15. [Evidence sàng lọc](../eval/evidence/task91_v15_hot_screen.json).
 - Job `task91_v15_hot_screen` đã hoàn tất, mỗi episode đã lưu checkpoint. Bản thử cục bộ ở `results/task9_hot_planner.py` và `results/task9_run_hot.py`. Bộ kiểm thử lịch sử `48/48` và kiểm thử liên quan `18/18` đạt. Cấu hình planner và mã nguồn V13 có checksum trong evidence. Hướng lập lịch boiler đã loại ở bước kiểm toán theo D-24.
@@ -50,7 +51,7 @@
 
 ## 2. Phạm vi đã phê duyệt và bước sau
 
-1. Task 9 đã kết thúc. Task 10 đang ở cổng oracle; giữ nguyên mã nguồn mọi submission trong giai đoạn này.
+1. Task 10 đã dừng ở cổng oracle. Mã nguồn các submission giữ nguyên. V13 là ứng viên hiện tại theo kết quả Public đã xác nhận.
 2. Ứng viên hiện tại là `submissions/physics/adaptive_empc/v_13_physics.py`. Công thức và kết quả kiểm chứng local của Tasks 7–9 nằm ở D-22, D-23, D-24 và các evidence JSON liên quan.
 
 ---

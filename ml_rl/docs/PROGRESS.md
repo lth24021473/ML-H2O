@@ -198,3 +198,14 @@ Người dùng xác nhận năm điểm Public ngày 12/12/2026. **Physics V13 c
 
 - Khóa đối chứng V13 tại `4ac5ebe`. SciPy 1.16.3 hoạt động trên Windows với Python 3.12.10 và NumPy 2.0.2. Không cần cài thêm bộ giải để chạy oracle.
 - Giai đoạn 1 tối ưu trực tiếp các lệnh thiết bị trong 18 bước, dùng quỹ đạo V13 làm điểm khởi tạo. Đánh giá cả cửa sổ lẫn 72 bước chạy tiếp bằng V13 trên simulator. Bốn ca đã chốt theo hai quy mô 39/85 zone và hai khí hậu Fairbanks/Phoenix, chỉ thuộc `training_set`. Chi tiết giao thức và điều kiện mở giai đoạn online ở D-25.
+- Đã hoàn tất bốn cặp với prefix và trạng thái nhiệt đầu khớp theo SHA-256. Hai nhánh cùng khởi tạo lại bộ điều khiển V13 tại thời điểm chuyển giao và tiếp tục trên trạng thái simulator của mỗi nhánh. Trung bình loss trong 18 bước giảm `3,912%`. Loss phần chạy tiếp tăng `0,596%`. Gộp cả 90 bước, loss trung bình từ `0,0826523763` xuống `0,0824368676`, giảm `0,261%`.
+
+| Ca training | Giảm loss trong 18 bước | Giảm loss cả 90 bước |
+|---|---:|---:|
+| Fairbanks 1, 39 zone | 7,076% | 1,064% |
+| Phoenix 5, 39 zone | 0,751% | −0,154% |
+| Fairbanks 2, 85 zone | 1,532% | 0,352% |
+| Phoenix 6, 85 zone | 0,843% | −0,304% |
+
+- Bốn nghiệm đổi đủ 72 hành động can thiệp. Tổng cộng 4.032 bước simulator gồm prefix, 0 hành động lỗi và 0 fallback. Bốn lượt L-BFGS-B chạm giới hạn 24 vòng, dùng nghiệm cục bộ khả thi và chọn lại lịch ON/OFF của V13. Thời gian giải 2,12–21,09 giây mỗi cửa sổ, tổng thời gian phát lại kể cả giải 759,4 giây và RSS đỉnh 758,33 MiB.
+- Dừng Task 10 tại giai đoạn oracle theo ngưỡng 1%. Bốn cặp là chẩn đoán training, với bồn cuối kỳ trùng và sai lệch điểm lưới nhiệt lớn nhất 0,049 K. Kiểm thử lịch sử `48/48` và kiểm thử liên quan `19/19` đạt. [Checkpoint, C/E/G và công tơ thiết bị](../eval/evidence/task100_oracle_screen.json).

@@ -1,0 +1,1086 @@
+{
+  "manifest": {
+    "schema_version": 1,
+    "split": "training_set",
+    "workers": 1,
+    "split_sha256": "ef3398b049ecb55f50c80a7876a81a00221f34b72b462abe7e2f695a37cbb99b",
+    "simulator_fingerprint": "3efd0834e98e744293f927d8edeb8eda252e81f872b1ece4e7f269570639d40c",
+    "policy_id": "v_13_physics",
+    "policy_source_sha256": "3eabc07cac2f3ef11a4c66d16fa4aa7395db3dd1d7432f8a05883b5bc8f899e4",
+    "policy_config_sha256": "754534a83abdc52d51cc9d450ac62cb04e831f8f17e443acf9b332aa3821785c",
+    "random_seed": 42,
+    "occupancy_seed": 17321,
+    "active_steps": 18,
+    "tail_steps": 72,
+    "min_ram_mib": 250,
+    "runner_sha256": "597f405cb40b356b9eb2a6759751f9d4e8b54bd363aab493b89c5318321d9b33",
+    "oracle_sha256": "451278b72339fb4594e32bb1ccf2d2bdceb4f269a86e1c6102eec64024720d82",
+    "equipment_sha256": "243966a5a006b702396769c3592e5752443c69f7b44007a640845f34dfdb89ed",
+    "cases": [
+      {
+        "building": "building_train_1",
+        "weather": "fairbanks_1",
+        "prefix": 576,
+        "hour": 6,
+        "weekday": 1
+      },
+      {
+        "building": "building_train_1",
+        "weather": "phoenix_5",
+        "prefix": 396,
+        "hour": 15,
+        "weekday": 0
+      },
+      {
+        "building": "building_train_2",
+        "weather": "fairbanks_2",
+        "prefix": 288,
+        "hour": 6,
+        "weekday": 0
+      },
+      {
+        "building": "building_train_2",
+        "weather": "phoenix_6",
+        "prefix": 396,
+        "hour": 15,
+        "weekday": 0
+      }
+    ],
+    "scenario_config_sha256": {
+      "building_train_1/fairbanks_1": {
+        "config.gin": "81f3fbcd5657e7afe2eb098a340334c667a77c1aa188b158a64ec9fb9d36d9d3",
+        "config.yaml": "05b0ab818c48c25f6c55d3cd23513eb33a4c8b339847ce1550c53c111fae146f",
+        "floor_plan.npy": "ca7b71a758dc30e61f8034260106b0bb18965302427693249bde2bba376d01b3",
+        "zone_map.npy": "985efc96044283a32c80af32580d4c3f0669eb279a4c8250bfc30b57cd6ec7e3"
+      },
+      "building_train_1/phoenix_5": {
+        "config.gin": "1c9d3e36b0cd5604995fa3a37281b59e653626d3b16638c27056f4d854d06283",
+        "config.yaml": "4bb88f01838ac9cacfe975be26d5055dcf10adfe4ea54c85af1c903174e34db1",
+        "floor_plan.npy": "ca7b71a758dc30e61f8034260106b0bb18965302427693249bde2bba376d01b3",
+        "zone_map.npy": "985efc96044283a32c80af32580d4c3f0669eb279a4c8250bfc30b57cd6ec7e3"
+      },
+      "building_train_2/fairbanks_2": {
+        "config.gin": "d5a9d39fc178a35d6247ae805b44613bc223aa53d8f21f3f80d3e17235e5680a",
+        "config.yaml": "33b423a073b7546900e70465d27a39a79ae192c9a00498c2a27cd99076f3cd67",
+        "floor_plan.npy": "c5ad1d2e5add3675587481a45533de0b46ef51cf50f0230b483baea377786d3e",
+        "zone_map.npy": "888a5cb6077bc048e1460565b33b25b7cc959aec30899930271845833b37f1c8"
+      },
+      "building_train_2/phoenix_6": {
+        "config.gin": "589684fee670dc20f15a4faffe6bb9bd3de1f8337a615af87141d8521fe0af21",
+        "config.yaml": "8b950161037efa445894001f6c1a039faec9b76c8671fbec748386ba5c53c3df",
+        "floor_plan.npy": "c5ad1d2e5add3675587481a45533de0b46ef51cf50f0230b483baea377786d3e",
+        "zone_map.npy": "888a5cb6077bc048e1460565b33b25b7cc959aec30899930271845833b37f1c8"
+      }
+    },
+    "controller_handback": "both arms reinitialize V13 controller; simulator remains live",
+    "scope": "off-policy local diagnostic with recorded exogenous future; not a submission or a global bound"
+  },
+  "status": "completed",
+  "completed_pairs": {
+    "building_train_1/fairbanks_1": {
+      "scenario": "building_train_1/fairbanks_1",
+      "prefix_steps": 576,
+      "branch": {
+        "timestamp": "2023-01-03 06:00:00",
+        "state_sha256": "f90522b02a5124600f98795d04947df6cd9ac1b5f09dcca7215cc38639392358",
+        "tank_k": 350,
+        "building_stock_kwh": 1282.140163627554,
+        "zone_air": [
+          293.3642295043303,
+          294.47084473904835,
+          294.4693391591926,
+          294.3366945455193,
+          294.17995753977,
+          294.24336468335434,
+          294.77390894100586,
+          294.6025333686459,
+          294.50355346778605,
+          294.40814498067846,
+          294.17550079947097,
+          293.5524747129111,
+          294.28360578875936,
+          294.08979758860653,
+          294.31595803871926,
+          294.48071089939674,
+          294.3251346766255,
+          294.20282496273353,
+          294.859952721883,
+          294.18977597909054,
+          294.60174723046316,
+          294.6587142146626,
+          294.5910819939674,
+          293.9472245765502,
+          294.22528057456293,
+          294.86162431723164,
+          294.25698514757676,
+          293.97391898190114,
+          294.46904179465804,
+          294.6593775498825,
+          294.4931156180031,
+          294.5261939750334,
+          294.4870476812801,
+          294.8669113981212,
+          293.2304311689128,
+          294.4696123279932,
+          294.62708370328016,
+          293.55901422492013,
+          293.6508815365465
+        ]
+      },
+      "prefix_sha256": "e854e80de4752ab57e704330261f459cd43b9bc155675eb50712ac8cb15580a9",
+      "baseline": {
+        "active": {
+          "steps": 18,
+          "score": 0.14115432939831596,
+          "C": 0.004842513674859803,
+          "E": 0.038777240860785316,
+          "G": 0.09753457486267084
+        },
+        "continuation": {
+          "steps": 72,
+          "score": 0.08872010321020335,
+          "C": 0.005942414893947577,
+          "E": 0.023170330018325344,
+          "G": 0.05960735829793043
+        },
+        "combined": {
+          "steps": 90,
+          "score": 0.09920694844782588,
+          "C": 0.005722434650130015,
+          "E": 0.026291712186817338,
+          "G": 0.06719280161087852
+        },
+        "wall_seconds": 60.215603299991926,
+        "fallback_actions": 0,
+        "metered_kwh": {
+          "active": {
+            "fan": 9.669129313151041,
+            "chiller": 0,
+            "pump": 2.5117100321451824,
+            "heat_pump": 0,
+            "boiler_gas": 711.527171875
+          },
+          "continuation": {
+            "fan": 17.721418650309246,
+            "chiller": 0,
+            "pump": 3.8560399607022604,
+            "heat_pump": 0,
+            "boiler_gas": 1771.70728125
+          }
+        }
+      },
+      "oracle": {
+        "active": {
+          "steps": 18,
+          "score": 0.1311660369972702,
+          "C": 0.0014882059185347676,
+          "E": 0.036985032645969404,
+          "G": 0.09269279843276602
+        },
+        "continuation": {
+          "steps": 72,
+          "score": 0.08989752018866852,
+          "C": 0.006165148512625441,
+          "E": 0.023445393255149806,
+          "G": 0.06028697842089327
+        },
+        "combined": {
+          "steps": 90,
+          "score": 0.09815122355038886,
+          "C": 0.005229759993807306,
+          "E": 0.02615332113331373,
+          "G": 0.06676814242326781
+        },
+        "wall_seconds": 61.12223919999087,
+        "fallback_actions": 0,
+        "metered_kwh": {
+          "active": {
+            "fan": 8.72311153157552,
+            "chiller": 0,
+            "pump": 3.341426778157552,
+            "heat_pump": 0,
+            "boiler_gas": 676.0294427083334
+          },
+          "continuation": {
+            "fan": 18.10875274658203,
+            "chiller": 0,
+            "pump": 3.8708010365168253,
+            "heat_pump": 0,
+            "boiler_gas": 1791.72450390625
+          }
+        }
+      },
+      "improvement_percent": 1.0641642686875303,
+      "changed_actions": 18,
+      "invalid_actions": 0,
+      "process_peak_rss_mib": 576.5,
+      "baseline_active_device_w": {
+        "fan": 6446.086208767361,
+        "chiller": 0,
+        "pump": 1674.4733547634548,
+        "gas": 474351.4479166667
+      },
+      "handback_delta_oracle_minus_baseline": {
+        "tank_k": -2.1357421875,
+        "building_stock_kwh": -8.528078537043257,
+        "max_abs_zone_air_k": 0.5600263565133332,
+        "max_abs_grid_k": 0.7849965681705839
+      },
+      "terminal_delta_oracle_minus_baseline": {
+        "tank_k": 0,
+        "building_stock_kwh": -2.3356093271627287,
+        "max_abs_zone_air_k": 0.031995848656492853,
+        "max_abs_grid_k": 0.04884710602766518
+      },
+      "diagnostics": {
+        "method": "condensed_direct_shooting_with_bounded_quasi_newton_and_active_branch_adjoint",
+        "window_steps": 18,
+        "iteration_budget": [
+          24,
+          12
+        ],
+        "trust_radius_normalized": 0.3,
+        "baseline_model_operating_loss": 2.5407780365814054,
+        "candidate_model_operating_loss": 2.3558496887963964,
+        "candidate_model_terminal_penalty": 0.05974734613422606,
+        "selected_schedule": "v13_discrete_schedule",
+        "discrete_interruptions_screened": 24,
+        "selected_discrete_changes": 0,
+        "baseline_model_fidelity": {
+          "air_correction_rmse_k": 0.5112573863178017,
+          "tank_correction_rmse_k": 0,
+          "measured_fan_w_rmse": 0.0002576605543294285,
+          "measured_chiller_w_rmse": 0,
+          "measured_pump_w_rmse": 0.0000803359002295193,
+          "measured_gas_w_rmse": 0.012081899881255333,
+          "measured_heat_pump_w_rmse": 0
+        },
+        "continuous_solver": {
+          "solver_success": false,
+          "solver_status": 1,
+          "solver_message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+          "iterations": 24,
+          "objective_evaluations": 30,
+          "accepted_finite_iterate": true
+        },
+        "alternate_schedule_solver": null,
+        "solve_seconds": 2.115787199989427
+      }
+    },
+    "building_train_1/phoenix_5": {
+      "scenario": "building_train_1/phoenix_5",
+      "prefix_steps": 396,
+      "branch": {
+        "timestamp": "2023-07-17 15:00:00",
+        "state_sha256": "21d2836cb8800fc09cb10613708618f39a232ac7038e4738c55b6ac447dd607a",
+        "tank_k": 336.8307129881193,
+        "building_stock_kwh": 8059.948377839213,
+        "zone_air": [
+          296.98973544107713,
+          296.98171523485735,
+          296.98022114462674,
+          296.98016828790696,
+          296.98535945173217,
+          296.9871015838944,
+          296.9412904232584,
+          296.97377918591184,
+          296.9478410583041,
+          296.97654618840926,
+          296.9861625909742,
+          296.9898154856509,
+          296.98436323105545,
+          296.98743015708334,
+          296.97487431552713,
+          296.9748920937631,
+          296.9611188221848,
+          296.9895278587852,
+          296.9443410683471,
+          296.9862585370197,
+          296.96859641722153,
+          296.9715515991753,
+          296.982423228846,
+          296.9808750094354,
+          296.9865175994438,
+          296.93760540595724,
+          296.98714429917374,
+          296.9627259437959,
+          296.9665033717618,
+          296.97602549745807,
+          296.9746236992124,
+          296.969999871074,
+          296.9825548931063,
+          296.9583593309832,
+          296.9926135585103,
+          296.9480209106598,
+          296.8659307875864,
+          296.99151146685244,
+          296.9925229023573
+        ]
+      },
+      "prefix_sha256": "37aa1b619ef6be5678e68242c5c7f7c81f9e08144953a50c73cfd2232be9e96c",
+      "baseline": {
+        "active": {
+          "steps": 18,
+          "score": 0.02729288202298339,
+          "C": 0,
+          "E": 0.022071643419803492,
+          "G": 0.005221238603179896
+        },
+        "continuation": {
+          "steps": 72,
+          "score": 0.09384180336791631,
+          "C": 0.09178426673896166,
+          "E": 0.0016680561254628912,
+          "G": 0.0003894805034917667
+        },
+        "combined": {
+          "steps": 90,
+          "score": 0.08053201909892974,
+          "C": 0.07342741339116933,
+          "E": 0.005748773584331012,
+          "G": 0.0013558321234293927
+        },
+        "wall_seconds": 47.20078139999532,
+        "fallback_actions": 0,
+        "metered_kwh": {
+          "active": {
+            "fan": 3.2869717407226564,
+            "chiller": 65.36314615885416,
+            "pump": 0,
+            "heat_pump": 0,
+            "boiler_gas": 0
+          },
+          "continuation": {
+            "fan": 1.009927205403646,
+            "chiller": 19.7428994140625,
+            "pump": 0,
+            "heat_pump": 0,
+            "boiler_gas": 0
+          }
+        }
+      },
+      "oracle": {
+        "active": {
+          "steps": 18,
+          "score": 0.0270878927436636,
+          "C": 0.00016517382417370835,
+          "E": 0.021772353592765296,
+          "G": 0.005150365326724594
+        },
+        "continuation": {
+          "steps": 72,
+          "score": 0.09404854912522281,
+          "C": 0.0919685143502334,
+          "E": 0.0016862954781728637,
+          "G": 0.0003937392968165438
+        },
+        "combined": {
+          "steps": 90,
+          "score": 0.08065641784891098,
+          "C": 0.07360784624502147,
+          "E": 0.005703507101091351,
+          "G": 0.0013450645027981538
+        },
+        "wall_seconds": 49.599499599979026,
+        "fallback_actions": 0,
+        "metered_kwh": {
+          "active": {
+            "fan": 3.2391104532877604,
+            "chiller": 64.4801171875,
+            "pump": 0,
+            "heat_pump": 0,
+            "boiler_gas": 0
+          },
+          "continuation": {
+            "fan": 1.0211844075520833,
+            "chiller": 19.958564453125,
+            "pump": 0,
+            "heat_pump": 0,
+            "boiler_gas": 0
+          }
+        }
+      },
+      "improvement_percent": -0.15447116733584396,
+      "changed_actions": 18,
+      "invalid_actions": 0,
+      "process_peak_rss_mib": 577.6,
+      "baseline_active_device_w": {
+        "fan": 2191.314493815104,
+        "chiller": 43575.430772569445,
+        "pump": 0,
+        "gas": 0
+      },
+      "handback_delta_oracle_minus_baseline": {
+        "tank_k": 0,
+        "building_stock_kwh": 1.1813146478743874,
+        "max_abs_zone_air_k": 0.04249255547188113,
+        "max_abs_grid_k": 0.05463486969870246
+      },
+      "terminal_delta_oracle_minus_baseline": {
+        "tank_k": 0,
+        "building_stock_kwh": 0.7514797830444877,
+        "max_abs_zone_air_k": 0.00791942535789758,
+        "max_abs_grid_k": 0.009274758858850873
+      },
+      "diagnostics": {
+        "method": "condensed_direct_shooting_with_bounded_quasi_newton_and_active_branch_adjoint",
+        "window_steps": 18,
+        "iteration_budget": [
+          24,
+          12
+        ],
+        "trust_radius_normalized": 0.3,
+        "baseline_model_operating_loss": 0.491271865737266,
+        "candidate_model_operating_loss": 0.4846056908583983,
+        "candidate_model_terminal_penalty": 0.0020135626284305684,
+        "selected_schedule": "v13_discrete_schedule",
+        "discrete_interruptions_screened": 24,
+        "selected_discrete_changes": 0,
+        "baseline_model_fidelity": {
+          "air_correction_rmse_k": 0.04371878407030547,
+          "tank_correction_rmse_k": 0,
+          "measured_fan_w_rmse": 0.00007807588136441725,
+          "measured_chiller_w_rmse": 0.0012635444341836345,
+          "measured_pump_w_rmse": 0,
+          "measured_gas_w_rmse": 0,
+          "measured_heat_pump_w_rmse": 0
+        },
+        "continuous_solver": {
+          "solver_success": false,
+          "solver_status": 1,
+          "solver_message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+          "iterations": 24,
+          "objective_evaluations": 35,
+          "accepted_finite_iterate": true
+        },
+        "alternate_schedule_solver": null,
+        "solve_seconds": 2.4651748000178486
+      }
+    },
+    "building_train_2/fairbanks_2": {
+      "scenario": "building_train_2/fairbanks_2",
+      "prefix_steps": 288,
+      "branch": {
+        "timestamp": "2023-02-13 06:00:00",
+        "state_sha256": "1da0c9808c781e21e72eb30898ac88abc6830c6dd6e3a13873eb8972b534127e",
+        "tank_k": 350,
+        "building_stock_kwh": 750.1697830692233,
+        "zone_air": [
+          293.4742601992731,
+          293.9986562208656,
+          294.04760666430343,
+          294.22867661039754,
+          294.01579061551325,
+          293.96475561449046,
+          293.89289520740584,
+          293.9561166199608,
+          293.4966362684445,
+          294.0654892037575,
+          294.1888912134681,
+          294.3638090741978,
+          294.0904371228275,
+          295.1009807225407,
+          294.6397979936254,
+          294.1409000341301,
+          294.4342822192463,
+          294.48222084606937,
+          293.7834585491436,
+          294.2486594837403,
+          294.64676233663477,
+          294.2406319557061,
+          294.2507113012959,
+          294.4414742283643,
+          294.8103583429822,
+          288.720940348843,
+          293.9864300322399,
+          294.83354511053165,
+          294.335968733712,
+          294.49284202391584,
+          294.01887946726816,
+          294.3962984142138,
+          294.502186054214,
+          294.09757182688963,
+          294.0538952663706,
+          294.05704321472615,
+          293.9912158936503,
+          293.98771601692357,
+          294.0312262095482,
+          293.4902978461552,
+          293.9940564022459,
+          293.9424744153144,
+          293.17256905425876,
+          293.8714389014032,
+          294.07090040858316,
+          294.0783455010299,
+          293.9762136597049,
+          293.9989834135823,
+          290.591365715893,
+          294.3091702323514,
+          294.02490664088197,
+          294.2673861315574,
+          294.2004220649894,
+          293.9322974534265,
+          294.56407811575366,
+          294.7232902367848,
+          290.8963974634676,
+          294.17660110134176,
+          294.422387320698,
+          294.43977429316107,
+          294.44358211859367,
+          294.4918925000805,
+          294.4293414249284,
+          294.52981272989945,
+          294.6768366421438,
+          293.9456048764072,
+          294.34803274464537,
+          294.5908899942177,
+          294.5747556956081,
+          294.1834714804232,
+          294.44335753122385,
+          294.3057465557233,
+          294.0070455996716,
+          294.5327852826467,
+          294.5753691436655,
+          295.0860997064153,
+          294.26147258170903,
+          293.9460253116845,
+          294.1303397094681,
+          294.1765359248977,
+          294.0340327452434,
+          294.06470663479337,
+          294.0040123940211,
+          288.444111877602,
+          293.5279034341513
+        ]
+      },
+      "prefix_sha256": "3de6f62d0c2ce4dba4855e159952e7afe013671bb489c9450ef5c1cefa04e7b4",
+      "baseline": {
+        "active": {
+          "steps": 18,
+          "score": 0.12633806676136672,
+          "C": 0.023800716532546902,
+          "E": 0.029517357491215424,
+          "G": 0.07301999273760439
+        },
+        "continuation": {
+          "steps": 72,
+          "score": 0.04257731852377511,
+          "C": 0.006952261958879061,
+          "E": 0.009899502926069257,
+          "G": 0.02572555363882679
+        },
+        "combined": {
+          "steps": 90,
+          "score": 0.059329468171293434,
+          "C": 0.010321952873612627,
+          "E": 0.01382307383909849,
+          "G": 0.035184441458582315
+        },
+        "wall_seconds": 72.99132290002308,
+        "fallback_actions": 0,
+        "metered_kwh": {
+          "active": {
+            "fan": 27.059764485677082,
+            "chiller": 0,
+            "pump": 8.532839314778647,
+            "heat_pump": 0,
+            "boiler_gas": 1190.58475
+          },
+          "continuation": {
+            "fan": 26.219722178141275,
+            "chiller": 0,
+            "pump": 6.476127464294434,
+            "heat_pump": 0,
+            "boiler_gas": 1712.80818359375
+          }
+        }
+      },
+      "oracle": {
+        "active": {
+          "steps": 18,
+          "score": 0.12440277268036934,
+          "C": 0.02384289796522844,
+          "E": 0.028912632929308037,
+          "G": 0.07164724178583286
+        },
+        "continuation": {
+          "steps": 72,
+          "score": 0.042799817906076246,
+          "C": 0.006898790048258944,
+          "E": 0.009979175992206706,
+          "G": 0.025921851865610593
+        },
+        "combined": {
+          "steps": 90,
+          "score": 0.05912040886093483,
+          "C": 0.010287611631652835,
+          "E": 0.013765867379626963,
+          "G": 0.03506692984965503
+        },
+        "wall_seconds": 151.44202030001907,
+        "fallback_actions": 0,
+        "metered_kwh": {
+          "active": {
+            "fan": 26.041427083333335,
+            "chiller": 0,
+            "pump": 8.468437093098958,
+            "heat_pump": 0,
+            "boiler_gas": 1168.4267708333334
+          },
+          "continuation": {
+            "fan": 26.45884891764323,
+            "chiller": 0,
+            "pump": 6.6116566003163655,
+            "heat_pump": 0,
+            "boiler_gas": 1725.756322265625
+          }
+        }
+      },
+      "improvement_percent": 0.35237010679923436,
+      "changed_actions": 18,
+      "invalid_actions": 0,
+      "process_peak_rss_mib": 753.75,
+      "baseline_active_device_w": {
+        "fan": 18039.84299045139,
+        "chiller": 0,
+        "pump": 5688.559543185764,
+        "gas": 793723.1666666666
+      },
+      "handback_delta_oracle_minus_baseline": {
+        "tank_k": -0.3087158203125,
+        "building_stock_kwh": -6.258942272110289,
+        "max_abs_zone_air_k": 0.20944639491466432,
+        "max_abs_grid_k": 0.23917503357245096
+      },
+      "terminal_delta_oracle_minus_baseline": {
+        "tank_k": 0,
+        "building_stock_kwh": -0.4041599400791256,
+        "max_abs_zone_air_k": 0.04271530265970114,
+        "max_abs_grid_k": 0.046594422409384606
+      },
+      "diagnostics": {
+        "method": "condensed_direct_shooting_with_bounded_quasi_newton_and_active_branch_adjoint",
+        "window_steps": 18,
+        "iteration_budget": [
+          24,
+          12
+        ],
+        "trust_radius_normalized": 0.3,
+        "baseline_model_operating_loss": 2.2740850199220524,
+        "candidate_model_operating_loss": 2.236445374362962,
+        "candidate_model_terminal_penalty": 0.01245357959557226,
+        "selected_schedule": "v13_discrete_schedule",
+        "discrete_interruptions_screened": 54,
+        "selected_discrete_changes": 0,
+        "baseline_model_fidelity": {
+          "air_correction_rmse_k": 0.229334424429433,
+          "tank_correction_rmse_k": 0,
+          "measured_fan_w_rmse": 0.0005744989912354539,
+          "measured_chiller_w_rmse": 0,
+          "measured_pump_w_rmse": 0.00015889945955713906,
+          "measured_gas_w_rmse": 0.022738829017356955,
+          "measured_heat_pump_w_rmse": 0
+        },
+        "continuous_solver": {
+          "solver_success": false,
+          "solver_status": 1,
+          "solver_message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+          "iterations": 24,
+          "objective_evaluations": 27,
+          "accepted_finite_iterate": true
+        },
+        "alternate_schedule_solver": null,
+        "solve_seconds": 19.732818199991016
+      }
+    },
+    "building_train_2/phoenix_6": {
+      "scenario": "building_train_2/phoenix_6",
+      "prefix_steps": 396,
+      "branch": {
+        "timestamp": "2023-08-28 15:00:00",
+        "state_sha256": "38d183f8c2e635603f38fab50fc4b55263b8c4870ad7e02c62e87994dc5f6876",
+        "tank_k": 336.4931512295773,
+        "building_stock_kwh": 2830.980845282377,
+        "zone_air": [
+          296.97928344605793,
+          296.9697436476079,
+          296.9986475260847,
+          296.9892430489942,
+          296.98025573271656,
+          296.98606044954863,
+          296.98095942893696,
+          296.9954996229632,
+          296.9705145568342,
+          296.95521419249087,
+          296.8909612910898,
+          296.89312808640204,
+          296.995141941677,
+          296.8443928548958,
+          296.9556739551145,
+          296.994986466181,
+          296.9607738901568,
+          296.959834489294,
+          296.98500285289987,
+          296.57055578380005,
+          296.70389267207935,
+          296.9608188910524,
+          296.9950355305918,
+          296.56205113549794,
+          296.95336082282705,
+          297.0022332811477,
+          296.9810308298917,
+          296.94907546630566,
+          296.9928933018802,
+          296.9427458097691,
+          296.984352683303,
+          296.9443616955752,
+          296.91850160759253,
+          296.3909122666199,
+          296.9266010007689,
+          296.99525424202704,
+          296.9844760670558,
+          297.00021832260626,
+          296.993620883263,
+          296.9765163030142,
+          296.94768556096216,
+          296.9856311977692,
+          296.9302643455486,
+          296.98483105676695,
+          296.9986213988217,
+          296.998049781584,
+          297.0001905314508,
+          296.9904647083289,
+          296.9905634248995,
+          296.9517826402069,
+          296.9942081530063,
+          296.9477962669829,
+          296.57786221331503,
+          296.98301733046367,
+          296.95545031779403,
+          296.9538154209587,
+          297.0028838837026,
+          296.94079846344954,
+          296.9666530006969,
+          296.8258788740034,
+          296.4579586793503,
+          296.9121767193505,
+          296.85135377898763,
+          296.14792325246935,
+          296.29669214892715,
+          296.9918944968938,
+          296.48229153613045,
+          296.94734532112346,
+          296.9512234237274,
+          296.9574745789746,
+          296.94764970414167,
+          296.9490695105458,
+          296.98930282249694,
+          296.48833466491413,
+          296.40334630506345,
+          296.761633044252,
+          296.9952367775799,
+          296.99632409484104,
+          296.9872278601575,
+          296.9966957939261,
+          296.99336017404767,
+          296.9231874840369,
+          296.99697268060265,
+          297.00066968432196,
+          296.98042722437606
+        ]
+      },
+      "prefix_sha256": "a77df95b678b885258260fd1ae1ac71188de3110d7ec10d74717ddbc43d5fed1",
+      "baseline": {
+        "active": {
+          "steps": 18,
+          "score": 0.01940960798439153,
+          "C": 0.0000013153925305872456,
+          "E": 0.015696559749161263,
+          "G": 0.0037117328426996784
+        },
+        "continuation": {
+          "steps": 72,
+          "score": 0.1095739348694824,
+          "C": 0.10928288354793209,
+          "E": 0.00023597195682218932,
+          "G": 0.00005507936472812341
+        },
+        "combined": {
+          "steps": 90,
+          "score": 0.09154106949246421,
+          "C": 0.08742656991685178,
+          "E": 0.003328089515290004,
+          "G": 0.0007864100603224344
+        },
+        "wall_seconds": 147.0772142999922,
+        "fallback_actions": 0,
+        "metered_kwh": {
+          "active": {
+            "fan": 5.103112854003906,
+            "chiller": 104.70819986979167,
+            "pump": 0,
+            "heat_pump": 0,
+            "boiler_gas": 0
+          },
+          "continuation": {
+            "fan": 0.30846651204427084,
+            "chiller": 6.29486328125,
+            "pump": 0,
+            "heat_pump": 0,
+            "boiler_gas": 0
+          }
+        }
+      },
+      "oracle": {
+        "active": {
+          "steps": 18,
+          "score": 0.01924592407815381,
+          "C": 0.00004757057602399991,
+          "E": 0.01552676101482717,
+          "G": 0.003671592487302641
+        },
+        "continuation": {
+          "steps": 72,
+          "score": 0.10996279439706468,
+          "C": 0.10965720891211249,
+          "E": 0.00024775562970141677,
+          "G": 0.00005782985525076371
+        },
+        "combined": {
+          "steps": 90,
+          "score": 0.0918194203332825,
+          "C": 0.0877352812448948,
+          "E": 0.0033035567067265675,
+          "G": 0.0007805823816611391
+        },
+        "wall_seconds": 169.76364000001922,
+        "fallback_actions": 0,
+        "metered_kwh": {
+          "active": {
+            "fan": 5.05184521484375,
+            "chiller": 103.57157552083333,
+            "pump": 0,
+            "heat_pump": 0,
+            "boiler_gas": 0
+          },
+          "continuation": {
+            "fan": 0.3241888834635417,
+            "chiller": 6.608889973958333,
+            "pump": 0,
+            "heat_pump": 0,
+            "boiler_gas": 0
+          }
+        }
+      },
+      "improvement_percent": -0.3040720873828122,
+      "changed_actions": 18,
+      "invalid_actions": 0,
+      "process_peak_rss_mib": 758.33,
+      "baseline_active_device_w": {
+        "fan": 3402.075236002604,
+        "chiller": 69805.46657986111,
+        "pump": 0,
+        "gas": 0
+      },
+      "handback_delta_oracle_minus_baseline": {
+        "tank_k": 0,
+        "building_stock_kwh": 1.5021359111351558,
+        "max_abs_zone_air_k": 0.07781762491805466,
+        "max_abs_grid_k": 0.09734462424341928
+      },
+      "terminal_delta_oracle_minus_baseline": {
+        "tank_k": 0,
+        "building_stock_kwh": 0.6843329342636935,
+        "max_abs_zone_air_k": 0.016863534002311553,
+        "max_abs_grid_k": 0.01868119107456323
+      },
+      "diagnostics": {
+        "method": "condensed_direct_shooting_with_bounded_quasi_newton_and_active_branch_adjoint",
+        "window_steps": 18,
+        "iteration_budget": [
+          24,
+          12
+        ],
+        "trust_radius_normalized": 0.3,
+        "baseline_model_operating_loss": 0.3493729185776687,
+        "candidate_model_operating_loss": 0.3456327421450302,
+        "candidate_model_terminal_penalty": 0.0012090386691913123,
+        "selected_schedule": "v13_discrete_schedule",
+        "discrete_interruptions_screened": 54,
+        "selected_discrete_changes": 0,
+        "baseline_model_fidelity": {
+          "air_correction_rmse_k": 0.07097486597088841,
+          "tank_correction_rmse_k": 0,
+          "measured_fan_w_rmse": 0.00007972447285642154,
+          "measured_chiller_w_rmse": 0.002253362864897946,
+          "measured_pump_w_rmse": 0,
+          "measured_gas_w_rmse": 0,
+          "measured_heat_pump_w_rmse": 0
+        },
+        "continuous_solver": {
+          "solver_success": false,
+          "solver_status": 1,
+          "solver_message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+          "iterations": 24,
+          "objective_evaluations": 35,
+          "accepted_finite_iterate": true
+        },
+        "alternate_schedule_solver": null,
+        "solve_seconds": 21.093807299999753
+      }
+    }
+  },
+  "experiment_id": "task10_local_oracle",
+  "run_provenance": {
+    "source_commit": "ddc269d5ae10b250b022de136cee31b6620847e3",
+    "baseline_checkpoint": "4ac5ebedac0076c54e10a48042200459a38784f6",
+    "original_local_checkpoint_sha256": "64aff3a9fb7e2fcc47e686344c946d2db92505a8437005497a68449b90154ede",
+    "runtime": {
+      "os": "Windows",
+      "python": "3.12.10",
+      "numpy": "2.0.2",
+      "scipy": "1.16.3",
+      "logical_cores": 16
+    }
+  },
+  "summary": {
+    "scores": {
+      "active": {
+        "baseline": {
+          "score": 0.0785487215417644,
+          "C": 0.007161136399984323,
+          "E": 0.026515700380241373,
+          "G": 0.0448718847615387
+        },
+        "oracle": {
+          "score": 0.07547565662486423,
+          "C": 0.006385962070990229,
+          "E": 0.025799195045717475,
+          "G": 0.04329049950815653
+        },
+        "improvement_pct": 3.9123041808722725
+      },
+      "continuation": {
+        "baseline": {
+          "score": 0.0836782899928443,
+          "C": 0.0534904567849301,
+          "E": 0.00874346525666992,
+          "G": 0.021444367951244277
+        },
+        "oracle": {
+          "score": 0.08417717040425807,
+          "C": 0.053672415455807566,
+          "E": 0.008839655088807699,
+          "G": 0.021665099859642795
+        },
+        "improvement_pct": -0.5961885830320313
+      },
+      "combined": {
+        "baseline": {
+          "score": 0.08265237630262831,
+          "C": 0.044224592707940935,
+          "E": 0.01229791228138421,
+          "G": 0.026129871313303167
+        },
+        "oracle": {
+          "score": 0.08243686764837929,
+          "C": 0.044215124778844095,
+          "E": 0.012231563080189653,
+          "G": 0.025990179789345532
+        },
+        "improvement_pct": 0.2607410263196108
+      }
+    },
+    "per_case_improvement": [
+      {
+        "case": "building_train_1/fairbanks_1",
+        "active": 7.076150227642208,
+        "continuation": -1.3271140765870548,
+        "combined": 1.0641642686875303,
+        "model_active": 4.926876722344975,
+        "discrete_candidates": 24,
+        "solver_iterations": 24,
+        "solver_status": 1,
+        "air_correction_rmse_k": 0.5112573863178017,
+        "solve_seconds": 2.115787199989427,
+        "peak": 576.5,
+        "baseline_time": 60.215603299991926,
+        "oracle_time": 61.12223919999087,
+        "fallback": 0
+      },
+      {
+        "case": "building_train_1/phoenix_5",
+        "active": 0.751072309429146,
+        "continuation": -0.2203130693215094,
+        "combined": -0.15447116733584396,
+        "model_active": 0.947054487530008,
+        "discrete_candidates": 24,
+        "solver_iterations": 24,
+        "solver_status": 1,
+        "air_correction_rmse_k": 0.04371878407030547,
+        "solve_seconds": 2.4651748000178486,
+        "peak": 577.6,
+        "baseline_time": 47.20078139999532,
+        "oracle_time": 49.599499599979026,
+        "fallback": 0
+      },
+      {
+        "case": "building_train_2/fairbanks_2",
+        "active": 1.5318376563833724,
+        "continuation": -0.522577254781531,
+        "combined": 0.35237010679923436,
+        "model_active": 1.1075252570979632,
+        "discrete_candidates": 54,
+        "solver_iterations": 24,
+        "solver_status": 1,
+        "air_correction_rmse_k": 0.229334424429433,
+        "solve_seconds": 19.732818199991016,
+        "peak": 753.75,
+        "baseline_time": 72.99132290002308,
+        "oracle_time": 151.44202030001907,
+        "fallback": 0
+      },
+      {
+        "case": "building_train_2/phoenix_6",
+        "active": 0.8433138184416045,
+        "continuation": -0.3548832375559474,
+        "combined": -0.3040720873828122,
+        "model_active": 0.7244802412710527,
+        "discrete_candidates": 54,
+        "solver_iterations": 24,
+        "solver_status": 1,
+        "air_correction_rmse_k": 0.07097486597088841,
+        "solve_seconds": 21.093807299999753,
+        "peak": 758.33,
+        "baseline_time": 147.0772142999922,
+        "oracle_time": 169.76364000001922,
+        "fallback": 0
+      }
+    ],
+    "case_mean_improvement_pct": 0.2394977801920271,
+    "simulator_steps_including_prefix": 4032,
+    "changed_oracle_actions": 72,
+    "invalid_actions": 0,
+    "fallback_actions": 0,
+    "discrete_switches_selected": 0,
+    "solver_invocations_at_iteration_limit": 4,
+    "replay_wall_seconds": 759.4123210000107,
+    "optimizer_wall_seconds": 45.407587499998044,
+    "max_optimizer_window_seconds": 21.093807299999753,
+    "peak_process_rss_mib": 758.33,
+    "max_abs_terminal_grid_delta_k": 0.04884710602766518,
+    "max_abs_terminal_tank_delta_k": 0
+  },
+  "decision": {
+    "outcome": "KEEP_V13",
+    "minimum_paired_mean_improvement_pct": 1,
+    "measured_paired_mean_improvement_pct": 0.2607410263196108,
+    "evaluation_basis": "Official simulator loss over 18 intervention steps and 72 stock-V13 continuation steps, with equal-weight scenario scores.",
+    "model_and_solver_limits": "The offline shooting uses frozen reference-trajectory air/tank corrections and future context from training replay. All four feasible local solutions reached their iteration budget. The search of AHU interruptions screened alternatives in the reduced model and selected the V13 schedules. The observed comparison places no global bound on physically achievable loss.",
+    "paired_terminal_limits": "Both arms restart only the V13 controller at handback while retaining simulator state; the last thermal grid can therefore differ after the measured continuation. The measured scores include the continuation loss without asserting grid equality or adding a price to the remaining grid delta.",
+    "online_nmpc": "not_started",
+    "fast_dev": "not_run",
+    "validation": "not_run",
+    "kaggle_submission": "not_created"
+  }
+}
