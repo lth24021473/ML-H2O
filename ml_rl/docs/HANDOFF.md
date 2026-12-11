@@ -6,15 +6,15 @@
 
 ## 1. Trạng thái hiện tại (Snapshot)
 
-- **Ngày cập nhật:** `2026-12-10`
+- **Ngày cập nhật:** `2026-12-11`
 - **Repository:** `https://github.com/lth24021473/ML-H2O` (thư mục cục bộ: `D:\SmartBuildings\ML-H2O`)
 - **Branch:** `ML_RL`, remote `origin/ML_RL`.
 - **Checkpoint tiếp quản từ Codex:** `9ed5cea70c606396e3bdd38ef90b9d3b8ebb27a0` (Task 1.1 hoàn tất, đã xác minh validator PASS & occupancy parity).
-- **Task hoàn thành gần nhất:** **Task 4 — Hybrid Physics (`v_9_plus` 0.00943 LB) + Clean Causal OAT Forecaster + Bounded Contextual Residual RL (`hybrid_v9_plus_res_v1`).**
-  - **Frozen Physics Baseline mới (`v_9_plus`):** Lưu nguyên bản byte-for-byte tại `submissions/physics/adaptive_empc/v_9_plus.py` (`LF_SHA256 = 94a65972f6ef41bf7ab7f174759902358be896033b859da0e61440e132c7eecb`, Kaggle Public LB = `0.00943`). Fast Dev 4×2016 (`ml_rl/eval/evidence/task40_v9_plus_fast_dev_baseline.json`): **`0.00788883`** (`-0.56%` vs `v_9 = 0.00793339`; `C = 0.00008057 [1.02%]`, `E = 0.00389173 [49.33%]`, `G = 0.00391653 [49.65%]`, `3R3C innov = 0.0063–0.0079K`).
-  - **Hybrid Residual RL (`hybrid_v9_plus_res_v1`):** Bọc nguyên bản `v_9_plus` + (1) Clean Causal 7-Horizon OAT Ridge Forecaster (chỉ train trên `{b1, b2, b5}` của `train_bc_v9_7d`, giảm `-10.3%` đến `-38.9%` OAT MAE trên `b4` chưa thấy, `oat_alpha=0.50`) + (2) 4 tham số residual có chặn học trực tiếp từ reward thực simulator trên `{b1/fairbanks_1, b1/phoenix_5, b1/singapore_8}` (Coordinate-Wise Contextual Residual RL, không chạm `b4`/`b7`/`b8`/`OOD`). Đảm bảo `0.0` bit-for-bit identity khi residual = 0 và đồng bộ 100% lịch sử 3R3C/hành động.
-  - **Out-of-sample Fast Dev 4×2016 (`submissions/hybrid/physics_rl/hybrid_v9_plus_res_v1.py`, `source_sha256 = 86dbfcae...`, `ml_rl/eval/evidence/task40_hybrid_v9_plus_res_v1_eval.json`):** **`0.00788368`** (**`-0.0652%`** vs `v_9_plus = 0.00788883`, **`-0.6266%`** vs `v_9`), cải thiện đồng thời cả 3 thành phần (`C: 0.00008057→0.00007947`, `E: 0.00389173→0.00388988`, `G: 0.00391653→0.00391432`; `atlanta_8: -0.3432%`, `fairbanks_8: -0.0453%`, `phoenix_4: 0.0000%`, `singapore_6: +0.0259%`), **`0` invalid actions**, `19.94 ms/step`, đóng gói 1 file thuần NumPy + `SmartBuildingsInferenceServer` entrypoint đã pass `python -I` mock server & **129/129 tests PASS**.
-  - **Đánh giá trung thực về mục tiêu `0.0090x`:** `v_9_plus` đã vận hành sát sàn vật lý của simulator (`200 Pa`, `70% recirc`, `10% min damper`, `285 K SAT`, `C=1.02%`); không thể đạt `-4.5%` bằng bounded setpoint/residual modulation thuần mà không làm bùng phạt comfort. `hybrid_v9_plus_res_v1.py` sẵn sàng nộp thử Kaggle để kiểm chứng cải thiện nhẹ `0.00943 → ~0.00942` và cung cấp bằng chứng thực nghiệm đầy đủ cho Technical Report.
+- **Task hoàn thành gần nhất:** **Task 5 — Advanced Pure-Physics Optimization trên nền `v_9_plus` (`v_11_physics.py`).**
+  - **Pháp y vật lý & Ablation tách biệt trên `training_set`:** Đã kiểm chứng độc lập từng cải tiến trên simulator thực (`b1/fairbanks_1`, `b2/fairbanks_2 [9 AHU, 85z]`, `b1/denver_7`, `b1/atlanta_2`, `b1/phoenix_5`, `b1/singapore_8`):
+    - **Loại bỏ (không hiệu quả / làm xấu điểm):** Pass-2 Multi-AHU $\Delta P$ + `plant_coopt` (`+0.183%` trên `b2/fairbanks_2`), Early/Bang-Bang Thaw (`+3.01%..+4.10%` trên Fairbanks), Pulse-and-Coast (`+4.88%` Denver, `+16.31%` Atlanta), EOD taper + `sym_bank/newsvendor/temper` (`+0.524%`), và biến thể `V3` giảm `occ_w`/`force_cold` (`+0.304%` out-of-sample Fast Dev do lệch comfort sáng sớm).
+    - **Giữ lại (Zero-Tuning Pure-Physics Winner — `v_11_physics.py`):** (1) Sửa lỗi ghép chéo đa AHU `cold_def -> ahu_cold` trong `force_cold` (giữ nguyên hằng số `7.0 K / 0.90` & `occ_w`), và (2) gỡ cắt nhân tạo `oat_k >= 263 K` của `pre_tau_gate` cho vùng nhiệt độ âm sâu. Đạt **`-0.674%`** trên `b1/fairbanks_1` và **`-0.546%`** trên tòa nhà 9 AHU `b2/fairbanks_2`, `0.0 ms` overhead.
+  - **Out-of-sample Fast Dev 4×2016 (`submissions/physics/adaptive_empc/v_11_physics.py`, `source_sha256 = 94bf2f9e...`, `ml_rl/eval/evidence/task50_v11_physics_fast_dev.json`):** **`0.00788454`** (**`-0.0543%`** vs `v_9_plus = 0.00788883`, **`-0.6158%`** vs `v_9 = 0.00793339`), cải thiện đồng thời cả 3 thành phần (`C: -1.12%`, `E: -0.030%`, `G: -0.057%`; `atlanta_8: -0.2470%`, `fairbanks_8: -0.0434%`, `phoenix_4: 0.0000%`, `singapore_6: +0.0001%`), **`0` invalid actions**, **`6.07 ms/step`** (nhanh gấp 3,3× `hybrid_v9_plus_res_v1`), pass `python -I` mock `SmartBuildingsInferenceServer` & giữ nguyên byte-for-byte toàn bộ `v_9_plus.py`, `ml_bc_v1..v3.py`, `hybrid_v9_plus_res_v1.py`.
 - **Tiến trình nền:** Không có.
 - **Provenance Dataset, Split, Checkpoints & Submissions:**
   - Expert dataset `train_bc_v9_7d` (`results/ml_rl_datasets/train_bc_v9_7d/`): 20/20 episodes, 40.320 transitions, contract v3 (`8b5d72b7...`), manifest SHA-256 `28133a72235cdc3a9f9c79b7e9e1f1c880a12e9d2c21790addbd0c8f889ca788`.
@@ -34,10 +34,10 @@
 
 ## 2. Phạm vi đã phê duyệt và bước sau
 
-1. **Task 1.1 – Task 4:** Đã hoàn thành và nghiệm thu (**129/129 PASS**). Không còn tác vụ huấn luyện BC hay RL độc lập.
-2. **Bước tiếp theo cho Kaggle Competition & Technical Report (chờ người dùng quyết định):**
-   - Nộp thử `submissions/hybrid/physics_rl/hybrid_v9_plus_res_v1.py` lên Kaggle để đo Public LB thực tế so với `v_9_plus` (`0.00943`) và `ml_bc_v3.py` (pure ML baseline).
-   - Tổng hợp bảng số liệu thực nghiệm đã khóa (`ml_rl/eval/evidence/*.json`) vào Technical Report.
+1. **Task 1.1 – Task 5:** Đã hoàn thành và nghiệm thu. Toàn bộ ứng viên Physics (`v_9`, `v_9_plus`, `v_11_physics`), Pure ML (`ml_bc_v1..v3`) và Hybrid (`hybrid_v9_plus_res_v1`) đã khóa đầy đủ kèm evidence JSON.
+2. **Bước tiếp theo cho Kaggle Competition & Technical Report:**
+   - Nộp Kaggle ưu tiên **`submissions/physics/adaptive_empc/v_11_physics.py`** (0 siêu tham số, nhanh `6.07 ms/step`, mạnh trên tòa nhà nhiều AHU `-0.55%..-0.67%` và thắng `v_9_plus` cả C/E/G trên Fast Dev) và có thể đối chiếu thêm `submissions/hybrid/physics_rl/hybrid_v9_plus_res_v1.py`.
+   - Tổng hợp bảng số liệu thực nghiệm và công thức toán học vào Technical Report.
 
 ---
 

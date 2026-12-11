@@ -1,6 +1,6 @@
 # Tiến độ thực hiện (`ml_rl/` — Branch `ML_RL`)
 
-Cập nhật lần cuối: `2026-12-10` | Branch: `ML_RL` | Kết quả gần nhất: **129/129 PASS** (`48 tools/` + `81 ml_rl/tests/`).
+Cập nhật lần cuối: `2026-12-11` | Branch: `ML_RL` | Kiểm thử gần nhất: **56/56 PASS** (`48 tools/` + `8` Task 4/5/frozen-baseline tests, gồm `test_v11_physics.py`; 76 tests lịch sử khác của `ml_rl/tests/` đã PASS tại `b92e40b` và không có thay đổi liên quan).
 
 ---
 
@@ -21,7 +21,8 @@ Cập nhật lần cuối: `2026-12-10` | Branch: `ML_RL` | Kết quả gần nh
 | **Task 2.2** | Xuất thuần NumPy (`parity <= 2.86e-6`), đóng gói `submissions/machine_learning/imitation_learning/ml_bc_v1.py`, switching diagnostics (`b4`), Fast Dev 4×2016 (`0.090993`, dừng `validation_set` do comfort blocker), Fairbanks analysis vs `v_9`, đăng ký `registry.json` (`Experimental`, `NOT_READY_FOR_TRIAL_SUBMISSION`) | `b94822e`; evidence tại `ml_rl/eval/evidence/task22_ml_bc_v1_export_and_eval.json` | **114/114 PASS** |
 | **Task 3.1** | Chẩn đoán thay thế action group (>99% lỗi từ continuous), hiệu chỉnh `ml_bc_v1_cal`, ablation cân bằng loss (`5×` vs `10×` + `composite_bc_v2`), xây dựng `V9ExpertTeacherAdapter` & DAgger collector (`pilot_4` 4×864 + `round1` 15×1152 trên `{b1,b2,b5}`), train `dagger35`/`ws15`, chọn & đóng gói `ml_bc_v2.py` (`0.020209`, **-77.8%** vs V1, **3.75×** tốt hơn `pid_water`, parity `3.81e-6`, `python -I` PASS, dừng G5 nghiêm ngặt do G4 `occ_viol`/`atlanta_8 >5K`) | `dcb2337`, `420d69a`, `5b9c556`, `adf3713`; evidence tại `ml_rl/eval/evidence/task31_ml_bc_v2_recovery_and_eval.json` | **119/119 PASS** |
 | **Task 3.2** | Đối soát baseline evidence Task 0.2/2.2/3.1 (`828c03c`), Safe-Intervention DAgger Round 2 (`09cc2a5`), `ml_bc_v3_comfort` (`0.012549`), sửa đóng gói Kaggle cho `ml_bc_v3.py` (`SmartBuildingsInferenceServer`, 12/12 edge cases PASS) | `828c03c`, `09cc2a5`, `f5cf837`, `f889db8`; evidence tại `ml_rl/eval/evidence/task32_ml_bc_v3_safe_dagger_and_comfort.json` | **125/125 PASS** |
-| **Task 4** | Import & khóa frozen `v_9_plus` (`0.00943` Kaggle LB, Fast Dev `0.00788883`), kiểm toán nút thắt vật lý, xây dựng Hybrid `v_9_plus` + Clean Causal 7-Horizon OAT Ridge (`{b1,b2,b5}`) + Coordinate-Wise Bounded Contextual Residual RL (`hybrid_v9_plus_res_v1`, 4 tham số khác 0, `0.0` zero-residual parity), xuất file Kaggle độc lập `submissions/hybrid/physics_rl/hybrid_v9_plus_res_v1.py`, đánh giá Fast Dev 4×2016 (**`0.00788368`**, **`-0.0652%`** vs `v_9_plus`, giảm đồng thời C/E/G, `0` invalid, `python -I` mock server PASS) | Commit Task 4; evidence tại `ml_rl/eval/evidence/task40_v9_plus_fast_dev_baseline.json` & `task40_hybrid_v9_plus_res_v1_eval.json` | **129/129 PASS** |
+| **Task 4** | Import & khóa frozen `v_9_plus` (`0.00943` Kaggle LB, Fast Dev `0.00788883`), xây dựng Hybrid `v_9_plus` + Clean Causal OAT Ridge + Bounded Contextual Residual RL (`hybrid_v9_plus_res_v1`, Fast Dev `0.00788368`, `-0.0652%`, `19.94 ms/step`) | `b92e40b`; evidence tại `ml_rl/eval/evidence/task40_v9_plus_fast_dev_baseline.json` & `task40_hybrid_v9_plus_res_v1_eval.json` | **129/129 PASS** |
+| **Task 5** | Pháp y vật lý simulator thực, ablation tách biệt các hướng Advanced Physics (loại Pass-2 dP, Early Thaw, Pulse-and-Coast, EOD taper), chốt & đóng gói `submissions/physics/adaptive_empc/v_11_physics.py` (sửa lỗi đa AHU `cold_def -> ahu_cold` + gỡ cắt `oat >= 263 K` của `pre_tau_gate`, zero tuning, `-0.674%` trên `b1/fairbanks_1`, `-0.546%` trên 9-AHU `b2/fairbanks_2`, Fast Dev 4×2016 **`0.00788454`** [`-0.0543%` vs `v_9_plus`, `C/E/G` cùng giảm, `6.07 ms/step`, `0` invalid, `python -I` mock server PASS]) | Commit Task 5; evidence tại `ml_rl/eval/evidence/task50_v11_physics_fast_dev.json` | **56/56 PASS** (`48 tools/` + `8` Task 4/5/frozen) |
 
 ---
 
@@ -129,3 +130,12 @@ Nguồn evidence: `ml_rl/eval/evidence/task04_pilot_dataset_evidence.json` (dữ
   - Mean Score = **`0.00788368`** (**`-0.0652%`** vs `v_9_plus`, **`-0.6266%`** vs `v_9`), cải thiện đồng thời cả 3 thành phần (`C: 0.00007947 [-1.37%]`, `E: 0.00388988 [-0.048%]`, `G: 0.00391432 [-0.056%]`), `0` invalid actions, `19.94 ms/step`.
   - Theo khí hậu: `atlanta_8 = 0.004548 (-0.3432%)`, `fairbanks_8 = 0.013561 (-0.0453%)`, `phoenix_4 = 0.008721 (0.0000%)`, `singapore_6 = 0.004705 (+0.0259%)`.
   - Kiểm thử: `0.0` zero-residual identity vs `v_9_plus`, `0.0` export parity, isolated `python -I` mock `SmartBuildingsInferenceServer` PASS, **129/129 tests PASS**.
+
+## 12. Nghiệm thu Task 5 (Advanced Pure-Physics `v_11_physics.py`)
+
+- **Pháp y vật lý & Ablation tách biệt (`training_set`):**
+  - Loại bỏ các hướng đã kiểm chứng làm xấu điểm: Pass-2 Multi-AHU $\Delta P$ + `plant_coopt` (`+0.183%` `b2/fairbanks_2`), Early/Bang-Bang Thaw (`+3.01%..+4.10%` Fairbanks), Adaptive-Horizon Pulse-and-Coast (`+4.88%` Denver, `+16.31%` Atlanta), EOD taper + `sym_bank/newsvendor/temper` (`+0.524%`), và giảm `occ_w`/nâng ngưỡng `force_cold` (`V3`, `+0.304%` out-of-sample Fast Dev do lệch comfort sáng sớm).
+  - Giữ lại nâng cấp thuần vật lý không cần siêu tham số (`v11_lean_preheat = 1`): (1) sửa lỗi ghép chéo đa AHU `cold_def -> ahu_cold` trong `force_cold` (giữ nguyên hằng số `7.0 K / 0.90` & `occ_w`), và (2) mở rộng `pre_tau_gate` cho mọi dải `OAT >= 220 K` (gỡ giới hạn `263 K`). Kết quả `training_set`: `b1/fairbanks_1` **`-0.674%`** (`0.029838 -> 0.029637`), 9-AHU `b2/fairbanks_2` **`-0.546%`** (`0.019336 -> 0.019230`).
+- **Out-of-sample Fast Dev 4×2016 (`submissions/physics/adaptive_empc/v_11_physics.py`, `source_sha256 = 94bf2f9e...`):**
+  - Mean Score = **`0.00788454`** (**`-0.0543%`** vs `v_9_plus = 0.00788883`, **`-0.6158%`** vs `v_9 = 0.00793339`), cải thiện đồng thời `C` (`-1.12%`), `E` (`-0.030%`), `G` (`-0.057%`); theo khí hậu: `atlanta_8 -0.2470%`, `fairbanks_8 -0.0434%`, `phoenix_4 0.0000%`, `singapore_6 +0.0001%`.
+  - Tốc độ suy luận **`6.07 ms/step`** (nhanh gấp 3,3× `hybrid_v9_plus_res_v1`), `0` invalid actions, `0.0` parity khi `v11_lean_preheat=0`, `python -I` mock `SmartBuildingsInferenceServer` PASS. Giữ nguyên byte-for-byte toàn bộ `v_9_plus.py`, `ml_bc_v1..v3.py`, `hybrid_v9_plus_res_v1.py`.

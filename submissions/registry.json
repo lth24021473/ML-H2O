@@ -10,8 +10,8 @@
   "best_trackers": {
     "best_physics": {
       "policy_id": null,
-      "candidate": "v_9_plus",
-      "reason": "Current leading frozen Physics screening candidate (v_9_plus Fast Dev 4x2016 = 0.00788883 vs v_9 = 0.00793339; Kaggle Public LB = 0.00943 vs v_9 = 0.00944); policy_id stays null pending complete 30-scenario x 8640-step benchmark on a unified protocol."
+      "candidate": "v_11_physics",
+      "reason": "Current leading Pure-Physics screening candidate (v_11_physics Fast Dev 4x2016 = 0.00788454 vs frozen v_9_plus = 0.00788883 [-0.0543%] and v_9 = 0.00793339 [-0.6158%]; -0.674% on b1/fairbanks_1 & -0.546% on 9-AHU b2/fairbanks_2 with zero tuning & 6.07 ms/step); policy_id stays null pending complete 30-scenario x 8640-step benchmark on a unified protocol."
     },
     "best_ml": {
       "policy_id": null,
@@ -649,6 +649,35 @@
           "invalid_actions": 0,
           "mean_inference_ms": 19.939,
           "evidence_file": "ml_rl/eval/evidence/task40_hybrid_v9_plus_res_v1_eval.json"
+        },
+        "kaggle_packaging_status": "KAGGLE_COMPATIBLE_VERIFIED",
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
+    },
+    {
+      "id": "v_11_physics",
+      "path": "submissions/physics/adaptive_empc/v_11_physics.py",
+      "category": "physics",
+      "method": "Pure-Physics Multi-Zone Graph 3R3C EMPC + Multi-AHU Decoupled Preheat & All-OAT Staggered Gating (zero-tuning, pure-NumPy standalone)",
+      "parent": "v_9_plus",
+      "key_changes": "Builds cleanly on frozen v_9_plus (leaving v_9_plus byte-for-byte untouched) with two zero-tuning pure-physics fixes: (1) Multi-AHU decoupled force_cold (replaces building-wide cold_def with per-AHU ahu_cold so 1 frozen corner AHU no longer wakes all K-1 warm interior AHUs up to 75 min early) and (2) removes the artificial oat_k >= 263 K (-10 C) cutoff on per-zone tau_z staggered preheat gating, eliminating outside-air ventilation heat waste through warm zones in sub-zero climates while preserving all v_9_plus thresholds and occ_w. Zero extra hyperparameters, zero training cost, 6.07 ms/step inference, 0.0 bit-for-bit parity when v11_lean_preheat=0. Improves training_set b1/fairbanks_1 (-0.674%) and 9-AHU b2/fairbanks_2 (-0.546%), and improves out-of-sample Fast Dev 4x2016 across C, E, and G simultaneously (0.00788454 vs 0.00788883, -0.0543%; atlanta_8 -0.2470%, fairbanks_8 -0.0434%, phoenix_4 0.0000%, singapore_6 +0.0001%; 0 invalid actions).",
+      "ml_weights": null,
+      "tuning_env_var": "V11_TUNE",
+      "source_sha256": "94bf2f9e493f491621cfe8a179dee1d610e03d7b06eabca7eca1431cf15f7e97",
+      "source_commit": "task5_v11_physics",
+      "status": "Candidate",
+      "benchmark_evidence": {
+        "fast_dev_4x2016": {
+          "mean_benchmark_score": 0.00788454,
+          "mean_comfort_loss": 7.967e-05,
+          "mean_energy_cost": 0.00389057,
+          "mean_carbon_cost": 0.0039143,
+          "delta_vs_v9_plus": -4.28e-06,
+          "rel_pct_vs_v9_plus": -0.0543,
+          "invalid_actions": 0,
+          "mean_inference_ms": 6.066,
+          "evidence_file": "ml_rl/eval/evidence/task50_v11_physics_fast_dev.json"
         },
         "kaggle_packaging_status": "KAGGLE_COMPATIBLE_VERIFIED",
         "full_30x8640": null,
