@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "task": "physics_v13",
+  "status": "candidate_complete_waiting_paired_v11",
+  "experiment_id": "task73_v13_fast_dev_confirmatory",
+  "run_commit": "651914e6bd1f28c32e825e92882aefe337d9afb3",
+  "protocol": {
+    "split": "fast_dev",
+    "workers": 1,
+    "random_seed": 42,
+    "occupancy_seed": 17321,
+    "episode_steps": 2016,
+    "split_manifest_sha256": "ef3398b049ecb55f50c80a7876a81a00221f34b72b462abe7e2f695a37cbb99b",
+    "simulator_fingerprint": "3efd0834e98e744293f927d8edeb8eda252e81f872b1ece4e7f269570639d40c",
+    "selection_training_only": true,
+    "v13_overrides": {
+      "causal_internal_gains": 1
+    }
+  },
+  "candidate": {
+    "policy": "v_13_physics",
+    "episode_count": 4,
+    "source_sha256": "ab72d01df5e72c135ae11615cbdc3d95a4f5b460468b838668769a9a6105151d",
+    "config_sha256": "754534a83abdc52d51cc9d450ac62cb04e831f8f17e443acf9b332aa3821785c",
+    "mean_score": 0.007862568342830847,
+    "mean_comfort_loss": 0.000054544745132170536,
+    "mean_energy_cost": 0.0038904462534596522,
+    "mean_carbon_cost": 0.003917577456326326,
+    "mean_policy_ms": 13.48236682777439,
+    "sum_episode_wall_seconds": 841.0659874999837,
+    "peak_process_rss_mib": 458.12,
+    "episodes": [
+      {
+        "scenario": "building_train_7/atlanta_8",
+        "steps": 2016,
+        "zones": 36,
+        "ahus": 4,
+        "score": 0.004532745654022807,
+        "comfort_loss": 0.0000985312259556155,
+        "energy_cost": 0.0012757057510458258,
+        "carbon_cost": 0.0031585087302261677,
+        "wall_seconds": 192.83519509999314,
+        "policy_ms": 13.395815376858833,
+        "policy_p95_ms": 45.91922499821521,
+        "peak_process_rss_mib": 458.12,
+        "system_available_at_end_mib": 787,
+        "invalid_actions": 0,
+        "action_dtypes_match_spec": true,
+        "policy_fallback_actions": 0
+      },
+      {
+        "scenario": "building_train_7/singapore_6",
+        "steps": 2016,
+        "zones": 36,
+        "ahus": 4,
+        "score": 0.004700577054690156,
+        "comfort_loss": 0.000013738146140193515,
+        "energy_cost": 0.003802109241508153,
+        "carbon_cost": 0.0008847297412898796,
+        "wall_seconds": 233.37267650000285,
+        "policy_ms": 14.308523660965585,
+        "policy_p95_ms": 49.518050014739856,
+        "peak_process_rss_mib": 458.12,
+        "system_available_at_end_mib": 1787.4,
+        "invalid_actions": 0,
+        "action_dtypes_match_spec": true,
+        "policy_fallback_actions": 0
+      },
+      {
+        "scenario": "building_train_8/fairbanks_8",
+        "steps": 2016,
+        "zones": 30,
+        "ahus": 3,
+        "score": 0.013500010802808613,
+        "comfort_loss": 0.00007452681525684037,
+        "energy_cost": 0.0034276351557717875,
+        "carbon_cost": 0.009997849021932303,
+        "wall_seconds": 182.62344589998247,
+        "policy_ms": 11.446541765623792,
+        "policy_p95_ms": 33.65362498880131,
+        "peak_process_rss_mib": 431.96,
+        "system_available_at_end_mib": 2435.4,
+        "invalid_actions": 0,
+        "action_dtypes_match_spec": true,
+        "policy_fallback_actions": 0
+      },
+      {
+        "scenario": "building_train_8/phoenix_4",
+        "steps": 2016,
+        "zones": 30,
+        "ahus": 3,
+        "score": 0.008716939859801815,
+        "comfort_loss": 0.000031382793176032774,
+        "energy_cost": 0.007056334865512842,
+        "carbon_cost": 0.001629222331856953,
+        "wall_seconds": 232.23467000000528,
+        "policy_ms": 14.77858650764935,
+        "policy_p95_ms": 46.592400009103585,
+        "peak_process_rss_mib": 442.72,
+        "system_available_at_end_mib": 1706.52,
+        "invalid_actions": 0,
+        "action_dtypes_match_spec": true,
+        "policy_fallback_actions": 0
+      }
+    ]
+  },
+  "baseline": null,
+  "historical_references": [
+    {
+      "policy": "v_9_plus",
+      "path": "ml_rl/eval/evidence/task40_v9_plus_fast_dev_baseline.json",
+      "source_sha256": "94a65972f6ef41bf7ab7f174759902358be896033b859da0e61440e132c7eecb",
+      "mean_score": 0.00788883,
+      "mean_comfort_loss": 0.00008057,
+      "mean_energy_cost": 0.00389173,
+      "mean_carbon_cost": 0.00391653,
+      "relative_candidate_score_change_pct": -0.33289673080991733,
+      "episodes": [
+        {
+          "scenario": "building_train_8/fairbanks_8",
+          "score": 0.0135674,
+          "C": 0.00014253,
+          "E": 0.00342718,
+          "G": 0.0099977
+        },
+        {
+          "scenario": "building_train_8/phoenix_4",
+          "score": 0.0087209,
+          "C": 0.00002877,
+          "E": 0.00706179,
+          "G": 0.00163033
+        },
+        {
+          "scenario": "building_train_7/singapore_6",
+          "score": 0.00470354,
+          "C": 0.00001236,
+          "E": 0.00380571,
+          "G": 0.00088547
+        },
+        {
+          "scenario": "building_train_7/atlanta_8",
+          "score": 0.00456349,
+          "C": 0.00013861,
+          "E": 0.00127225,
+          "G": 0.00315262
+        }
+      ]
+    },
+    {
+      "policy": "v_11_physics",
+      "path": "ml_rl/eval/evidence/task50_v11_physics_fast_dev.json",
+      "source_sha256": "94bf2f9e493f491621cfe8a179dee1d610e03d7b06eabca7eca1431cf15f7e97",
+      "mean_score": 0.00788454,
+      "mean_comfort_loss": 0.00007967,
+      "mean_energy_cost": 0.00389057,
+      "mean_carbon_cost": 0.0039143,
+      "relative_candidate_score_change_pct": -0.2786675845281139,
+      "episodes": [
+        {
+          "scenario": "building_train_8/fairbanks_8",
+          "score": 0.01356152,
+          "C": 0.00014823,
+          "E": 0.00342351,
+          "G": 0.00998977
+        },
+        {
+          "scenario": "building_train_8/phoenix_4",
+          "score": 0.0087209,
+          "C": 0.00002877,
+          "E": 0.00706179,
+          "G": 0.00163033
+        },
+        {
+          "scenario": "building_train_7/singapore_6",
+          "score": 0.00470354,
+          "C": 0.00001236,
+          "E": 0.00380571,
+          "G": 0.00088547
+        },
+        {
+          "scenario": "building_train_7/atlanta_8",
+          "score": 0.00455222,
+          "C": 0.00012932,
+          "E": 0.00127126,
+          "G": 0.00315163
+        }
+      ]
+    },
+    {
+      "policy": "hybrid_v9_plus_res_v1",
+      "path": "ml_rl/eval/evidence/task40_hybrid_v9_plus_res_v1_eval.json",
+      "source_sha256": "86dbfcae13abe5d221a9de5b76843c085abe928ac6cc958012da32a887092c4a",
+      "mean_score": 0.00788368,
+      "mean_comfort_loss": 0.00007947,
+      "mean_energy_cost": 0.00388988,
+      "mean_carbon_cost": 0.00391432,
+      "relative_candidate_score_change_pct": -0.2677893720845259,
+      "episodes": [
+        {
+          "scenario": "building_train_8/fairbanks_8",
+          "score": 0.01356125,
+          "C": 0.00015038,
+          "E": 0.00342021,
+          "G": 0.00999066
+        },
+        {
+          "scenario": "building_train_8/phoenix_4",
+          "score": 0.0087209,
+          "C": 0.00002877,
+          "E": 0.00706179,
+          "G": 0.00163033
+        },
+        {
+          "scenario": "building_train_7/singapore_6",
+          "score": 0.00470476,
+          "C": 0.00001236,
+          "E": 0.00380671,
+          "G": 0.00088569
+        },
+        {
+          "scenario": "building_train_7/atlanta_8",
+          "score": 0.00454783,
+          "C": 0.00012639,
+          "E": 0.00127082,
+          "G": 0.00315062
+        }
+      ]
+    }
+  ],
+  "regression": {
+    "tools": {
+      "passed": 48
+    },
+    "ml_rl": {
+      "passed": 97
+    },
+    "standalone_kaggle_mock": "PASS"
+  },
+  "submission": null
+}
