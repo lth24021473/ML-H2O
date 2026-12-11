@@ -145,6 +145,7 @@ Nguồn evidence: `ml_rl/eval/evidence/task04_pilot_dataset_evidence.json` (dữ
 
 - Đã đối chiếu `HEAD` với `origin/ML_RL` tại `7f84879`. Đối chứng V11 vòng ngắn gồm 4 episode × 720 bước trên `training_set`, bao phủ Denver, Fairbanks, Phoenix và Singapore trên ba tòa nhà. Các vòng dùng cùng seed và cấu hình simulator. Kết quả sẽ ghi kèm C/E/G, inference, RAM và SHA nguồn.
 - Đã tạo standalone V13 để thử độc lập tải nhiệt causal, nhận dạng dẫn nhiệt đối xứng, nhiệt dư trong bồn và quyết định AHU OFF trong rollout. Công thức và tiêu chí chọn ở D-22. V13 có smoke test đầu vào tổng hợp, so sánh hành động với V11 khi tắt ablation và thử entrypoint Kaggle qua `python -I` với mock server.
+- Hai cặp 720 bước đầu tiên đã phân biệt được tác động của tải nhiệt và rollout OFF. `causal_internal_gains` giảm điểm `0,463%` trên Denver 39 zone và `0,184%` trên Singapore 54 zone. Comfort cải thiện cả hai ca. `economic_off_rollout` xấu hơn `0,035%` ở Denver, bằng đối chứng ở Singapore và bị loại. Vòng dài đã định trước là 1.152 bước trên hai cặp này.
 
 ## 13. Nghiệm thu Task 6 (EMPC Model/Search Audit & Experimental `v_12_physics.py`)
 
