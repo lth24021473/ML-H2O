@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "leaderboard": "Kaggle Public Leaderboard",
+  "confirmed_on": "2026-12-12",
+  "source": "user_confirmed",
+  "scope": "Five project submissions with scores confirmed by the user. Source hashes identify the repository versions mapped to those submissions.",
+  "lower_is_better": true,
+  "leading_candidate": "v_13_physics",
+  "private_leaderboard_status": "not_reported",
+  "scores": [
+    {
+      "policy_id": "v_13_physics",
+      "public_score": 0.00941,
+      "registered_source_sha256": "3eabc07cac2f3ef11a4c66d16fa4aa7395db3dd1d7432f8a05883b5bc8f899e4"
+    },
+    {
+      "policy_id": "v_11_physics",
+      "public_score": 0.00942,
+      "registered_source_sha256": "94bf2f9e493f491621cfe8a179dee1d610e03d7b06eabca7eca1431cf15f7e97"
+    },
+    {
+      "policy_id": "v_9_plus",
+      "public_score": 0.00943,
+      "registered_source_sha256": "94a65972f6ef41bf7ab7f174759902358be896033b859da0e61440e132c7eecb"
+    },
+    {
+      "policy_id": "hybrid_v9_plus_res_v1",
+      "public_score": 0.00943,
+      "registered_source_sha256": "86dbfcae13abe5d221a9de5b76843c085abe928ac6cc958012da32a887092c4a"
+    },
+    {
+      "policy_id": "ml_bc_v3",
+      "public_score": 0.74668,
+      "registered_source_sha256": "128f87d646d5cb79a48fbcdec482d0b9ffb8b6219a1d8edeac2963771e15d934"
+    }
+  ]
+}

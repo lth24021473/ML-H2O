@@ -7,11 +7,18 @@
     "v_8 refers to the committed Hybrid Offline ML + Physics EMPC policy; v_8_mixing refers to the archived historical physics-only return-air mixing fix restored from git blob 2d604ed10a0034c01749d6d13e5e66ed5081e850.",
     "source_sha256 is canonical LF-normalized SHA-256 (matching Git blobs across Windows/Linux/macOS); source_sha256_crlf is preserved for Windows historical manifest traceability."
   ],
+  "kaggle_public_leaderboard": {
+    "confirmed_on": "2026-12-12",
+    "source": "user_confirmed",
+    "leading_candidate": "v_13_physics",
+    "private_leaderboard_status": "not_reported",
+    "evidence_file": "ml_rl/eval/evidence/kaggle_public_leaderboard_2026-12-12.json"
+  },
   "best_trackers": {
     "best_physics": {
       "policy_id": null,
       "candidate": "v_13_physics",
-      "reason": "Physics V13 scores 0.00786257 on Fast Dev 4x2016, improving on V11's directly paired 0.00788454 in all four cases. The best-policy field remains pending a complete 30x8640 benchmark."
+      "reason": "Physics V13 leads the project's confirmed Kaggle Public Leaderboard scores at 0.00941. Its separate Fast Dev 4x2016 score of 0.00786257 improves on V11's paired 0.00788454 in all four cases. The best-policy field remains pending a complete 30x8640 benchmark."
     },
     "best_ml": {
       "policy_id": null,
@@ -592,7 +599,7 @@
         "kaggle_packaging_status": "KAGGLE_COMPATIBLE_VERIFIED",
         "kaggle_packaging_note": "Packaging-only rebuild (identical canonical_weights_sha256=9e400779...) adding SmartBuildingsInferenceServer __main__ entrypoint (matching v_9), removing from __future__/dataclass traps, and adding v_9-equivalent metadata/obs hardening (12/12 edge cases + mock server PASS; 24-step PyTorch parity=1.49e-07).",
         "full_30x8640": null,
-        "kaggle_public_lb": null
+        "kaggle_public_lb": 0.74668
       }
     },
     {
@@ -652,7 +659,7 @@
         },
         "kaggle_packaging_status": "KAGGLE_COMPATIBLE_VERIFIED",
         "full_30x8640": null,
-        "kaggle_public_lb": null
+        "kaggle_public_lb": 0.00943
       }
     },
     {
@@ -681,7 +688,7 @@
         },
         "kaggle_packaging_status": "KAGGLE_COMPATIBLE_VERIFIED",
         "full_30x8640": null,
-        "kaggle_public_lb": null
+        "kaggle_public_lb": 0.00942
       }
     },
     {
@@ -690,7 +697,7 @@
       "category": "physics",
       "method": "Pure-Physics Multi-Zone Graph 3R3C EMPC (v_11_physics + Single-Buffered Calibrated Newsvendor Target, pure-NumPy standalone)",
       "parent": "v_11_physics",
-      "key_changes": "Tested on top of frozen v_11_physics by removing redundant goal_off double-buffering (0.35 -> 0.15) and lowering 3R3C err_floor (0.02 -> 0.012) and cooling/mild margin_min (0.015 -> 0.008) while preserving deep-cold heating protection (OAT < band_lo - 6 K). Improved training_set b1 across all 5 climates (phoenix_5 -0.096%, singapore_8 -0.274%, denver_7 -1.085%, atlanta_2 -0.562%, fairbanks_1 -0.009%), but regressed out-of-sample Fast Dev 4x2016 on smaller unseen buildings b7/b8 (0.00789341 vs v_9_plus 0.00788883 [+0.0581%] and v_11_physics 0.00788454 [+0.1125%]) because steeper per-zone comfort slope (0.12/V) on 30-36 zone buildings amplified small hot-band comfort misses faster than energy savings. Retained as Experimental ablation artifact for Technical Report; v_11_physics remains the recommended Physics Kaggle submission.",
+      "key_changes": "Tested on top of frozen v_11_physics by removing redundant goal_off double-buffering (0.35 -> 0.15) and lowering 3R3C err_floor (0.02 -> 0.012) and cooling/mild margin_min (0.015 -> 0.008) while preserving deep-cold heating protection (OAT < band_lo - 6 K). Improved training_set b1 across all 5 climates (phoenix_5 -0.096%, singapore_8 -0.274%, denver_7 -1.085%, atlanta_2 -0.562%, fairbanks_1 -0.009%), but regressed out-of-sample Fast Dev 4x2016 on smaller unseen buildings b7/b8 (0.00789341 vs v_9_plus 0.00788883 [+0.0581%] and v_11_physics 0.00788454 [+0.1125%]) because steeper per-zone comfort slope (0.12/V) on 30-36 zone buildings amplified small hot-band comfort misses faster than energy savings. Task 6 retained v_12_physics as an Experimental ablation artifact and kept v_11_physics as that task's Kaggle candidate.",
       "ml_weights": null,
       "tuning_env_var": "V12_TUNE",
       "source_sha256": "fe00bb7d9098594ee6e202853d682ff15b78cefd4f89217f661c10d0c13bc0fd",
@@ -744,7 +751,7 @@
         },
         "recommendation": "PHYSICS_CANDIDATE_FROM_FAST_DEV",
         "full_30x8640": null,
-        "kaggle_public_lb": null
+        "kaggle_public_lb": 0.00941
       }
     }
   ]

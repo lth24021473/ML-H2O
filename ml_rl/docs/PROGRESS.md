@@ -162,12 +162,12 @@ Nguồn evidence: `ml_rl/eval/evidence/task04_pilot_dataset_evidence.json` (dữ
 - Ở vòng 1.152 bước, trung bình ghép cặp V11 là `0,0037824962`, V13 là `0,0037792811`, giảm `0,085%`. Comfort giảm ở cả hai ca. Energy và Carbon tăng đủ để tổng điểm Denver xấu hơn `0,847%`, còn Singapore tốt hơn `0,222%`.
 - Fast Dev 4×2.016 ghép cặp đạt `0,0078625683` so với `0,0078845441` của V11, giảm `0,279%`. Điểm từng ca giảm `0,454%` ở Fairbanks, `0,045%` ở Phoenix, `0,063%` ở Singapore và `0,428%` ở Atlanta. V9 Plus `0,00788883` và Hybrid V1 `0,00788368` là mốc lịch sử Fast Dev. Lượt V11 mới tái lập cả bốn ca lịch sử đến tám chữ số thập phân. [Evidence Fast Dev](../eval/evidence/task73_v13_fast_dev.json).
 - V13 đạt Comfort `0,00005454`, Energy `0,00389045` và Carbon `0,00391758`. Inference trung bình `13,48 ms/step`, peak RSS `458,12 MiB`, tổng thời gian các episode `841,1 s`. Cả 8.064 hành động đạt yêu cầu và bộ đếm fallback bằng 0. Regression `48/48` và `97/97`, kiểm thử lại package và registry `20/20`.
-- Gói nộp `submissions/physics/adaptive_empc/v_13_physics.py` bật mặc định `causal_internal_gains=1`. SHA cấu hình hiệu lực trùng Fast Dev và kiểm tra byte xác nhận chỉ đổi một mặc định. Entrypoint `python -I` đạt với mock Kaggle. Registry ghi nhận V13 là `Candidate`. Điểm Kaggle và benchmark 30×8.640 của V13 chưa có.
+- Gói nộp `submissions/physics/adaptive_empc/v_13_physics.py` bật mặc định `causal_internal_gains=1`. SHA cấu hình hiệu lực trùng Fast Dev và kiểm tra byte xác nhận chỉ đổi một mặc định. Entrypoint `python -I` đạt với mock Kaggle. Registry ghi nhận V13 là `Candidate`. Benchmark 30×8.640 của V13 chưa có. Điểm Kaggle đã xác nhận được ghi ở mục 17.
 
 ## 15. Nghiệm thu Task 8 (Physics trên nền V13)
 
 - Khóa đối chứng ở `3442749` theo gói V13 người dùng đã chấp nhận. Vòng sàng lọc dùng `training_set`, seed `42/17321`, 720 bước và một worker. Bổ sung đối chứng Phoenix và Fairbanks cho hai chế độ tải cao. Đối chiếu thêm Denver và Singapore từ Task 7 với cùng cấu hình hiệu lực, simulator và độ dài.
-- Đã xác định sáu ablation độc lập về công suất điện lạnh, biểu giá, trộn hồi gió, trạng thái tường, dự báo OFF và đồng hồ PRE. Các probe và tiêu chí mở ca thứ hai đã ghi ở D-23 và handoff. V13 tiếp tục là ứng viên chờ điểm Kaggle.
+- Đã xác định sáu ablation độc lập về công suất điện lạnh, biểu giá, trộn hồi gió, trạng thái tường, dự báo OFF và đồng hồ PRE. Các probe và tiêu chí mở ca thứ hai đã ghi ở D-23 và handoff. V13 được giữ làm ứng viên sau vòng sàng lọc.
 - Sáu probe đã hoàn tất. Tính điện lạnh cuối bước làm Phoenix xấu hơn `0,111%`. Hồi gió, trạng thái tường, dự báo OFF và đồng hồ PRE giữ nguyên điểm trong ca đầu tương ứng. Đồng bộ biểu giá giảm `0,00057%` ở Phoenix và `0,12061%` ở Fairbanks. Mở rộng riêng biểu giá tới hai ca training còn lại, cùng probe OAT độc lập.
 - Đã hoàn tất mở rộng. Biểu giá làm Denver xấu hơn `0,192%` và gần hòa ở Singapore. OAT giảm `0,12024%` ở Denver, giảm `0,00034%` ở Fairbanks và hòa ở hai ca nóng. Kiểm tra 1.152 bước tại Denver trước Fast Dev vì phần lớn chênh lệch ngắn tập trung ở ca này.
 - Kiểm tra 1.152 bước Denver xác nhận OAT giảm từ `0,0009786734` xuống `0,0009784364` (`-0,02422%`). Cấu hình OAT đã khóa trước Fast Dev. Nguồn V14 và cấu hình hiệu lực có SHA trong evidence, cùng fingerprint và seed của V13.
@@ -181,3 +181,15 @@ Nguồn evidence: `ml_rl/eval/evidence/task04_pilot_dataset_evidence.json` (dữ
 - Loại hướng chỉ lập lịch boiler vì ngay cả khi giữ nguyên nhiệt cấp, trả lại trạng thái bồn cuối kỳ và giả định bỏ hết điểm bơm, mức giảm tối đa ở Fairbanks 1 là 0,962%. Ngưỡng ở Fairbanks 2 là 1,099% và cần bỏ ít nhất 88,5% điểm bơm để đạt 1%, với gas đã tiết kiệm tối đa. Sàng lọc đúng một planner dự báo chuyển tải lạnh khi AHU đang chạy ở hai ca Phoenix.
 - Sàng lọc ghép cặp hoàn tất. Phoenix 5 đạt `0,0125294744` và Phoenix 6 đạt `0,0087951041` ở cả hai cấu hình. Từng C/E/G, kWh theo thiết bị và biến thiên nhiệt tích trữ ròng khớp đối chứng. Cả 240 lượt lập kế hoạch giữ mục tiêu V13, 0 hành động lỗi và 0 fallback trên 1.440 bước thử. Tổng thời gian hai episode thử là 191,4 giây, RAM tiến trình đỉnh 744,29 MiB, inference trung bình 13,60 ms/bước.
 - Giữ V13 sau khi cổng 1% không đạt. Fast Dev và validation chưa chạy cho Task 9. Bộ kiểm thử lịch sử `48/48` và kiểm thử liên quan `18/18` đạt, gồm kiểm toán công tơ, resume, V13 mock Kaggle, hash frozen baselines và split leakage. [Evidence sàng lọc](../eval/evidence/task91_v15_hot_screen.json).
+
+## 17. Kết quả Kaggle Public Leaderboard đã xác nhận
+
+Người dùng xác nhận năm điểm Public ngày 12/12/2026. **Physics V13 có điểm Public tốt nhất hiện tại trong các bản của dự án đã xác nhận.** Chưa có kết quả Private Leaderboard. [Evidence Kaggle](../eval/evidence/kaggle_public_leaderboard_2026-12-12.json).
+
+| Submission | ID trong registry | Điểm Public |
+|---|---|---:|
+| Physics V13 | `v_13_physics` | `0.00941` |
+| Physics V11 | `v_11_physics` | `0.00942` |
+| V9 Plus | `v_9_plus` | `0.00943` |
+| Hybrid Residual V1 | `hybrid_v9_plus_res_v1` | `0.00943` |
+| Pure ML BC V3 | `ml_bc_v3` | `0.74668` |

@@ -6,16 +6,17 @@
 
 ## 1. Trạng thái hiện tại (Snapshot)
 
-- **Ngày cập nhật:** `2026-12-11`
+- **Ngày cập nhật:** `2026-12-12`
 - **Repository:** `https://github.com/lth24021473/ML-H2O` (thư mục cục bộ: `D:\SmartBuildings\ML-H2O`)
 - **Branch:** `ML_RL`, remote `origin/ML_RL`.
+- **Kaggle Public Leaderboard đã được người dùng xác nhận.** Physics V13 (`0.00941`) là ứng viên có điểm Public tốt nhất hiện tại của dự án. Physics V11 đạt `0.00942`, V9 Plus và Hybrid Residual V1 cùng đạt `0.00943`, Pure ML BC V3 đạt `0.74668`. Chưa có kết quả Private Leaderboard. [Evidence Kaggle](../eval/evidence/kaggle_public_leaderboard_2026-12-12.json).
 - Task 9 bắt đầu tại `3e0a0fc`. Kiểm toán đối chứng V13 hoàn tất 4×720 bước trên Fairbanks và Phoenix ở `building_train_1` và `building_train_2`, seed `42/17321`, một worker. [Evidence](../eval/evidence/task90_v13_energy_headroom.json). Dữ liệu công tơ và trạng thái simulator chỉ vào observer của benchmark. Policy nhận observation như cũ.
 - **Task 9 hoàn tất. Giữ V13 làm ứng viên Kaggle.** Planner chuyển tải lạnh cập nhật mỗi 30 phút, dùng chân trời 3 giờ và để V13 quyết định mỗi 5 phút. Hai ca Phoenix 720 bước đều hòa V13 về C/E/G và nhiệt tích trữ ròng cuối kỳ. Trong 240 lượt lập kế hoạch, không có đề xuất đổi mục tiêu. Điểm trung bình `0,0106622892` ở cả hai cấu hình, mức cải thiện 0% so với yêu cầu 1%. Dừng sau sàng lọc, chưa dùng Fast Dev hoặc validation và chưa đóng gói V15. [Evidence sàng lọc](../eval/evidence/task91_v15_hot_screen.json).
 - Job `task91_v15_hot_screen` đã hoàn tất, mỗi episode đã lưu checkpoint. Bản thử cục bộ ở `results/task9_hot_planner.py` và `results/task9_run_hot.py`. Bộ kiểm thử lịch sử `48/48` và kiểm thử liên quan `18/18` đạt. Cấu hình planner và mã nguồn V13 có checksum trong evidence. Hướng lập lịch boiler đã loại ở bước kiểm toán theo D-24.
 - **Task 8 đã hoàn tất.** V13 vẫn là file người dùng đã chấp nhận để submit Kaggle. Sau 13 episode sàng lọc, bản thử V14 chỉ dùng OAT đã khóa trước Fast Dev. Fast Dev giảm `0,00097%`, còn validation ngoài Fast Dev tăng `0,01873%`. Fairbanks 7 xấu hơn `0,04306%`, Singapore 7 bằng điểm. Bản thử lưu ở `results/task8_trial_archive/` và registry giữ V13. Tất cả job đã kết thúc.
 - Kết quả Task 8 tại `ml_rl/eval/evidence/task81_v14_training_screen.json` và `ml_rl/eval/evidence/task84_v14_oat_confirmation.json`. Mỗi lần chạy theo một worker, seed `42/17321`, checkpoint theo episode. Bộ lọc `--validation-scenarios` chỉ nhận các ca `validation_set` ngoài `fast_dev`. Kiểm thử lịch sử `48/48`, kiểm thử liên quan sau khi lưu bản thử `15/15`, kiểm thử tổng hợp bản thử `6/6`.
 - Codex nhận bàn giao Task 7 tại `7f84879f2c85d1e58beb61b12639a11e1a0dfbcf`. Checkpoint Task 1.1 là `9ed5cea70c606396e3bdd38ef90b9d3b8ebb27a0`.
-- **Đã hoàn thành Task 7.** File Physics ưu tiên để kiểm chứng Kaggle là [`v_13_physics.py`](../../submissions/physics/adaptive_empc/v_13_physics.py). Fast Dev 4×2.016 ghép cặp đạt `0,0078625683` so với `0,0078845441` của V11, giảm `0,279%` và thắng ở cả bốn ca. Gói độc lập dùng đúng cấu hình `causal_internal_gains=1` đã kiểm chứng. Điểm Kaggle đã xác nhận gần nhất theo người dùng là `0,00943` cho V9 Plus và Hybrid V1. V13 chưa có số liệu Kaggle.
+- **Đã hoàn thành Task 7.** Gói [`v_13_physics.py`](../../submissions/physics/adaptive_empc/v_13_physics.py) dùng cấu hình `causal_internal_gains=1` đã kiểm chứng. Fast Dev 4×2.016 ghép cặp đạt `0,0078625683` so với `0,0078845441` của V11, giảm `0,279%` và thắng ở cả bốn ca.
 - V13 có 8.064 hành động hợp lệ và 0 fallback trên Fast Dev. Inference trung bình `13,48 ms/step`, peak RSS `458,12 MiB`, tổng thời gian các episode V13 `841,1 s`. Đối chứng chạy cùng runner có thời gian `910,5 s`. Evidence đầy đủ tại `ml_rl/eval/evidence/task73_v13_fast_dev.json`.
 - Task 6 trên nền V11 đã lưu V12 ở trạng thái `Experimental`. Các số dưới đây là kết quả của Task 6.
   - **Kiểm toán định lượng Audits #1–#3 trên `training_set` (`b1`, 5 khí hậu, 720 bước):**
@@ -48,8 +49,8 @@
 
 ## 2. Phạm vi đã phê duyệt và bước sau
 
-1. Task 1.1 đến Task 8 đã hoàn thành. Các policy đã khóa vẫn có cùng mã nguồn. V13 có evidence Task 7 riêng và giữ vị trí ứng viên sau Task 8.
-2. File để người dùng kiểm chứng Kaggle là `submissions/physics/adaptive_empc/v_13_physics.py`. Công thức và kết quả của Task 7 và Task 8 nằm ở D-22, D-23 và các evidence JSON liên quan.
+1. Task 9 đã kết thúc. Giữ nguyên mã nguồn các submission và dừng ở cập nhật kết quả Kaggle đã xác nhận.
+2. Ứng viên hiện tại là `submissions/physics/adaptive_empc/v_13_physics.py`. Công thức và kết quả kiểm chứng local của Tasks 7–9 nằm ở D-22, D-23, D-24 và các evidence JSON liên quan.
 
 ---
 

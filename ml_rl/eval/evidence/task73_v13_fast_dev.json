@@ -332,7 +332,9 @@
     "default_config_sha256": "754534a83abdc52d51cc9d450ac62cb04e831f8f17e443acf9b332aa3821785c",
     "packaging_change": "Only the default of causal_internal_gains changed from 0 to 1; the effective configuration matches the benchmark.",
     "registry_status": "Candidate",
-    "kaggle_public_score": null,
+    "kaggle_public_score": 0.00941,
+    "kaggle_private_score": null,
+    "kaggle_leaderboard_evidence_file": "ml_rl/eval/evidence/kaggle_public_leaderboard_2026-12-12.json",
     "full_official_benchmark": null
   },
   "paired_v11": {
