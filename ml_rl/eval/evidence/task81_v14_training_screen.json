@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task": "physics_v14",
-  "status": "training_screen_complete_long_check_pending",
+  "status": "training_complete_fast_dev_locked",
   "parent": "v_13_physics",
   "parent_checkpoint": "3442749c94ccba027b7fa0455d05c20f56b05ca3",
   "protocol": {
@@ -429,7 +429,67 @@
       "steps": 1152,
       "candidate_experiment": "task83_v14_oat_long",
       "control_experiment": "task72_v13_gains_long",
-      "max_regression_absolute": 1e-8
+      "max_regression_absolute": 1e-8,
+      "control": {
+        "experiment_id": "task72_v13_gains_long",
+        "commit": "33de27b7d39de089e057ee03ffd0e0a5182e8513",
+        "source_sha256": "ab72d01df5e72c135ae11615cbdc3d95a4f5b460468b838668769a9a6105151d",
+        "config_sha256": "754534a83abdc52d51cc9d450ac62cb04e831f8f17e443acf9b332aa3821785c",
+        "score": 0.0009786734292447363,
+        "comfort_loss": 0.00002234435635066271,
+        "energy_cost": 0.0006420522873895063,
+        "carbon_cost": 0.0003142768012321031,
+        "episode_seconds": 206.48558520001825,
+        "policy_inference_ms": 18.301127690771562,
+        "peak_process_rss_mib": 560.25,
+        "invalid_actions": 0,
+        "action_dtypes_match_spec": true,
+        "policy_fallback_actions": 0
+      },
+      "candidate": {
+        "experiment_id": "task83_v14_oat_long",
+        "commit": "d329f0fe93c59ed1ee638d1064f19caca1f096fa",
+        "source_sha256": "d5b28fe5e1a028bb228197393361c082074d17b3998eecedb6e5aae66dc3724f",
+        "config_sha256": "56879f9e33c1166c0e22df422b0ef7cec981daf2c663d8c452772276759e008f",
+        "score": 0.0009784363933249551,
+        "comfort_loss": 0.00002217881335599668,
+        "energy_cost": 0.0006425162121450707,
+        "carbon_cost": 0.00031374138466420715,
+        "episode_seconds": 124.52705880001304,
+        "policy_inference_ms": 10.964512847421146,
+        "peak_process_rss_mib": 561.38,
+        "invalid_actions": 0,
+        "action_dtypes_match_spec": true,
+        "policy_fallback_actions": 0
+      },
+      "score_delta": -2.370359197811922e-7,
+      "relative_change_pct": -0.024220124169926915,
+      "gate": "PASS"
+    }
+  },
+  "fast_dev_lock": {
+    "experiment_id": "task84_v14_oat_fast_dev",
+    "split": "fast_dev",
+    "steps": 2016,
+    "workers": 1,
+    "random_seed": 42,
+    "occupancy_seed": 17321,
+    "config_sha256": "56879f9e33c1166c0e22df422b0ef7cec981daf2c663d8c452772276759e008f",
+    "source_sha256": "d5b28fe5e1a028bb228197393361c082074d17b3998eecedb6e5aae66dc3724f",
+    "overrides": {
+      "causal_oat_nowcast": 1
+    },
+    "v13_control": "task73_v13_fast_dev_confirmatory",
+    "v13_control_config_sha256": "754534a83abdc52d51cc9d450ac62cb04e831f8f17e443acf9b332aa3821785c",
+    "max_regression_absolute": 1e-8,
+    "validation_plan": {
+      "split": "validation_set",
+      "scenarios": [
+        "building_train_7/fairbanks_7",
+        "building_train_8/singapore_7"
+      ],
+      "steps": 1152,
+      "after_fast_dev_pass": true
     }
   }
 }
