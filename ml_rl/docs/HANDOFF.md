@@ -9,20 +9,22 @@
 - **Ngày cập nhật:** `2026-12-11`
 - **Repository:** `https://github.com/lth24021473/ML-H2O` (thư mục cục bộ: `D:\SmartBuildings\ML-H2O`)
 - **Branch:** `ML_RL`, remote `origin/ML_RL`.
-- **Checkpoint tiếp quản từ Codex:** `9ed5cea70c606396e3bdd38ef90b9d3b8ebb27a0` (Task 1.1 hoàn tất, đã xác minh validator PASS & occupancy parity).
-- **Task hoàn thành gần nhất:** **Task 6 — EMPC Model/Search Audit & Experimental Physics V12 (`v_12_physics.py`) trên nền `v_11_physics.py`.**
+- Codex nhận bàn giao Task 7 tại `7f84879f2c85d1e58beb61b12639a11e1a0dfbcf`. Checkpoint Task 1.1 là `9ed5cea70c606396e3bdd38ef90b9d3b8ebb27a0`.
+- **Đã hoàn thành Task 7.** File Physics ưu tiên để kiểm chứng Kaggle là [`v_13_physics.py`](../../submissions/physics/adaptive_empc/v_13_physics.py). Fast Dev 4×2.016 ghép cặp đạt `0,0078625683` so với `0,0078845441` của V11, giảm `0,279%` và thắng ở cả bốn ca. Gói độc lập dùng đúng cấu hình `causal_internal_gains=1` đã kiểm chứng. Điểm Kaggle đã xác nhận gần nhất theo người dùng là `0,00943` cho V9 Plus và Hybrid V1. V13 chưa có số liệu Kaggle.
+- V13 có 8.064 hành động hợp lệ và 0 fallback trên Fast Dev. Inference trung bình `13,48 ms/step`, peak RSS `458,12 MiB`, tổng thời gian các episode V13 `841,1 s`. Đối chứng chạy cùng runner có thời gian `910,5 s`. Evidence đầy đủ tại `ml_rl/eval/evidence/task73_v13_fast_dev.json`.
+- Task 6 trên nền V11 đã lưu V12 ở trạng thái `Experimental`. Các số dưới đây là kết quả của Task 6.
   - **Kiểm toán định lượng Audits #1–#3 trên `training_set` (`b1`, 5 khí hậu, 720 bước):**
     - **Audit #1 (EMPC vs Simulator thực):** Sai số dự đoán 1 bước của 3R3C rất thấp (`0.0277–0.0602 K` MAE), điện năng chính xác `< 1.8%` (sau khi tính bơm `150 W`), gas chính xác `-1.20%` trên Fairbanks nhưng định giá cao hơn thực tế trên khí hậu chuyển mùa khi bồn nước đã tích sẵn `340 K` (`denver_7 +38.8%`).
     - **Audit #2 (Bỏ pruning top-16):** `0.000%` trên Fairbanks/Phoenix/Singapore và làm xấu điểm `+1.339%` Denver / `+1.667%` Atlanta → **chứng minh pruning top-16 không bỏ sót nghiệm tốt hơn**.
     - **Audit #3 (Lưới `(T_cmd, P_static)` dày hơn + không pruning):** cải thiện tối đa `-0.005%` trên khí hậu nóng nhưng làm xấu `+1.69%..+1.91%` khí hậu chuyển mùa → **lưới ứng viên không phải nút thắt**.
   - **Ablation cấu trúc trên `training_set`:** Loại bỏ `S1` (zero-leak `q_bias`, `+0.110%`), `S2` (envelope-damped `val_bank`, `+0.012%`; ghép `S4+S2` kém hơn `S4` đơn lẻ), `S3` (giảm giá gas dư bình `0.05×`, `+0.381%`), và `V12A` (directional `_err_pos_ema`, `+0.297%` Phoenix). Ứng viên thắng trên `training_set` là **`V12_S4_PROTECTED`** (loại bỏ double-buffering `goal_off` + hạ `err_floor`/`margin_min` có bảo vệ lạnh sâu `oat_k < band_lo - 6 K`: `-0.411%` trung bình 5 khí hậu `b1`).
   - **Đóng gói & Out-of-sample Fast Dev 4×2016 (`submissions/physics/adaptive_empc/v_12_physics.py`, `source_sha256 = fe00bb7d...`, `ml_rl/eval/evidence/task60_v12_physics_fast_dev.json`):** **`0.00789341`** (**`+0.0581%` KÉM HƠN `v_9_plus = 0.00788883`** và **`+0.1125%` KÉM HƠN `v_11_physics = 0.00788454`**; `C = 0.00009473` tăng trên các tòa nhà nhỏ chưa thấy `b8` 30 zone / `b7` 36 zone do độ dốc phạt comfort $\lambda_c = 0.12/V$ lớn gấp tới $2,8\times$ so với tòa nhà lớn, lấn át phần tiết kiệm `E+G` hơn $2\times$). **`0` invalid actions**, `13.63 ms/step`, `0.0` parity khi tắt cờ `v12_single_buffer_nv=0`, pass `python -I` mock `SmartBuildingsInferenceServer`.
-  - **Khuyến nghị nộp Kaggle:** Giữ nguyên **`submissions/physics/adaptive_empc/v_11_physics.py`** (`0.00788454`, `-0.0543%` vs `v_9_plus`, `6.07 ms/step`, 0 siêu tham số) làm ứng viên Physics ưu tiên; lưu `v_12_physics.py` ở trạng thái `Experimental` (`NOT_RECOMMENDED_OVER_V11`) làm bằng chứng ablation cho Technical Report.
+  - Task 6 ưu tiên V11 với `0.00788454` và lưu V12 với `NOT_RECOMMENDED_OVER_V11` làm bằng chứng ablation cho Technical Report.
   - **Tóm tắt Task 5 trước đó (`80c359c`, `v_11_physics.py`, `source_sha256 = 94bf2f9e...`):** Sửa lỗi ghép chéo đa AHU `cold_def -> ahu_cold` trong `force_cold` + gỡ cắt `oat_k >= 263 K` của `pre_tau_gate`, đạt `-0.674%` (`b1/fairbanks_1`), `-0.546%` (9-AHU `b2/fairbanks_2`), Fast Dev 4×2016 **`0.00788454`** (`C: -1.12%`, `E: -0.030%`, `G: -0.057%`).
 - Codex nhận Task 7 tại `7f84879` và hoàn thành 12 episode sàng lọc 720 bước trên `training_set` với V11 làm đối chứng. Các lần chạy ablation độc lập dùng `V13_TUNE` và lưu theo tiền tố `task71_v13_` trong `results/ml_rl_experiments/`. Evidence `ml_rl/eval/evidence/task70_v13_training_screen.json` liên kết SHA nguồn, cấu hình, split và simulator của từng lần chạy.
 - Vòng ghép cặp 1.152 bước hoàn tất dưới `task72_v11_training_long` và `task72_v13_gains_long`. Cờ `causal_internal_gains` giảm trung bình `0,085%` qua hai ca. Denver xấu hơn `0,847%` và Singapore tốt hơn `0,222%`. Ba hướng OFF rollout, nhiệt dư bồn và RLS đối xứng đã bị loại tại vòng ngắn.
-- Fast Dev chỉ kiểm chứng `V13_TUNE={"causal_internal_gains":1}` đã chốt trên training. `task73_v13_fast_dev_confirmatory` chạy V13 và V11 trên cùng bốn ca × 2.016 bước với một worker và seed `42/17321`. Nối tiếp bằng `--resume` với đúng tên job và SHA cấu hình trong evidence. V11 tiếp tục là ứng viên ưu tiên trong lúc kiểm chứng. Tập `validation_set` và `strict_final_ood` nằm ngoài đợt đánh giá.
-- V13 đã hoàn thành 4/4 ca Fast Dev với điểm `0,0078625683`, thấp hơn mốc V11 lịch sử `0,279%`. Cả 8.064 hành động đạt shape, dtype và giới hạn giá trị, bộ đếm fallback bằng 0. V11 đang chạy lại cùng runner. Evidence tạm lưu ở `ml_rl/eval/evidence/task73_v13_fast_dev.json`. Hai bộ regression đã đạt `48/48` và `97/97`.
+- Fast Dev đã hoàn tất dưới `task73_v13_fast_dev_confirmatory` với một worker và seed `42/17321`. Các ablation và Fast Dev dùng nguồn ở `b28c7ff` với các override trong evidence. SHA nguồn gói nộp khác SHA nguồn chạy đó do bật mặc định cờ tải nhiệt, và SHA cấu hình hiệu lực trùng khớp.
+- Hai bộ regression đạt `48/48` và `97/97`. Kiểm thử lại gói nộp và registry đạt `20/20`, gồm entrypoint `python -I` với mock Kaggle. Các job Task 7 đã kết thúc. Tập `validation_set`, `strict_final_ood` và benchmark 30×8.640 nằm ngoài đợt đánh giá.
 - **Provenance Dataset, Split, Checkpoints & Submissions:**
   - Expert dataset `train_bc_v9_7d` (`results/ml_rl_datasets/train_bc_v9_7d/`): 20/20 episodes, 40.320 transitions, contract v3 (`8b5d72b7...`), manifest SHA-256 `28133a72235cdc3a9f9c79b7e9e1f1c880a12e9d2c21790addbd0c8f889ca788`.
   - Safe DAgger Round 2 dataset `dagger_v32_round2` (`results/ml_rl_datasets/dagger_v32_round2/`): 15/15 episodes trên `{b1, b2, b5}`, 17.280 transitions, validator PASS, manifest SHA-256 `9b2e0cc72e635931101d62b2b2a288842960d178b58134dc3645e1f880d02d15`.
@@ -41,10 +43,8 @@
 
 ## 2. Phạm vi đã phê duyệt và bước sau
 
-1. **Task 1.1 – Task 6:** Đã hoàn thành và nghiệm thu. Toàn bộ ứng viên Physics (`v_9`, `v_9_plus`, `v_11_physics`, `v_12_physics [Experimental]`), Pure ML (`ml_bc_v1..v3`) và Hybrid (`hybrid_v9_plus_res_v1`) đã khóa đầy đủ kèm evidence JSON.
-2. **Bước tiếp theo cho Kaggle Competition & Technical Report:**
-   - Nộp Kaggle ưu tiên **`submissions/physics/adaptive_empc/v_11_physics.py`** (0 siêu tham số, nhanh `6.07 ms/step`, mạnh trên tòa nhà nhiều AHU `-0.55%..-0.67%` và thắng `v_9_plus` cả C/E/G trên Fast Dev) và có thể đối chiếu thêm `submissions/hybrid/physics_rl/hybrid_v9_plus_res_v1.py`. **Không** dùng `v_12_physics.py` thay thế `v_11_physics.py`.
-   - Tổng hợp toàn bộ bảng số liệu thực nghiệm (Pure ML, Hybrid, Physics V11 & EMPC Audit/V12) và công thức toán học vào Technical Report.
+1. Task 1.1 đến Task 7 đã hoàn thành. Các policy khóa trước Task 7 vẫn có cùng mã nguồn và evidence. V13 có evidence training và Fast Dev riêng.
+2. File để người dùng kiểm chứng Kaggle là `submissions/physics/adaptive_empc/v_13_physics.py`. Dùng D-22 và hai evidence JSON Task 7 để đối chiếu các công thức và kết quả trong Technical Report.
 
 ---
 

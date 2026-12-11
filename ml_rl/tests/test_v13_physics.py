@@ -47,7 +47,13 @@ class TestV13Physics(unittest.TestCase):
     def test_zero_flags_match_v11_actions(self):
         metadata, obs = _build_synthetic_building(num_ahus=2, zones_per_ahu=(2, 1))
         v11 = _load_policy(11).TransferPolicy(metadata, None)
-        v13 = _load_policy(13).TransferPolicy(metadata, None)
+        no_ablation = {
+            "causal_internal_gains": 0,
+            "symmetric_conduction_rls": 0,
+            "storage_aware_gas": 0,
+            "economic_off_rollout": 0,
+        }
+        v13 = _load_policy(13, no_ablation).TransferPolicy(metadata, None)
         schedule = (
             (5 + 50 / 60, False, True, 0),
             (5 + 55 / 60, False, True, 0),
@@ -193,7 +199,7 @@ class TestV13Physics(unittest.TestCase):
         self.assertEqual(coast_cost[0], 0.0)
         self.assertEqual(coast_cost[1], nominal_cost[1])
 
-    def test_isolated_kaggle_entrypoint_with_enabled_ablation(self):
+    def test_isolated_kaggle_entrypoint_with_submission_defaults(self):
         metadata, obs = _build_synthetic_building(num_ahus=1, zones_per_ahu=(2,))
         with tempfile.TemporaryDirectory() as temp_dir:
             data_root = Path(temp_dir)
@@ -248,7 +254,7 @@ class SmartBuildingsInferenceServer:
             process = subprocess.run(
                 [sys.executable, "-I", str(entrypoint)],
                 cwd=data_root,
-                env={**os.environ, "V13_TUNE": json.dumps(ACTIVE_FLAGS)},
+                env={**os.environ, "V13_TUNE": ""},
                 capture_output=True,
                 text=True,
                 check=False,

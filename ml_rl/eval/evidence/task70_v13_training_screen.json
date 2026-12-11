@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task": "physics_v13",
-  "status": "training_complete_confirmatory_fast_dev_pending",
+  "status": "completed",
   "takeover_commit": "7f84879f2c85d1e58beb61b12639a11e1a0dfbcf",
   "training_protocol": {
     "split": "training_set",
@@ -296,7 +296,7 @@
     }
   },
   "fast_dev": {
-    "status": "locked_for_confirmation",
+    "status": "completed",
     "experiment_id": "task73_v13_fast_dev_confirmatory",
     "episode_steps": 2016,
     "split": "fast_dev",
@@ -318,7 +318,9 @@
     "comparison_context": [
       "v_9_plus",
       "hybrid_v9_plus_res_v1"
-    ]
+    ],
+    "gate_status": "PASS",
+    "evidence_file": "ml_rl/eval/evidence/task73_v13_fast_dev.json"
   },
   "short_screen_resources": {
     "episodes": 12,

@@ -136,7 +136,7 @@ _TUNE_DEFAULTS = {
     # --- v11_physics Zero-Tuning Pure-Physics Upgrade: Multi-AHU Decoupled Preheat & All-OAT Staggered Gating ---
     "v11_lean_preheat": 1,   # Per-AHU ahu_cold force_cold bugfix + all-OAT pre_tau_gate (keeps v_9_plus occ_w & thresholds)
     "storage_aware_gas": 0, # Price burner heat and the opportunity cost of using stored hot water
-    "causal_internal_gains": 0,
+    "causal_internal_gains": 1,
     "symmetric_conduction_rls": 0,
 }
 _TUNE = dict(_TUNE_DEFAULTS)

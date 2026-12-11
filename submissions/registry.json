@@ -10,8 +10,8 @@
   "best_trackers": {
     "best_physics": {
       "policy_id": null,
-      "candidate": "v_11_physics",
-      "reason": "Current leading Pure-Physics screening candidate (v_11_physics Fast Dev 4x2016 = 0.00788454 vs frozen v_9_plus = 0.00788883 [-0.0543%] and v_9 = 0.00793339 [-0.6158%]; -0.674% on b1/fairbanks_1 & -0.546% on 9-AHU b2/fairbanks_2 with zero tuning & 6.07 ms/step); policy_id stays null pending complete 30-scenario x 8640-step benchmark on a unified protocol."
+      "candidate": "v_13_physics",
+      "reason": "Physics V13 scores 0.00786257 on Fast Dev 4x2016, improving on V11's directly paired 0.00788454 in all four cases. The best-policy field remains pending a complete 30x8640 benchmark."
     },
     "best_ml": {
       "policy_id": null,
@@ -718,20 +718,31 @@
       "id": "v_13_physics",
       "path": "submissions/physics/adaptive_empc/v_13_physics.py",
       "category": "physics",
-      "method": "Standalone multi-zone 3R3C EMPC with independent experimental physics corrections",
+      "method": "Standalone multi-zone 3R3C EMPC with causal internal heat gains",
       "parent": "v_11_physics",
       "key_changes": [
-        "Separate scheduled internal gain from end-of-step comfort scoring and align observed occupants with the observer history.",
-        "Match the inter-zone regression to the symmetric conductance used by the thermal model.",
-        "Test surplus boiler inventory pricing and allow a rollout AHU to coast inside the scored band."
+        "Model scheduled equipment heat at the beginning of the step and use aggregate observed occupancy to correct the corresponding observer history.",
+        "Enable only the internal-gain correction in the submission configuration. Retain the rejected ablations for reproducibility."
       ],
       "ml_weights": null,
       "tuning_env_var": "V13_TUNE",
-      "source_sha256": "ab72d01df5e72c135ae11615cbdc3d95a4f5b460468b838668769a9a6105151d",
-      "source_commit": "task7_v13_ablation",
-      "status": "Experimental",
+      "source_sha256": "3eabc07cac2f3ef11a4c66d16fa4aa7395db3dd1d7432f8a05883b5bc8f899e4",
+      "source_commit": "task7_v13_submission",
+      "status": "Candidate",
       "benchmark_evidence": {
-        "fast_dev_4x2016": null,
+        "fast_dev_4x2016": {
+          "mean_benchmark_score": 0.00786257,
+          "mean_comfort_loss": 0.00005454,
+          "mean_energy_cost": 0.00389045,
+          "mean_carbon_cost": 0.00391758,
+          "delta_vs_v11_paired": -0.00002198,
+          "rel_pct_vs_v11_paired": -0.2787,
+          "invalid_actions": 0,
+          "policy_fallback_actions": 0,
+          "mean_inference_ms": 13.482,
+          "evidence_file": "ml_rl/eval/evidence/task73_v13_fast_dev.json"
+        },
+        "recommendation": "PHYSICS_CANDIDATE_FROM_FAST_DEV",
         "full_30x8640": null,
         "kaggle_public_lb": null
       }

@@ -1,6 +1,6 @@
 # Tiến độ thực hiện (`ml_rl/` — Branch `ML_RL`)
 
-Cập nhật lần cuối: `2026-12-11` | Branch: `ML_RL` | Kiểm thử gần nhất: **59/59 PASS** (`48 tools/` + `11` Task 4/5/6/frozen-baseline tests, gồm `test_v12_physics.py` và `test_v11_physics.py`; 76 tests lịch sử khác của `ml_rl/tests/` đã PASS tại `b92e40b` và không có thay đổi liên quan).
+Cập nhật ngày `2026-12-11` trên nhánh `ML_RL`. Regression Task 7 đạt **145/145**. Kiểm thử lại file nộp và registry đạt **20/20**.
 
 ---
 
@@ -141,15 +141,6 @@ Nguồn evidence: `ml_rl/eval/evidence/task04_pilot_dataset_evidence.json` (dữ
   - Mean Score = **`0.00788454`** (**`-0.0543%`** vs `v_9_plus = 0.00788883`, **`-0.6158%`** vs `v_9 = 0.00793339`), cải thiện đồng thời `C` (`-1.12%`), `E` (`-0.030%`), `G` (`-0.057%`); theo khí hậu: `atlanta_8 -0.2470%`, `fairbanks_8 -0.0434%`, `phoenix_4 0.0000%`, `singapore_6 +0.0001%`.
   - Tốc độ suy luận **`6.07 ms/step`** (nhanh gấp 3,3× `hybrid_v9_plus_res_v1`), `0` invalid actions, `0.0` parity khi `v11_lean_preheat=0`, `python -I` mock `SmartBuildingsInferenceServer` PASS. Giữ nguyên byte-for-byte toàn bộ `v_9_plus.py`, `ml_bc_v1..v3.py`, `hybrid_v9_plus_res_v1.py`.
 
-## Task 7 đang thực hiện
-
-- Đã đối chiếu `HEAD` với `origin/ML_RL` tại `7f84879`. Đối chứng V11 vòng ngắn gồm 4 episode × 720 bước trên `training_set`, bao phủ Denver, Fairbanks, Phoenix và Singapore trên ba tòa nhà. Các vòng dùng cùng seed và cấu hình simulator. Kết quả sẽ ghi kèm C/E/G, inference, RAM và SHA nguồn.
-- Đã tạo standalone V13 để thử độc lập tải nhiệt causal, nhận dạng dẫn nhiệt đối xứng, nhiệt dư trong bồn và quyết định AHU OFF trong rollout. Công thức và tiêu chí chọn ở D-22. V13 có smoke test đầu vào tổng hợp, so sánh hành động với V11 khi tắt ablation và thử entrypoint Kaggle qua `python -I` với mock server.
-- Hai cặp 720 bước đầu tiên đã phân biệt được tác động của tải nhiệt và rollout OFF. `causal_internal_gains` giảm điểm `0,463%` trên Denver 39 zone và `0,184%` trên Singapore 54 zone. Comfort cải thiện cả hai ca. `economic_off_rollout` xấu hơn `0,035%` ở Denver, bằng đối chứng ở Singapore và bị loại. Vòng dài đã định trước là 1.152 bước trên hai cặp này.
-- Hoàn tất 4 đối chứng và 8 episode ablation. Định giá nhiệt dư bồn xấu hơn `2,322%` trên Denver và bằng đối chứng tại Fairbanks. RLS dẫn nhiệt đối xứng cải thiện `0,112%` trên Fairbanks, đồng thời xấu hơn `0,165%` trên Phoenix trên cùng tòa nhà 85 zone. Cả hai hướng bị loại. Vòng 1.152 bước chỉ dùng `causal_internal_gains`.
-- Vòng ghép cặp 1.152 bước hoàn tất. Điểm trung bình của V11 `0,0037824962` và V13 `0,0037792811`, giảm `0,085%`. Comfort giảm ở cả hai ca. Energy và Carbon tăng đủ để tổng điểm Denver xấu hơn `0,847%`; cả ba thành phần giảm ở Singapore để tổng điểm tốt hơn `0,222%`. Chốt duy nhất cấu hình tải nhiệt cho một lượt kiểm chứng Fast Dev và giữ V11 ở vị trí ưu tiên trong lúc chờ kết quả. Bộ kiểm thử lịch sử đạt **48/48**.
-- V13 đã hoàn thành Fast Dev 4×2.016 với điểm `0,0078625683`. Điểm cả bốn ca thấp hơn số liệu V11 lịch sử. Comfort trung bình là `0,00005454`, Energy `0,00389045` và Carbon `0,00391758`. Tổng thời gian các episode là `841,1 s`, inference trung bình `13,48 ms`, peak RSS `458,12 MiB`, `0` hành động không hợp lệ và `0` fallback. Đối chứng V11 cùng runner đang chạy. Bộ `ml_rl/tests` đạt **97/97**.
-
 ## 13. Nghiệm thu Task 6 (EMPC Model/Search Audit & Experimental `v_12_physics.py`)
 
 - **Kiểm toán định lượng Audits #1–#3 (`training_set`, `b1`, 5 khí hậu × 720 bước):**
@@ -163,3 +154,12 @@ Nguồn evidence: `ml_rl/eval/evidence/task04_pilot_dataset_evidence.json` (dữ
   - Mean Score = **`0.00789341`** (**`+0.0581%` KÉM HƠN `v_9_plus = 0.00788883`** và **`+0.1125%` KÉM HƠN `v_11_physics = 0.00788454`**): `fairbanks_8 -0.0394%`, `atlanta_8 -0.0202%` (vẫn kém `v_11`), nhưng **`phoenix_4 +0.2011%`** (`C: 0.000029 -> 0.000056`) và **`singapore_6 +0.1497%`** (`C: 0.000012 -> 0.000027`).
   - **Nguyên nhân toán học:** Trên tòa nhà nhỏ chưa thấy (`b8` $V=30$, `b7` $V=36$), độ dốc phạt comfort mỗi zone $\lambda_c = 0.12 / V$ lớn hơn tới $2,8\times$ so với tòa nhà lớn ($V=85$), khiến rủi ro trượt nhẹ biên nóng tăng `C` mạnh hơn phần tiết kiệm `E+G` trên $2\times$.
   - **Kết luận & Kiểm thử:** Đăng ký `v_12_physics` với `status = Experimental`, `recommendation = NOT_RECOMMENDED_OVER_V11`; giữ `best_physics.candidate = v_11_physics`. `0` invalid actions, `13.63 ms/step`, `0.0` parity khi `v12_single_buffer_nv=0`, `python -I` mock `SmartBuildingsInferenceServer` PASS, **59/59 PASS**, giữ nguyên byte-for-byte toàn bộ `v_11_physics.py`, `v_9_plus.py`, `ml_bc_v1..v3.py`, `hybrid_v9_plus_res_v1.py`.
+
+## 14. Nghiệm thu Task 7 (Physics V13)
+
+- Bắt đầu ở checkpoint `7f84879`. Sàng lọc 4 đối chứng và 8 episode ablation × 720 bước trên `training_set`, với các tòa nhà 39, 54 và 85 zone. Dùng một worker và seed `42/17321`. [Evidence training](../eval/evidence/task70_v13_training_screen.json).
+- Đồng bộ tải nhiệt giảm điểm `0,463%` trên Denver và `0,184%` trên Singapore ở vòng ngắn. OFF rollout làm Denver xấu hơn `0,035%` và giữ nguyên Singapore. Nhiệt dư bồn làm Denver xấu hơn `2,322%` và giữ nguyên Fairbanks. RLS dẫn nhiệt giảm `0,112%` ở Fairbanks và làm Phoenix xấu hơn `0,165%`. Chỉ tải nhiệt được đưa qua vòng 1.152 bước.
+- Ở vòng 1.152 bước, trung bình ghép cặp V11 là `0,0037824962`, V13 là `0,0037792811`, giảm `0,085%`. Comfort giảm ở cả hai ca. Energy và Carbon tăng đủ để tổng điểm Denver xấu hơn `0,847%`, còn Singapore tốt hơn `0,222%`.
+- Fast Dev 4×2.016 ghép cặp đạt `0,0078625683` so với `0,0078845441` của V11, giảm `0,279%`. Điểm từng ca giảm `0,454%` ở Fairbanks, `0,045%` ở Phoenix, `0,063%` ở Singapore và `0,428%` ở Atlanta. V9 Plus `0,00788883` và Hybrid V1 `0,00788368` là mốc lịch sử Fast Dev. Lượt V11 mới tái lập cả bốn ca lịch sử đến tám chữ số thập phân. [Evidence Fast Dev](../eval/evidence/task73_v13_fast_dev.json).
+- V13 đạt Comfort `0,00005454`, Energy `0,00389045` và Carbon `0,00391758`. Inference trung bình `13,48 ms/step`, peak RSS `458,12 MiB`, tổng thời gian các episode `841,1 s`. Cả 8.064 hành động đạt yêu cầu và bộ đếm fallback bằng 0. Regression `48/48` và `97/97`, kiểm thử lại package và registry `20/20`.
+- Gói nộp `submissions/physics/adaptive_empc/v_13_physics.py` bật mặc định `causal_internal_gains=1`. SHA cấu hình hiệu lực trùng Fast Dev và kiểm tra byte xác nhận chỉ đổi một mặc định. Entrypoint `python -I` đạt với mock Kaggle. Registry ghi nhận V13 là `Candidate`. Điểm Kaggle và benchmark 30×8.640 của V13 chưa có.

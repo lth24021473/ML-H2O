@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task": "physics_v13",
-  "status": "candidate_complete_waiting_paired_v11",
+  "status": "completed",
   "experiment_id": "task73_v13_fast_dev_confirmatory",
   "run_commit": "651914e6bd1f28c32e825e92882aefe337d9afb3",
   "protocol": {
@@ -104,7 +104,93 @@
       }
     ]
   },
-  "baseline": null,
+  "baseline": {
+    "policy": "v_11_physics",
+    "episode_count": 4,
+    "source_sha256": "94bf2f9e493f491621cfe8a179dee1d610e03d7b06eabca7eca1431cf15f7e97",
+    "config_sha256": "ad24b2951414cbaa7949e8c704769bb85b0a6e13d69b492d747e34be287c1194",
+    "mean_score": 0.007884544109010171,
+    "mean_comfort_loss": 0.00007966933916277047,
+    "mean_energy_cost": 0.003890570987535094,
+    "mean_carbon_cost": 0.003914303897460162,
+    "mean_policy_ms": 14.232890116375977,
+    "sum_episode_wall_seconds": 910.4702957999834,
+    "peak_process_rss_mib": 458.12,
+    "episodes": [
+      {
+        "scenario": "building_train_7/atlanta_8",
+        "steps": 2016,
+        "zones": 36,
+        "ahus": 4,
+        "score": 0.004552218008221023,
+        "comfort_loss": 0.00012931889899946334,
+        "energy_cost": 0.0012712645689241281,
+        "carbon_cost": 0.0031516346119890093,
+        "wall_seconds": 244.63108989998,
+        "policy_ms": 17.867967559357652,
+        "policy_p95_ms": 54.81110001710476,
+        "peak_process_rss_mib": 458.12,
+        "system_available_at_end_mib": 1159.97,
+        "invalid_actions": 0,
+        "action_dtypes_match_spec": true,
+        "policy_fallback_actions": null
+      },
+      {
+        "scenario": "building_train_7/singapore_6",
+        "steps": 2016,
+        "zones": 36,
+        "ahus": 4,
+        "score": 0.004703543858513946,
+        "comfort_loss": 0.000012358380629209077,
+        "energy_cost": 0.0038057140028275563,
+        "carbon_cost": 0.00088547154342734,
+        "wall_seconds": 194.1760190000059,
+        "policy_ms": 10.807259225874162,
+        "policy_p95_ms": 35.90854999492876,
+        "peak_process_rss_mib": 458.12,
+        "system_available_at_end_mib": 1356.93,
+        "invalid_actions": 0,
+        "action_dtypes_match_spec": true,
+        "policy_fallback_actions": null
+      },
+      {
+        "scenario": "building_train_8/fairbanks_8",
+        "steps": 2016,
+        "zones": 30,
+        "ahus": 3,
+        "score": 0.013561517779278023,
+        "comfort_loss": 0.00014822860643390855,
+        "energy_cost": 0.003423514815174003,
+        "carbon_cost": 0.009989774557584362,
+        "wall_seconds": 226.64089989999775,
+        "policy_ms": 13.18052599187453,
+        "policy_p95_ms": 49.285449989838526,
+        "peak_process_rss_mib": 458.12,
+        "system_available_at_end_mib": 443.89,
+        "invalid_actions": 0,
+        "action_dtypes_match_spec": true,
+        "policy_fallback_actions": null
+      },
+      {
+        "scenario": "building_train_8/phoenix_4",
+        "steps": 2016,
+        "zones": 30,
+        "ahus": 3,
+        "score": 0.008720896790027693,
+        "comfort_loss": 0.000028771470588500946,
+        "energy_cost": 0.007061790563214689,
+        "carbon_cost": 0.0016303348768399353,
+        "wall_seconds": 245.02228699999978,
+        "policy_ms": 15.075807688397559,
+        "policy_p95_ms": 58.62892499862937,
+        "peak_process_rss_mib": 458.12,
+        "system_available_at_end_mib": 430.29,
+        "invalid_actions": 0,
+        "action_dtypes_match_spec": true,
+        "policy_fallback_actions": null
+      }
+    ]
+  },
   "historical_references": [
     {
       "policy": "v_9_plus",
@@ -234,7 +320,61 @@
     "ml_rl": {
       "passed": 97
     },
-    "standalone_kaggle_mock": "PASS"
+    "standalone_kaggle_mock": "PASS_WITH_PACKAGED_DEFAULTS",
+    "packaged_v13_and_registry": {
+      "passed": 20
+    }
   },
-  "submission": null
+  "submission": {
+    "path": "submissions/physics/adaptive_empc/v_13_physics.py",
+    "source_sha256": "3eabc07cac2f3ef11a4c66d16fa4aa7395db3dd1d7432f8a05883b5bc8f899e4",
+    "tested_source_sha256": "ab72d01df5e72c135ae11615cbdc3d95a4f5b460468b838668769a9a6105151d",
+    "default_config_sha256": "754534a83abdc52d51cc9d450ac62cb04e831f8f17e443acf9b332aa3821785c",
+    "packaging_change": "Only the default of causal_internal_gains changed from 0 to 1; the effective configuration matches the benchmark.",
+    "registry_status": "Candidate",
+    "kaggle_public_score": null,
+    "full_official_benchmark": null
+  },
+  "paired_v11": {
+    "mean_score_delta": -0.000021975766179323578,
+    "relative_score_change_pct": -0.27871955404765725,
+    "cases": [
+      {
+        "scenario": "building_train_7/atlanta_8",
+        "v11_score": 0.004552218008221023,
+        "v13_score": 0.004532745654022807,
+        "score_delta": -0.00001947235419821631,
+        "relative_score_change_pct": -0.4277553087978281,
+        "v11_difference_from_historical_score": -1.9917789769938188e-9
+      },
+      {
+        "scenario": "building_train_7/singapore_6",
+        "v11_score": 0.004703543858513946,
+        "v13_score": 0.004700577054690156,
+        "score_delta": -0.000002966803823789728,
+        "relative_score_change_pct": -0.06307592557938113,
+        "v11_difference_from_historical_score": 3.85851394585357e-9
+      },
+      {
+        "scenario": "building_train_8/fairbanks_8",
+        "v11_score": 0.013561517779278023,
+        "v13_score": 0.013500010802808613,
+        "score_delta": -0.0000615069764694099,
+        "relative_score_change_pct": -0.4535405068258114,
+        "v11_difference_from_historical_score": -2.220721977835849e-9
+      },
+      {
+        "scenario": "building_train_8/phoenix_4",
+        "v11_score": 0.008720896790027693,
+        "v13_score": 0.008716939859801815,
+        "score_delta": -0.000003956930225878369,
+        "relative_score_change_pct": -0.045372973917123804,
+        "v11_difference_from_historical_score": -3.2099723070583286e-9
+      }
+    ],
+    "max_abs_v11_replay_difference_from_historical_score": 3.85851394585357e-9,
+    "gate_absolute_scenario_regression_tolerance": 1e-8,
+    "gate_status": "PASS"
+  },
+  "historical_comparison_note": "V9 Plus and Hybrid V1 are frozen historical Fast Dev 4x2016 references. V11 was rerun in the current runner and reproduced the four historical V11 scores at their eight-decimal precision. Historical timing and RAM were not used as current measurements."
 }
