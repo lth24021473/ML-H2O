@@ -10,11 +10,15 @@
 - **Repository:** `https://github.com/lth24021473/ML-H2O` (thư mục cục bộ: `D:\SmartBuildings\ML-H2O`)
 - **Branch:** `ML_RL`, remote `origin/ML_RL`.
 - **Checkpoint tiếp quản từ Codex:** `9ed5cea70c606396e3bdd38ef90b9d3b8ebb27a0` (Task 1.1 hoàn tất, đã xác minh validator PASS & occupancy parity).
-- **Task hoàn thành gần nhất:** **Task 5 — Advanced Pure-Physics Optimization trên nền `v_9_plus` (`v_11_physics.py`).**
-  - **Pháp y vật lý & Ablation tách biệt trên `training_set`:** Đã kiểm chứng độc lập từng cải tiến trên simulator thực (`b1/fairbanks_1`, `b2/fairbanks_2 [9 AHU, 85z]`, `b1/denver_7`, `b1/atlanta_2`, `b1/phoenix_5`, `b1/singapore_8`):
-    - **Loại bỏ (không hiệu quả / làm xấu điểm):** Pass-2 Multi-AHU $\Delta P$ + `plant_coopt` (`+0.183%` trên `b2/fairbanks_2`), Early/Bang-Bang Thaw (`+3.01%..+4.10%` trên Fairbanks), Pulse-and-Coast (`+4.88%` Denver, `+16.31%` Atlanta), EOD taper + `sym_bank/newsvendor/temper` (`+0.524%`), và biến thể `V3` giảm `occ_w`/`force_cold` (`+0.304%` out-of-sample Fast Dev do lệch comfort sáng sớm).
-    - **Giữ lại (Zero-Tuning Pure-Physics Winner — `v_11_physics.py`):** (1) Sửa lỗi ghép chéo đa AHU `cold_def -> ahu_cold` trong `force_cold` (giữ nguyên hằng số `7.0 K / 0.90` & `occ_w`), và (2) gỡ cắt nhân tạo `oat_k >= 263 K` của `pre_tau_gate` cho vùng nhiệt độ âm sâu. Đạt **`-0.674%`** trên `b1/fairbanks_1` và **`-0.546%`** trên tòa nhà 9 AHU `b2/fairbanks_2`, `0.0 ms` overhead.
-  - **Out-of-sample Fast Dev 4×2016 (`submissions/physics/adaptive_empc/v_11_physics.py`, `source_sha256 = 94bf2f9e...`, `ml_rl/eval/evidence/task50_v11_physics_fast_dev.json`):** **`0.00788454`** (**`-0.0543%`** vs `v_9_plus = 0.00788883`, **`-0.6158%`** vs `v_9 = 0.00793339`), cải thiện đồng thời cả 3 thành phần (`C: -1.12%`, `E: -0.030%`, `G: -0.057%`; `atlanta_8: -0.2470%`, `fairbanks_8: -0.0434%`, `phoenix_4: 0.0000%`, `singapore_6: +0.0001%`), **`0` invalid actions**, **`6.07 ms/step`** (nhanh gấp 3,3× `hybrid_v9_plus_res_v1`), pass `python -I` mock `SmartBuildingsInferenceServer` & giữ nguyên byte-for-byte toàn bộ `v_9_plus.py`, `ml_bc_v1..v3.py`, `hybrid_v9_plus_res_v1.py`.
+- **Task hoàn thành gần nhất:** **Task 6 — EMPC Model/Search Audit & Experimental Physics V12 (`v_12_physics.py`) trên nền `v_11_physics.py`.**
+  - **Kiểm toán định lượng Audits #1–#3 trên `training_set` (`b1`, 5 khí hậu, 720 bước):**
+    - **Audit #1 (EMPC vs Simulator thực):** Sai số dự đoán 1 bước của 3R3C rất thấp (`0.0277–0.0602 K` MAE), điện năng chính xác `< 1.8%` (sau khi tính bơm `150 W`), gas chính xác `-1.20%` trên Fairbanks nhưng định giá cao hơn thực tế trên khí hậu chuyển mùa khi bồn nước đã tích sẵn `340 K` (`denver_7 +38.8%`).
+    - **Audit #2 (Bỏ pruning top-16):** `0.000%` trên Fairbanks/Phoenix/Singapore và làm xấu điểm `+1.339%` Denver / `+1.667%` Atlanta → **chứng minh pruning top-16 không bỏ sót nghiệm tốt hơn**.
+    - **Audit #3 (Lưới `(T_cmd, P_static)` dày hơn + không pruning):** cải thiện tối đa `-0.005%` trên khí hậu nóng nhưng làm xấu `+1.69%..+1.91%` khí hậu chuyển mùa → **lưới ứng viên không phải nút thắt**.
+  - **Ablation cấu trúc trên `training_set`:** Loại bỏ `S1` (zero-leak `q_bias`, `+0.110%`), `S2` (envelope-damped `val_bank`, `+0.012%`; ghép `S4+S2` kém hơn `S4` đơn lẻ), `S3` (giảm giá gas dư bình `0.05×`, `+0.381%`), và `V12A` (directional `_err_pos_ema`, `+0.297%` Phoenix). Ứng viên thắng trên `training_set` là **`V12_S4_PROTECTED`** (loại bỏ double-buffering `goal_off` + hạ `err_floor`/`margin_min` có bảo vệ lạnh sâu `oat_k < band_lo - 6 K`: `-0.411%` trung bình 5 khí hậu `b1`).
+  - **Đóng gói & Out-of-sample Fast Dev 4×2016 (`submissions/physics/adaptive_empc/v_12_physics.py`, `source_sha256 = fe00bb7d...`, `ml_rl/eval/evidence/task60_v12_physics_fast_dev.json`):** **`0.00789341`** (**`+0.0581%` KÉM HƠN `v_9_plus = 0.00788883`** và **`+0.1125%` KÉM HƠN `v_11_physics = 0.00788454`**; `C = 0.00009473` tăng trên các tòa nhà nhỏ chưa thấy `b8` 30 zone / `b7` 36 zone do độ dốc phạt comfort $\lambda_c = 0.12/V$ lớn gấp tới $2,8\times$ so với tòa nhà lớn, lấn át phần tiết kiệm `E+G` hơn $2\times$). **`0` invalid actions**, `13.63 ms/step`, `0.0` parity khi tắt cờ `v12_single_buffer_nv=0`, pass `python -I` mock `SmartBuildingsInferenceServer`.
+  - **Khuyến nghị nộp Kaggle:** Giữ nguyên **`submissions/physics/adaptive_empc/v_11_physics.py`** (`0.00788454`, `-0.0543%` vs `v_9_plus`, `6.07 ms/step`, 0 siêu tham số) làm ứng viên Physics ưu tiên; lưu `v_12_physics.py` ở trạng thái `Experimental` (`NOT_RECOMMENDED_OVER_V11`) làm bằng chứng ablation cho Technical Report.
+  - **Tóm tắt Task 5 trước đó (`80c359c`, `v_11_physics.py`, `source_sha256 = 94bf2f9e...`):** Sửa lỗi ghép chéo đa AHU `cold_def -> ahu_cold` trong `force_cold` + gỡ cắt `oat_k >= 263 K` của `pre_tau_gate`, đạt `-0.674%` (`b1/fairbanks_1`), `-0.546%` (9-AHU `b2/fairbanks_2`), Fast Dev 4×2016 **`0.00788454`** (`C: -1.12%`, `E: -0.030%`, `G: -0.057%`).
 - **Tiến trình nền:** Không có.
 - **Provenance Dataset, Split, Checkpoints & Submissions:**
   - Expert dataset `train_bc_v9_7d` (`results/ml_rl_datasets/train_bc_v9_7d/`): 20/20 episodes, 40.320 transitions, contract v3 (`8b5d72b7...`), manifest SHA-256 `28133a72235cdc3a9f9c79b7e9e1f1c880a12e9d2c21790addbd0c8f889ca788`.
@@ -34,10 +38,10 @@
 
 ## 2. Phạm vi đã phê duyệt và bước sau
 
-1. **Task 1.1 – Task 5:** Đã hoàn thành và nghiệm thu. Toàn bộ ứng viên Physics (`v_9`, `v_9_plus`, `v_11_physics`), Pure ML (`ml_bc_v1..v3`) và Hybrid (`hybrid_v9_plus_res_v1`) đã khóa đầy đủ kèm evidence JSON.
+1. **Task 1.1 – Task 6:** Đã hoàn thành và nghiệm thu. Toàn bộ ứng viên Physics (`v_9`, `v_9_plus`, `v_11_physics`, `v_12_physics [Experimental]`), Pure ML (`ml_bc_v1..v3`) và Hybrid (`hybrid_v9_plus_res_v1`) đã khóa đầy đủ kèm evidence JSON.
 2. **Bước tiếp theo cho Kaggle Competition & Technical Report:**
-   - Nộp Kaggle ưu tiên **`submissions/physics/adaptive_empc/v_11_physics.py`** (0 siêu tham số, nhanh `6.07 ms/step`, mạnh trên tòa nhà nhiều AHU `-0.55%..-0.67%` và thắng `v_9_plus` cả C/E/G trên Fast Dev) và có thể đối chiếu thêm `submissions/hybrid/physics_rl/hybrid_v9_plus_res_v1.py`.
-   - Tổng hợp bảng số liệu thực nghiệm và công thức toán học vào Technical Report.
+   - Nộp Kaggle ưu tiên **`submissions/physics/adaptive_empc/v_11_physics.py`** (0 siêu tham số, nhanh `6.07 ms/step`, mạnh trên tòa nhà nhiều AHU `-0.55%..-0.67%` và thắng `v_9_plus` cả C/E/G trên Fast Dev) và có thể đối chiếu thêm `submissions/hybrid/physics_rl/hybrid_v9_plus_res_v1.py`. **Không** dùng `v_12_physics.py` thay thế `v_11_physics.py`.
+   - Tổng hợp toàn bộ bảng số liệu thực nghiệm (Pure ML, Hybrid, Physics V11 & EMPC Audit/V12) và công thức toán học vào Technical Report.
 
 ---
 

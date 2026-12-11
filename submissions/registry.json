@@ -683,6 +683,36 @@
         "full_30x8640": null,
         "kaggle_public_lb": null
       }
+    },
+    {
+      "id": "v_12_physics",
+      "path": "submissions/physics/adaptive_empc/v_12_physics.py",
+      "category": "physics",
+      "method": "Pure-Physics Multi-Zone Graph 3R3C EMPC (v_11_physics + Single-Buffered Calibrated Newsvendor Target, pure-NumPy standalone)",
+      "parent": "v_11_physics",
+      "key_changes": "Tested on top of frozen v_11_physics by removing redundant goal_off double-buffering (0.35 -> 0.15) and lowering 3R3C err_floor (0.02 -> 0.012) and cooling/mild margin_min (0.015 -> 0.008) while preserving deep-cold heating protection (OAT < band_lo - 6 K). Improved training_set b1 across all 5 climates (phoenix_5 -0.096%, singapore_8 -0.274%, denver_7 -1.085%, atlanta_2 -0.562%, fairbanks_1 -0.009%), but regressed out-of-sample Fast Dev 4x2016 on smaller unseen buildings b7/b8 (0.00789341 vs v_9_plus 0.00788883 [+0.0581%] and v_11_physics 0.00788454 [+0.1125%]) because steeper per-zone comfort slope (0.12/V) on 30-36 zone buildings amplified small hot-band comfort misses faster than energy savings. Retained as Experimental ablation artifact for Technical Report; v_11_physics remains the recommended Physics Kaggle submission.",
+      "ml_weights": null,
+      "tuning_env_var": "V12_TUNE",
+      "source_sha256": "fe00bb7d9098594ee6e202853d682ff15b78cefd4f89217f661c10d0c13bc0fd",
+      "source_commit": "task6_v12_physics",
+      "status": "Experimental",
+      "benchmark_evidence": {
+        "fast_dev_4x2016": {
+          "mean_benchmark_score": 0.00789341,
+          "mean_comfort_loss": 9.473e-05,
+          "mean_energy_cost": 0.00388699,
+          "mean_carbon_cost": 0.00391168,
+          "delta_vs_v9_plus": 4.58e-06,
+          "rel_pct_vs_v9_plus": 0.0581,
+          "invalid_actions": 0,
+          "mean_inference_ms": 13.632,
+          "evidence_file": "ml_rl/eval/evidence/task60_v12_physics_fast_dev.json"
+        },
+        "kaggle_packaging_status": "KAGGLE_COMPATIBLE_VERIFIED",
+        "recommendation": "NOT_RECOMMENDED_OVER_V11",
+        "full_30x8640": null,
+        "kaggle_public_lb": null
+      }
     }
   ]
 }

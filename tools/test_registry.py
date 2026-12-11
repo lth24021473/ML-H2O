@@ -47,6 +47,7 @@ class RegistryValidationTests(unittest.TestCase):
             "v_9_plus",
             "hybrid_v9_plus_res_v1",
             "v_11_physics",
+            "v_12_physics",
         }
         self.assertEqual(set(hashes.keys()), expected_canonical)
         self.assertEqual(set(list_policy_ids()), expected_canonical)

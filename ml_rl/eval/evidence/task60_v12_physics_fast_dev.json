@@ -1,0 +1,91 @@
+{
+  "policy_id": "v_12_physics",
+  "submission_path": "submissions/physics/adaptive_empc/v_12_physics.py",
+  "submission_sha256_lf": "fe00bb7d9098594ee6e202853d682ff15b78cefd4f89217f661c10d0c13bc0fd",
+  "provenance": {},
+  "protocol": {
+    "split": "fast_dev",
+    "steps": 2016,
+    "random_seed": 42,
+    "occupancy_seed": 17321,
+    "workers": 1,
+    "splits_manifest_sha256": "ef3398b049ecb55f50c80a7876a81a00221f34b72b462abe7e2f695a37cbb99b"
+  },
+  "per_scenario": {
+    "building_train_8/fairbanks_8": {
+      "benchmark_score": 0.01356206,
+      "comfort_loss": 0.00015446,
+      "energy_cost": 0.00342204,
+      "carbon_cost": 0.00998556,
+      "invalid_actions": 0,
+      "mean_inf_ms": 11.479,
+      "p95_inf_ms": 33.237,
+      "max_inf_ms": 156.003,
+      "wall_s": 212.76,
+      "peak_rss_mb": 0.0,
+      "v9_plus_baseline_score": 0.0135674,
+      "delta_vs_v9_plus": -5.34e-06,
+      "rel_pct_vs_v9_plus": -0.0394
+    },
+    "building_train_8/phoenix_4": {
+      "benchmark_score": 0.00873844,
+      "comfort_loss": 5.648e-05,
+      "energy_cost": 0.00705352,
+      "carbon_cost": 0.00162844,
+      "invalid_actions": 0,
+      "mean_inf_ms": 12.363,
+      "p95_inf_ms": 39.961,
+      "max_inf_ms": 138.027,
+      "wall_s": 209.32,
+      "peak_rss_mb": 0.0,
+      "v9_plus_baseline_score": 0.0087209,
+      "delta_vs_v9_plus": 1.754e-05,
+      "rel_pct_vs_v9_plus": 0.2011
+    },
+    "building_train_7/singapore_6": {
+      "benchmark_score": 0.00471058,
+      "comfort_loss": 2.689e-05,
+      "energy_cost": 0.00379961,
+      "carbon_cost": 0.00088407,
+      "invalid_actions": 0,
+      "mean_inf_ms": 13.218,
+      "p95_inf_ms": 47.295,
+      "max_inf_ms": 201.589,
+      "wall_s": 255.84,
+      "peak_rss_mb": 0.0,
+      "v9_plus_baseline_score": 0.00470354,
+      "delta_vs_v9_plus": 7.04e-06,
+      "rel_pct_vs_v9_plus": 0.1497
+    },
+    "building_train_7/atlanta_8": {
+      "benchmark_score": 0.00456257,
+      "comfort_loss": 0.0001411,
+      "energy_cost": 0.0012728,
+      "carbon_cost": 0.00314867,
+      "invalid_actions": 0,
+      "mean_inf_ms": 17.466,
+      "p95_inf_ms": 65.043,
+      "max_inf_ms": 275.801,
+      "wall_s": 275.37,
+      "peak_rss_mb": 0.0,
+      "v9_plus_baseline_score": 0.00456349,
+      "delta_vs_v9_plus": -9.2e-07,
+      "rel_pct_vs_v9_plus": -0.0202
+    }
+  },
+  "fast_dev_4x2016": {
+    "scenarios_completed": 4,
+    "mean_benchmark_score": 0.00789341,
+    "mean_comfort_loss": 9.473e-05,
+    "mean_energy_cost": 0.00388699,
+    "mean_carbon_cost": 0.00391168,
+    "total_invalid_actions": 0,
+    "mean_inf_ms": 13.632,
+    "total_wall_s": 953.29,
+    "peak_rss_mb": 0.0,
+    "v9_plus_mean_score": 0.00788883,
+    "delta_vs_v9_plus": 4.58e-06,
+    "rel_pct_vs_v9_plus": 0.0581
+  },
+  "completed_utc": "2026-12-11T08:23:37.327157+00:00"
+}
