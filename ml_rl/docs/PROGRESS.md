@@ -163,3 +163,7 @@ Nguồn evidence: `ml_rl/eval/evidence/task04_pilot_dataset_evidence.json` (dữ
 - Fast Dev 4×2.016 ghép cặp đạt `0,0078625683` so với `0,0078845441` của V11, giảm `0,279%`. Điểm từng ca giảm `0,454%` ở Fairbanks, `0,045%` ở Phoenix, `0,063%` ở Singapore và `0,428%` ở Atlanta. V9 Plus `0,00788883` và Hybrid V1 `0,00788368` là mốc lịch sử Fast Dev. Lượt V11 mới tái lập cả bốn ca lịch sử đến tám chữ số thập phân. [Evidence Fast Dev](../eval/evidence/task73_v13_fast_dev.json).
 - V13 đạt Comfort `0,00005454`, Energy `0,00389045` và Carbon `0,00391758`. Inference trung bình `13,48 ms/step`, peak RSS `458,12 MiB`, tổng thời gian các episode `841,1 s`. Cả 8.064 hành động đạt yêu cầu và bộ đếm fallback bằng 0. Regression `48/48` và `97/97`, kiểm thử lại package và registry `20/20`.
 - Gói nộp `submissions/physics/adaptive_empc/v_13_physics.py` bật mặc định `causal_internal_gains=1`. SHA cấu hình hiệu lực trùng Fast Dev và kiểm tra byte xác nhận chỉ đổi một mặc định. Entrypoint `python -I` đạt với mock Kaggle. Registry ghi nhận V13 là `Candidate`. Điểm Kaggle và benchmark 30×8.640 của V13 chưa có.
+
+## 15. Task 8 (Physics trên nền V13)
+
+- Khóa đối chứng ở `3442749` theo gói V13 người dùng đã chấp nhận. Vòng sàng lọc dùng `training_set`, seed `42/17321`, 720 bước và một worker. Bổ sung đối chứng Phoenix và Fairbanks cho hai chế độ tải cao. Đối chiếu thêm Denver và Singapore từ Task 7 với cùng cấu hình hiệu lực, simulator và độ dài.
