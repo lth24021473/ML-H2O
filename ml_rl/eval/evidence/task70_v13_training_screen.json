@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task": "physics_v13",
-  "status": "short_screen_complete_long_training_in_progress",
+  "status": "training_complete_confirmatory_fast_dev_pending",
   "takeover_commit": "7f84879f2c85d1e58beb61b12639a11e1a0dfbcf",
   "training_protocol": {
     "split": "training_set",
@@ -295,19 +295,171 @@
       ]
     }
   },
-  "next_training_check": {
-    "flag": "causal_internal_gains",
-    "episode_steps": 1152,
-    "scenarios": [
-      "building_train_1/denver_7",
-      "building_train_4/singapore_3"
+  "fast_dev": {
+    "status": "locked_for_confirmation",
+    "experiment_id": "task73_v13_fast_dev_confirmatory",
+    "episode_steps": 2016,
+    "split": "fast_dev",
+    "workers": 1,
+    "policy_ids": [
+      "v_13_physics",
+      "v_11_physics"
+    ],
+    "selection_training_only": true,
+    "post_fast_dev_tuning": false,
+    "v13_overrides": {
+      "causal_internal_gains": 1
+    },
+    "v13_source_sha256": "ab72d01df5e72c135ae11615cbdc3d95a4f5b460468b838668769a9a6105151d",
+    "v13_config_sha256": "754534a83abdc52d51cc9d450ac62cb04e831f8f17e443acf9b332aa3821785c",
+    "v11_config_sha256": "ad24b2951414cbaa7949e8c704769bb85b0a6e13d69b492d747e34be287c1194",
+    "random_seed": 42,
+    "occupancy_seed": 17321,
+    "comparison_context": [
+      "v_9_plus",
+      "hybrid_v9_plus_res_v1"
     ]
   },
-  "fast_dev": null,
   "short_screen_resources": {
     "episodes": 12,
     "sum_episode_wall_seconds": 2124.2933094000327,
     "peak_process_rss_mib": 750.44,
     "min_system_available_at_episode_end_mib": 556.86
+  },
+  "long_training": {
+    "protocol": {
+      "split": "training_set",
+      "episode_steps": 1152,
+      "workers": 1,
+      "random_seed": 42,
+      "occupancy_seed": 17321,
+      "split_manifest_sha256": "ef3398b049ecb55f50c80a7876a81a00221f34b72b462abe7e2f695a37cbb99b",
+      "simulator_fingerprint": "3efd0834e98e744293f927d8edeb8eda252e81f872b1ece4e7f269570639d40c"
+    },
+    "effective_v13_overrides": {
+      "causal_internal_gains": 1
+    },
+    "baseline": {
+      "experiment_id": "task72_v11_training_long",
+      "policy": "v_11_physics",
+      "commit": "28772205a35573fbe3dcc66ff6b6a03d024fa458",
+      "source_sha256": "94bf2f9e493f491621cfe8a179dee1d610e03d7b06eabca7eca1431cf15f7e97",
+      "config_sha256": "ad24b2951414cbaa7949e8c704769bb85b0a6e13d69b492d747e34be287c1194",
+      "episode_count": 2,
+      "mean_score": 0.00378249616864284,
+      "mean_comfort_loss": 0.000018412309509306787,
+      "mean_energy_cost": 0.002995961818040141,
+      "mean_carbon_cost": 0.0007681220949180697,
+      "sum_episode_wall_seconds": 459.6044714000018,
+      "episodes": [
+        {
+          "scenario": "building_train_1/denver_7",
+          "steps": 1152,
+          "zones": 39,
+          "ahus": 4,
+          "score": 0.0009704506982251991,
+          "comfort_loss": 0.00002853445629322169,
+          "energy_cost": 0.0006388805098248326,
+          "carbon_cost": 0.0003030357492317851,
+          "wall_seconds": 186.37217119999696,
+          "policy_ms": 16.619402690644673,
+          "policy_p95_ms": 58.48583501792746,
+          "peak_process_rss_mib": 561,
+          "system_available_at_end_mib": 1230.29,
+          "invalid_actions": 0,
+          "action_dtypes_match_spec": true,
+          "policy_fallback_actions": null
+        },
+        {
+          "scenario": "building_train_4/singapore_3",
+          "steps": 1152,
+          "zones": 54,
+          "ahus": 6,
+          "score": 0.0065945416390604805,
+          "comfort_loss": 0.000008290162725391887,
+          "energy_cost": 0.005353043126255449,
+          "carbon_cost": 0.0012332084406043542,
+          "wall_seconds": 273.23230020000483,
+          "policy_ms": 23.321314930424503,
+          "policy_p95_ms": 72.50662999285854,
+          "peak_process_rss_mib": 707.66,
+          "system_available_at_end_mib": 865.09,
+          "invalid_actions": 0,
+          "action_dtypes_match_spec": true,
+          "policy_fallback_actions": null
+        }
+      ]
+    },
+    "candidate": {
+      "experiment_id": "task72_v13_gains_long",
+      "policy": "v_13_physics",
+      "commit": "33de27b7d39de089e057ee03ffd0e0a5182e8513",
+      "source_sha256": "ab72d01df5e72c135ae11615cbdc3d95a4f5b460468b838668769a9a6105151d",
+      "config_sha256": "754534a83abdc52d51cc9d450ac62cb04e831f8f17e443acf9b332aa3821785c",
+      "episode_count": 2,
+      "mean_score": 0.00377928107441979,
+      "mean_comfort_loss": 0.000013266870230147605,
+      "mean_energy_cost": 0.002993178184496785,
+      "mean_carbon_cost": 0.0007728360755730004,
+      "sum_episode_wall_seconds": 463.9535823999904,
+      "episodes": [
+        {
+          "scenario": "building_train_1/denver_7",
+          "steps": 1152,
+          "zones": 39,
+          "ahus": 4,
+          "score": 0.0009786734292447363,
+          "comfort_loss": 0.00002234435635066271,
+          "energy_cost": 0.0006420522873895063,
+          "carbon_cost": 0.0003142768012321031,
+          "wall_seconds": 206.48558520001825,
+          "policy_ms": 18.301127690771562,
+          "policy_p95_ms": 61.43750001210719,
+          "peak_process_rss_mib": 560.25,
+          "system_available_at_end_mib": 659.77,
+          "invalid_actions": 0,
+          "action_dtypes_match_spec": true,
+          "policy_fallback_actions": 0
+        },
+        {
+          "scenario": "building_train_4/singapore_3",
+          "steps": 1152,
+          "zones": 54,
+          "ahus": 6,
+          "score": 0.006579888719594844,
+          "comfort_loss": 0.000004189384109632496,
+          "energy_cost": 0.005344304081604064,
+          "carbon_cost": 0.0012313953499138977,
+          "wall_seconds": 257.46799719997216,
+          "policy_ms": 21.748620399320217,
+          "policy_p95_ms": 68.98919000814205,
+          "peak_process_rss_mib": 708.26,
+          "system_available_at_end_mib": 1102.67,
+          "invalid_actions": 0,
+          "action_dtypes_match_spec": true,
+          "policy_fallback_actions": 0
+        }
+      ]
+    },
+    "relative_change_pct": -0.08499927243028615,
+    "paired_changes": [
+      {
+        "scenario": "building_train_1/denver_7",
+        "relative_change_pct": 0.8473105366996192,
+        "score_delta": 0.000008222731019537225,
+        "comfort_delta": -0.000006190099942558979,
+        "energy_delta": 0.0000031717775646737277,
+        "carbon_delta": 0.000011241052000318002
+      },
+      {
+        "scenario": "building_train_4/singapore_3",
+        "relative_change_pct": -0.22219769420888102,
+        "score_delta": -0.000014652919465636856,
+        "comfort_delta": -0.000004100778615759391,
+        "energy_delta": -0.000008739044651384816,
+        "carbon_delta": -0.0000018130906904564783
+      }
+    ],
+    "conclusion": "The mean score improved but Denver regressed. V11 remains the preferred Physics candidate pending one frozen confirmation."
   }
 }
