@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task": "physics_v14",
-  "status": "training_complete_fast_dev_locked",
+  "status": "completed",
   "parent": "v_13_physics",
   "parent_checkpoint": "3442749c94ccba027b7fa0455d05c20f56b05ca3",
   "protocol": {
@@ -490,6 +490,8 @@
       ],
       "steps": 1152,
       "after_fast_dev_pass": true
-    }
-  }
+    },
+    "status": "completed"
+  },
+  "confirmation_evidence": "ml_rl/eval/evidence/task84_v14_oat_confirmation.json"
 }

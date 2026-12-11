@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task": "physics_v14",
-  "status": "fast_dev_complete_validation_pending",
+  "status": "completed",
   "source_lock": {
     "experiment_id": "task84_v14_oat_fast_dev",
     "split": "fast_dev",
@@ -259,5 +259,151 @@
     },
     "baseline_provenance_note": "Reused V13 Task 7 records after checking seeds, effective configuration checksum, split manifest and simulator fingerprint."
   },
-  "validation": null
+  "validation": {
+    "experiment_id": "task85_v14_oat_validation",
+    "split": "validation_set",
+    "steps": 1152,
+    "workers": 1,
+    "random_seed": 42,
+    "occupancy_seed": 17321,
+    "split_manifest_sha256": "ef3398b049ecb55f50c80a7876a81a00221f34b72b462abe7e2f695a37cbb99b",
+    "simulator_fingerprint": "3efd0834e98e744293f927d8edeb8eda252e81f872b1ece4e7f269570639d40c",
+    "locked_config_sha256": "56879f9e33c1166c0e22df422b0ef7cec981daf2c663d8c452772276759e008f",
+    "scenario_selection": "Two validation scenarios outside Fast Dev, locked before interpreting holdout results.",
+    "baseline": [
+      {
+        "policy": "v_13_physics",
+        "experiment_id": "task85_v14_oat_validation",
+        "commit": "2f829fe99a0a02df2bba49fc9a0fa152e1fde687",
+        "scenario": "building_train_7/fairbanks_7",
+        "zones": 36,
+        "ahus": 4,
+        "score": 0.004575504851317191,
+        "comfort_loss": 0.00008508584997520574,
+        "energy_cost": 0.00121271683333272,
+        "carbon_cost": 0.003277702246213352,
+        "source_sha256": "3eabc07cac2f3ef11a4c66d16fa4aa7395db3dd1d7432f8a05883b5bc8f899e4",
+        "config_sha256": "754534a83abdc52d51cc9d450ac62cb04e831f8f17e443acf9b332aa3821785c",
+        "wall_seconds": 70.53765869999188,
+        "inference_ms": 9.114425781288245,
+        "peak_process_rss_mib": 456.2,
+        "invalid_actions": 0,
+        "action_dtypes_match_spec": true,
+        "policy_fallback_actions": 0
+      },
+      {
+        "policy": "v_13_physics",
+        "experiment_id": "task85_v14_oat_validation",
+        "commit": "2f829fe99a0a02df2bba49fc9a0fa152e1fde687",
+        "scenario": "building_train_8/singapore_7",
+        "zones": 30,
+        "ahus": 3,
+        "score": 0.005944783277098193,
+        "comfort_loss": 0.000030640614720464024,
+        "energy_cost": 0.004793264834854972,
+        "carbon_cost": 0.0011208779204915098,
+        "source_sha256": "3eabc07cac2f3ef11a4c66d16fa4aa7395db3dd1d7432f8a05883b5bc8f899e4",
+        "config_sha256": "754534a83abdc52d51cc9d450ac62cb04e831f8f17e443acf9b332aa3821785c",
+        "wall_seconds": 68.71928910000133,
+        "inference_ms": 7.524496441091187,
+        "peak_process_rss_mib": 456.2,
+        "invalid_actions": 0,
+        "action_dtypes_match_spec": true,
+        "policy_fallback_actions": 0
+      }
+    ],
+    "candidate": [
+      {
+        "policy": "v_14_physics",
+        "experiment_id": "task85_v14_oat_validation",
+        "commit": "2f829fe99a0a02df2bba49fc9a0fa152e1fde687",
+        "scenario": "building_train_7/fairbanks_7",
+        "zones": 36,
+        "ahus": 4,
+        "score": 0.004577474881459567,
+        "comfort_loss": 0.00008572386289652488,
+        "energy_cost": 0.0012126755736754748,
+        "carbon_cost": 0.003279075514156101,
+        "source_sha256": "d5b28fe5e1a028bb228197393361c082074d17b3998eecedb6e5aae66dc3724f",
+        "config_sha256": "56879f9e33c1166c0e22df422b0ef7cec981daf2c663d8c452772276759e008f",
+        "wall_seconds": 76.17395169998053,
+        "inference_ms": 9.728039323135818,
+        "peak_process_rss_mib": 445.76,
+        "invalid_actions": 0,
+        "action_dtypes_match_spec": true,
+        "policy_fallback_actions": 0
+      },
+      {
+        "policy": "v_14_physics",
+        "experiment_id": "task85_v14_oat_validation",
+        "commit": "2f829fe99a0a02df2bba49fc9a0fa152e1fde687",
+        "scenario": "building_train_8/singapore_7",
+        "zones": 30,
+        "ahus": 3,
+        "score": 0.005944783277098193,
+        "comfort_loss": 0.000030640614720464024,
+        "energy_cost": 0.004793264834854972,
+        "carbon_cost": 0.0011208779204915098,
+        "source_sha256": "d5b28fe5e1a028bb228197393361c082074d17b3998eecedb6e5aae66dc3724f",
+        "config_sha256": "56879f9e33c1166c0e22df422b0ef7cec981daf2c663d8c452772276759e008f",
+        "wall_seconds": 63.53015599999344,
+        "inference_ms": 6.947886979408698,
+        "peak_process_rss_mib": 445.76,
+        "invalid_actions": 0,
+        "action_dtypes_match_spec": true,
+        "policy_fallback_actions": 0
+      }
+    ],
+    "comparison": {
+      "baseline_mean": 0.0052601440642076926,
+      "trial_mean": 0.00526112907927888,
+      "relative_change_pct": 0.01872600938612745,
+      "deltas": [
+        {
+          "scene": "building_train_7/fairbanks_7",
+          "base": 0.004575504851317191,
+          "trial": 0.004577474881459567,
+          "delta": 0.000001970030142375151,
+          "pct": 0.04305601690723915,
+          "comfort_delta": 6.380129213191419e-7,
+          "energy_delta": -4.125965724524443e-8,
+          "carbon_delta": 0.000001373267942748977,
+          "action_check": true,
+          "provenance_matches": true
+        },
+        {
+          "scene": "building_train_8/singapore_7",
+          "base": 0.005944783277098193,
+          "trial": 0.005944783277098193,
+          "delta": 0,
+          "pct": 0,
+          "comfort_delta": 0,
+          "energy_delta": 0,
+          "carbon_delta": 0,
+          "action_check": true,
+          "provenance_matches": true
+        }
+      ],
+      "pass": false
+    }
+  },
+  "decision": {
+    "registry_candidate": "v_13_physics",
+    "trial_promoted": false,
+    "reason": "The locked OAT trial did not repeat its Fast Dev improvement in the independent validation. Cold validation regressed beyond the prespecified tolerance.",
+    "trial_archive": "results/task8_trial_archive/",
+    "frozen_v13_source_sha256": "3eabc07cac2f3ef11a4c66d16fa4aa7395db3dd1d7432f8a05883b5bc8f899e4",
+    "kaggle_submission": null
+  },
+  "tests": {
+    "historical_regression": {
+      "passed": 48
+    },
+    "retained_v13_frozen_baselines_and_benchmark_selection": {
+      "passed": 15
+    },
+    "trial_synthetic": {
+      "passed": 6
+    }
+  }
 }

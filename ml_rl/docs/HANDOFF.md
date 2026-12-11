@@ -9,12 +9,8 @@
 - **Ngày cập nhật:** `2026-12-11`
 - **Repository:** `https://github.com/lth24021473/ML-H2O` (thư mục cục bộ: `D:\SmartBuildings\ML-H2O`)
 - **Branch:** `ML_RL`, remote `origin/ML_RL`.
-- Task 8 bắt đầu tại `3442749`. V13 đã được người dùng chấp nhận để submit Kaggle và là đối chứng khóa. Đang bổ sung đối chứng training V13 cho `building_train_1/phoenix_5` và `building_train_2/fairbanks_2`. Job `task80_v13_screen_extra` dùng 720 bước, seed `42/17321`, một worker và checkpoint từng episode. Hai đối chứng 720 bước Denver và Singapore từ Task 7 có cùng cấu hình hiệu lực V13 và được đối chiếu provenance trước khi dùng lại.
-- Task 8 đã xong bốn đối chứng. Các probe `task81_v14_*` dùng đúng một cờ trong `V14_TUNE`, 720 bước, một worker và hai seed trên. Ca thứ hai của điện lạnh là Singapore, biểu giá là Fairbanks, hồi gió là Phoenix. Trạng thái tường, OFF và đồng hồ PRE dùng Fairbanks làm ca thứ hai. Kết quả và nguyên tắc sàng lọc ghi tại D-23.
-- Đã hoàn tất sáu probe đầu và ca thứ hai của biểu giá. Biểu giá thắng Phoenix `0,00057%` và Fairbanks `0,12061%`. Vòng `task82_v14_*` dùng `results/task8_screen.ps1 -Extend` để mở rộng biểu giá sang Denver và Singapore, sau đó thử độc lập dự báo OAT. Script tự kiểm tra đối chứng và dùng `--resume` khi có manifest. Evidence vòng đầu tại `ml_rl/eval/evidence/task81_v14_training_screen.json`.
-- Đã hoàn tất 13 episode ablation ×720 bước. Biểu giá bị loại sau Denver `+0,192%`. OAT thắng Denver và Fairbanks, hòa Phoenix và Singapore, trung bình giảm `0,00233%`. Giữ nguyên `V14_TUNE={"causal_oat_nowcast":1}` cho `task83_v14_oat_long` tại Denver 1.152 bước, đối chiếu `task72_v13_gains_long`. Chỉ mở Fast Dev nếu vượt kiểm tra này. Dùng lại source SHA và config SHA trong evidence khi resume.
-- Denver 1.152 bước đã đạt tiêu chí với `-0,02422%`. `task84_v14_oat_fast_dev` kiểm chứng 4×2.016 với một worker, seed `42/17321` và cờ OAT đã khóa trong evidence. Đối chứng V13 lấy từ `task73_v13_fast_dev_confirmatory` sau khi xác minh provenance. Nếu đạt, dùng nguyên cấu hình với Fairbanks 7 và Singapore 7 ở validation ngoài Fast Dev, 1.152 bước mỗi ca.
-- Fast Dev hoàn tất, V14 `0,0078624917` và V13 `0,0078625683`. Ba ca bằng điểm và Atlanta giảm `0,00676%`. Chạy tiếp `task85_v14_oat_validation` với `--split validation_set --validation-scenarios building_train_7/fairbanks_7 building_train_8/singapore_7 --policies v_14_physics v_13_physics --steps 1152 --workers 1`. Cờ OAT và seed vẫn như lúc khóa. V13 tiếp tục là ứng viên trước kết quả validation.
+- **Task 8 đã hoàn tất.** V13 vẫn là file người dùng đã chấp nhận để submit Kaggle. Sau 13 episode sàng lọc, bản thử V14 chỉ dùng OAT đã khóa trước Fast Dev. Fast Dev giảm `0,00097%`, còn validation ngoài Fast Dev tăng `0,01873%`. Fairbanks 7 xấu hơn `0,04306%`, Singapore 7 bằng điểm. Bản thử lưu ở `results/task8_trial_archive/` và registry giữ V13. Tất cả job đã kết thúc.
+- Kết quả Task 8 tại `ml_rl/eval/evidence/task81_v14_training_screen.json` và `ml_rl/eval/evidence/task84_v14_oat_confirmation.json`. Mỗi lần chạy theo một worker, seed `42/17321`, checkpoint theo episode. Bộ lọc `--validation-scenarios` chỉ nhận các ca `validation_set` ngoài `fast_dev`. Kiểm thử lịch sử `48/48`, kiểm thử liên quan sau khi lưu bản thử `15/15`, kiểm thử tổng hợp bản thử `6/6`.
 - Codex nhận bàn giao Task 7 tại `7f84879f2c85d1e58beb61b12639a11e1a0dfbcf`. Checkpoint Task 1.1 là `9ed5cea70c606396e3bdd38ef90b9d3b8ebb27a0`.
 - **Đã hoàn thành Task 7.** File Physics ưu tiên để kiểm chứng Kaggle là [`v_13_physics.py`](../../submissions/physics/adaptive_empc/v_13_physics.py). Fast Dev 4×2.016 ghép cặp đạt `0,0078625683` so với `0,0078845441` của V11, giảm `0,279%` và thắng ở cả bốn ca. Gói độc lập dùng đúng cấu hình `causal_internal_gains=1` đã kiểm chứng. Điểm Kaggle đã xác nhận gần nhất theo người dùng là `0,00943` cho V9 Plus và Hybrid V1. V13 chưa có số liệu Kaggle.
 - V13 có 8.064 hành động hợp lệ và 0 fallback trên Fast Dev. Inference trung bình `13,48 ms/step`, peak RSS `458,12 MiB`, tổng thời gian các episode V13 `841,1 s`. Đối chứng chạy cùng runner có thời gian `910,5 s`. Evidence đầy đủ tại `ml_rl/eval/evidence/task73_v13_fast_dev.json`.
@@ -49,8 +45,8 @@
 
 ## 2. Phạm vi đã phê duyệt và bước sau
 
-1. Task 1.1 đến Task 7 đã hoàn thành. Các policy khóa trước Task 7 vẫn có cùng mã nguồn và evidence. V13 có evidence training và Fast Dev riêng.
-2. File để người dùng kiểm chứng Kaggle là `submissions/physics/adaptive_empc/v_13_physics.py`. Dùng D-22 và hai evidence JSON Task 7 để đối chiếu các công thức và kết quả trong Technical Report.
+1. Task 1.1 đến Task 8 đã hoàn thành. Các policy đã khóa vẫn có cùng mã nguồn. V13 có evidence Task 7 riêng và giữ vị trí ứng viên sau Task 8.
+2. File để người dùng kiểm chứng Kaggle là `submissions/physics/adaptive_empc/v_13_physics.py`. Công thức và kết quả của Task 7 và Task 8 nằm ở D-22, D-23 và các evidence JSON liên quan.
 
 ---
 

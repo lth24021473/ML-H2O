@@ -1,6 +1,6 @@
 # Tiến độ thực hiện (`ml_rl/` — Branch `ML_RL`)
 
-Cập nhật ngày `2026-12-11` trên nhánh `ML_RL`. Regression Task 7 đạt **145/145**. Kiểm thử lại file nộp và registry đạt **20/20**.
+Cập nhật ngày `2026-12-11` trên nhánh `ML_RL`. Task 8 đạt **48/48** regression lịch sử và **15/15** kiểm thử liên quan. Kiểm thử tổng hợp bản thử Task 8 đạt **6/6**.
 
 ---
 
@@ -164,11 +164,12 @@ Nguồn evidence: `ml_rl/eval/evidence/task04_pilot_dataset_evidence.json` (dữ
 - V13 đạt Comfort `0,00005454`, Energy `0,00389045` và Carbon `0,00391758`. Inference trung bình `13,48 ms/step`, peak RSS `458,12 MiB`, tổng thời gian các episode `841,1 s`. Cả 8.064 hành động đạt yêu cầu và bộ đếm fallback bằng 0. Regression `48/48` và `97/97`, kiểm thử lại package và registry `20/20`.
 - Gói nộp `submissions/physics/adaptive_empc/v_13_physics.py` bật mặc định `causal_internal_gains=1`. SHA cấu hình hiệu lực trùng Fast Dev và kiểm tra byte xác nhận chỉ đổi một mặc định. Entrypoint `python -I` đạt với mock Kaggle. Registry ghi nhận V13 là `Candidate`. Điểm Kaggle và benchmark 30×8.640 của V13 chưa có.
 
-## 15. Task 8 (Physics trên nền V13)
+## 15. Nghiệm thu Task 8 (Physics trên nền V13)
 
 - Khóa đối chứng ở `3442749` theo gói V13 người dùng đã chấp nhận. Vòng sàng lọc dùng `training_set`, seed `42/17321`, 720 bước và một worker. Bổ sung đối chứng Phoenix và Fairbanks cho hai chế độ tải cao. Đối chiếu thêm Denver và Singapore từ Task 7 với cùng cấu hình hiệu lực, simulator và độ dài.
 - Đã xác định sáu ablation độc lập về công suất điện lạnh, biểu giá, trộn hồi gió, trạng thái tường, dự báo OFF và đồng hồ PRE. Các probe và tiêu chí mở ca thứ hai đã ghi ở D-23 và handoff. V13 tiếp tục là ứng viên chờ điểm Kaggle.
 - Sáu probe đã hoàn tất. Tính điện lạnh cuối bước làm Phoenix xấu hơn `0,111%`. Hồi gió, trạng thái tường, dự báo OFF và đồng hồ PRE giữ nguyên điểm trong ca đầu tương ứng. Đồng bộ biểu giá giảm `0,00057%` ở Phoenix và `0,12061%` ở Fairbanks. Mở rộng riêng biểu giá tới hai ca training còn lại, cùng probe OAT độc lập.
 - Đã hoàn tất mở rộng. Biểu giá làm Denver xấu hơn `0,192%` và gần hòa ở Singapore. OAT giảm `0,12024%` ở Denver, giảm `0,00034%` ở Fairbanks và hòa ở hai ca nóng. Kiểm tra 1.152 bước tại Denver trước Fast Dev vì phần lớn chênh lệch ngắn tập trung ở ca này.
 - Kiểm tra 1.152 bước Denver xác nhận OAT giảm từ `0,0009786734` xuống `0,0009784364` (`-0,02422%`). Cấu hình OAT đã khóa trước Fast Dev. Nguồn V14 và cấu hình hiệu lực có SHA trong evidence, cùng fingerprint và seed của V13.
-- Fast Dev hoàn tất 4×2.016. Điểm giảm `0,00097%` nhờ Atlanta, ba ca còn lại bằng điểm. Tiếp tục với hai ca validation ngoài Fast Dev đã ghi tại D-23. Evidence lưu trong `task84_v14_oat_confirmation.json`.
+- Fast Dev 4×2.016 cho V14 `0,0078624917` và V13 `0,0078625683`, giảm `0,00097%` nhờ Atlanta. Ba ca còn lại bằng điểm. V14 có inference trung bình `8,37 ms/bước`, RSS đỉnh `458,87 MiB`, tổng `547,8 s` và 0 hành động lỗi, 0 fallback.
+- Validation 2×1.152 ngoài Fast Dev cho V14 `0,0052611291` và V13 `0,0052601441`, tăng `0,01873%`. Fairbanks 7 xấu hơn `0,04306%` do Carbon và Comfort tăng, Singapore 7 bằng điểm. Giữ V13 là ứng viên và lưu bản thử tại `results/task8_trial_archive/`. [Evidence Fast Dev và validation](../eval/evidence/task84_v14_oat_confirmation.json).
