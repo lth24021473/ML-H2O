@@ -173,3 +173,7 @@ Nguồn evidence: `ml_rl/eval/evidence/task04_pilot_dataset_evidence.json` (dữ
 - Kiểm tra 1.152 bước Denver xác nhận OAT giảm từ `0,0009786734` xuống `0,0009784364` (`-0,02422%`). Cấu hình OAT đã khóa trước Fast Dev. Nguồn V14 và cấu hình hiệu lực có SHA trong evidence, cùng fingerprint và seed của V13.
 - Fast Dev 4×2.016 cho V14 `0,0078624917` và V13 `0,0078625683`, giảm `0,00097%` nhờ Atlanta. Ba ca còn lại bằng điểm. V14 có inference trung bình `8,37 ms/bước`, RSS đỉnh `458,87 MiB`, tổng `547,8 s` và 0 hành động lỗi, 0 fallback.
 - Validation 2×1.152 ngoài Fast Dev cho V14 `0,0052611291` và V13 `0,0052601441`, tăng `0,01873%`. Fairbanks 7 xấu hơn `0,04306%` do Carbon và Comfort tăng, Singapore 7 bằng điểm. Giữ V13 là ứng viên và lưu bản thử tại `results/task8_trial_archive/`. [Evidence Fast Dev và validation](../eval/evidence/task84_v14_oat_confirmation.json).
+
+## 16. Task 9 (Hierarchical Economic MPC)
+
+- Giai đoạn kiểm toán dùng V13 khóa tại `3e0a0fc`, Fairbanks và Phoenix trên hai quy mô tòa nhà training. Tách công tơ fan, chiller, boiler, heat pump và pump, cân bằng nhiệt bồn và đo tải gió tươi. Dùng các đối chứng vật lý có điều kiện để chọn cơ chế điều khiển đáng sàng lọc.

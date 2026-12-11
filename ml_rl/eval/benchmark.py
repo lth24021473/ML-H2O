@@ -103,6 +103,7 @@ def evaluate_single_scenario(
     scenarios_dir: Path | None = None,
     generated_scenarios_dir: Path | None = None,
     splits_path: Path = DEFAULT_SPLITS_PATH,
+    episode_observer=None,
 ) -> dict[str, Any]:
     """Run one deterministic episode on the unmodified official simulator."""
     for env_var in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS", "NUMBA_NUM_THREADS"):
@@ -139,19 +140,21 @@ def evaluate_single_scenario(
     try:
         env.metrics_path = None
         env._occupancy_normalization_constant = 125.0
-        return _evaluate_episode(env, evaluate, policy_id, config_dir, steps)
+        return _evaluate_episode(env, evaluate, policy_id, config_dir, steps, episode_observer)
     finally:
         env.close()
         del env
         gc.collect()
 
 
-def _evaluate_episode(env, evaluate, policy_id, config_dir, steps):
+def _evaluate_episode(env, evaluate, policy_id, config_dir, steps, episode_observer=None):
     metadata = evaluate.create_building_meta_data(env, config_dir)
     action_spec = env.action_spec()
     policy = instantiate_policy(policy_id, metadata, action_spec)
 
     obs, _ = env.reset()
+    if episode_observer is not None:
+        episode_observer.start(env)
     total_reward = 0.0
     comfort_loss = 0.0
     energy_cost = 0.0
@@ -187,11 +190,13 @@ def _evaluate_episode(env, evaluate, policy_id, config_dir, steps):
             raise ValueError(f"Non-finite reward at step {step_idx}")
         total_reward += float(reward)
 
-        _, rr = env.get_reward_info_and_response()
+        reward_info, rr = env.get_reward_info_and_response()
         comfort_loss -= float(rr.productivity_weight) * float(rr.normalized_productivity_regret)
         energy_cost += float(rr.energy_cost_weight) * float(rr.normalized_energy_cost)
         carbon_cost += float(rr.carbon_emission_weight) * float(rr.normalized_carbon_emission)
         completed = step_idx + 1
+        if episode_observer is not None:
+            episode_observer.record(env, reward_info, rr, final=completed == steps)
         if terminated or truncated:
             break
 
