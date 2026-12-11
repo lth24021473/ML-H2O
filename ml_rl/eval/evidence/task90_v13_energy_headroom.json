@@ -232,6 +232,7 @@
   "interpretation": {
     "outdoor_air": "Thermal burden at the measured delivered airflow; the minimum uses the installed recirculation cap. It is already part of other heat flows and must not be added to the billed kWh.",
     "inventory": "Signed net heat accumulation. Negative boiler stock supplies loss in Phoenix, with zero metered gas. Cooler building stock is not a meter saving.",
+    "all_tank_loss_removed": "Gas-equivalent valuation of standing loss. In Phoenix it does not represent removable billed gas because the tank supplies this heat from inventory.",
     "zero_occupancy": "Energy while no occupants were present includes useful preconditioning. Removing all of it is not a feasible saving estimate.",
     "chiller_time_shift": "All measured chiller kWh at the cheapest combined normalized carrier weight of the episode. No capacity, comfort, timing or storage constraints; optimistic proxy only.",
     "thermal_overlap": "Site-wide coincident gross flows only. There was no overlap in these episodes."
@@ -250,6 +251,10 @@
     "water_capacitance_j_per_k": 6270000,
     "usable_water_stock_kwh": 69.666666666667,
     "tank_ua_w_per_k": 6.25,
+    "initial_tank_k": 340,
+    "terminal_tank_k": 350,
+    "weather_timestamp": "Interpolate each scenario's weather at the simulation action start.",
+    "tariff_timestamp": "Use each reward interval's start after the five-minute simulator advance, with the official holiday calendar.",
     "cases": [
       {
         "scenario": "building_train_1/fairbanks_1",

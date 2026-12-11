@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "experiment_id": "task91_v15_hot_screen",
+  "conclusion": "KEEP_V13",
+  "screening_checkpoint": "a439b8a7ed042e45c4b527520f1a114408e36294",
+  "baseline_experiment": "task90_v13_energy_headroom",
+  "baseline_run_checkpoint": "4602474b6aa6f76eb88f76bf4b32a1a622af9b85",
+  "split": "training_set",
+  "split_manifest_sha256": "ef3398b049ecb55f50c80a7876a81a00221f34b72b462abe7e2f695a37cbb99b",
+  "simulator_fingerprint": "3efd0834e98e744293f927d8edeb8eda252e81f872b1ece4e7f269570639d40c",
+  "steps_per_episode": 720,
+  "workers": 1,
+  "random_seed": 42,
+  "occupancy_seed": 17321,
+  "baseline": {
+    "policy_id": "v_13_physics",
+    "source_sha256": "3eabc07cac2f3ef11a4c66d16fa4aa7395db3dd1d7432f8a05883b5bc8f899e4",
+    "config_sha256": "754534a83abdc52d51cc9d450ac62cb04e831f8f17e443acf9b332aa3821785c"
+  },
+  "trial": {
+    "policy_id": "task9_hot_planner",
+    "runner_local_path": "results/task9_run_hot.py",
+    "runner_sha256": "184086a59ecb3a37167504af71d1cbf302e745beee51bd3edd3962983e5103c7",
+    "planner_local_path": "results/task9_hot_planner.py",
+    "planner_sha256": "353e84dc5976c4bf1f3634ba8937c8f4ac32f50c37a45ff9df8bcff6d5aafa47",
+    "effective_config_sha256": "071727841f46b084daa752ee2a425f2ba254e9838e3a8ffbe0c631c456d18749",
+    "planner_update_minutes": 30,
+    "forecast_horizon_minutes": 180,
+    "actuation_step_minutes": 5,
+    "first_interval_upper_target_offsets_k": [
+      0,
+      -0.2,
+      -0.4
+    ],
+    "architecture": "Causal building-wide reduced 3R3C rollout from V13 estimates. Occupied cooling intervals only. The five-minute V13 solution can veto upper-tier target changes. The planner prices aggregate C/E/G and charges a terminal restoration cost for positive per-zone thermal debt."
+  },
+  "pairwise_runs": [
+    {
+      "scenario": "building_train_1/phoenix_5",
+      "baseline": {
+        "score": 0.012529474382366365,
+        "comfort": 0.00002717625673602201,
+        "energy": 0.010154336602139848,
+        "carbon": 0.002347961710699366,
+        "wall_seconds": 73.59056229999987,
+        "mean_policy_ms": 8.908326805289512,
+        "p95_policy_ms": 28.029450011672445,
+        "process_peak_rss_mib": 572.41,
+        "invalid_actions": 0,
+        "fallback_actions": 0,
+        "action_dtypes_match": true,
+        "net_building_stock_change_kwh": 2510.1844964005913,
+        "device_kwh": {
+          "fan": 64.73481763203935,
+          "chiller": 1215.5253872070305,
+          "pump": 0,
+          "heat_pump": 0,
+          "boiler_gas": 0
+        },
+        "run_record_sha256": "b0233fd7d581c48bf5c06b27638897f1a625ecc6e7f85ce42073f259d8391f4d"
+      },
+      "trial": {
+        "score": 0.012529474382366365,
+        "comfort": 0.00002717625673602201,
+        "energy": 0.010154336602139848,
+        "carbon": 0.002347961710699366,
+        "wall_seconds": 67.28806579997763,
+        "mean_policy_ms": 9.052219444775902,
+        "p95_policy_ms": 31.342469992523547,
+        "process_peak_rss_mib": 561.39,
+        "invalid_actions": 0,
+        "fallback_actions": 0,
+        "action_dtypes_match": true,
+        "net_building_stock_change_kwh": 2510.1844964005913,
+        "device_kwh": {
+          "fan": 64.73481763203935,
+          "chiller": 1215.5253872070305,
+          "pump": 0,
+          "heat_pump": 0,
+          "boiler_gas": 0
+        },
+        "run_record_sha256": "05e57ee8cc6b1894bda009533f9ee3cffa4f8d1d11d17cacf336a0747c227d57",
+        "planner_metrics": {
+          "scheduled_replans": 120,
+          "nonzero_plans": 0,
+          "accepted_ahu_steps": 0,
+          "vetoed_ahu_steps": 0
+        }
+      },
+      "relative_score_change_pct": 0,
+      "trial_minus_baseline_terminal_stock_kwh": 0
+    },
+    {
+      "scenario": "building_train_2/phoenix_6",
+      "baseline": {
+        "score": 0.008795104077499774,
+        "comfort": 0.00006865198332997862,
+        "energy": 0.007091150144231568,
+        "carbon": 0.0016353020804606687,
+        "wall_seconds": 132.07867819999228,
+        "mean_policy_ms": 17.10981902696302,
+        "p95_policy_ms": 54.00417500495669,
+        "process_peak_rss_mib": 747.11,
+        "invalid_actions": 0,
+        "fallback_actions": 0,
+        "action_dtypes_match": true,
+        "net_building_stock_change_kwh": 751.9513857227107,
+        "device_kwh": {
+          "fan": 106.84968553670247,
+          "chiller": 1904.5188544921868,
+          "pump": 0,
+          "heat_pump": 0,
+          "boiler_gas": 0
+        },
+        "run_record_sha256": "c4e511c03fdc3572957f7644af51b33c096d238470823fcc4654dbe77c799f85"
+      },
+      "trial": {
+        "score": 0.008795104077499774,
+        "comfort": 0.00006865198332997862,
+        "energy": 0.007091150144231568,
+        "carbon": 0.0016353020804606687,
+        "wall_seconds": 124.06513350000023,
+        "mean_policy_ms": 18.144419583768467,
+        "p95_policy_ms": 69.97470001660986,
+        "process_peak_rss_mib": 744.29,
+        "invalid_actions": 0,
+        "fallback_actions": 0,
+        "action_dtypes_match": true,
+        "net_building_stock_change_kwh": 751.9513857227107,
+        "device_kwh": {
+          "fan": 106.84968553670247,
+          "chiller": 1904.5188544921868,
+          "pump": 0,
+          "heat_pump": 0,
+          "boiler_gas": 0
+        },
+        "run_record_sha256": "bb250adf11d35068c93c9283b5eb4272a43793f2fa52f6ce608e9cfd1e05cfd9",
+        "planner_metrics": {
+          "scheduled_replans": 120,
+          "nonzero_plans": 0,
+          "accepted_ahu_steps": 0,
+          "vetoed_ahu_steps": 0
+        }
+      },
+      "relative_score_change_pct": 0,
+      "trial_minus_baseline_terminal_stock_kwh": 0
+    }
+  ],
+  "gate": {
+    "minimum_paired_mean_improvement_pct": 1,
+    "actual_paired_mean_improvement_pct": 0,
+    "baseline_mean_score": 0.01066228922993307,
+    "trial_mean_score": 0.01066228922993307,
+    "proposed_nonzero_plans_total": 0,
+    "scheduled_replans_total": 240,
+    "accepted_ahu_action_changes": 0,
+    "result": "failed_score_and_activation",
+    "fast_dev": "not_run",
+    "validation": "not_run",
+    "strict_final_ood": "not_run"
+  },
+  "interpretation": "The two Phoenix training episodes exactly tie V13 on C/E/G, device energy and signed final building heat stock. The actual tariff-and-thermal trial issued no nonzero advice. No conclusion about other hierarchical schedules can be inferred from this result."
+}
