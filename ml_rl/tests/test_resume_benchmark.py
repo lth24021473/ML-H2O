@@ -17,6 +17,21 @@ from ml_rl.experiments.logger import ExperimentError
 
 
 class ResumeBenchmarkTests(unittest.TestCase):
+    def test_scenario_selection_rejects_holdouts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for split_name in ("training_set", "fast_dev"):
+                with self.subTest(split_name=split_name), self.assertRaisesRegex(
+                    ExperimentError, "subset of training_set"
+                ):
+                    run_benchmark(
+                        experiment_id="training_selection",
+                        split_name=split_name,
+                        training_scenarios=["building_train_8/phoenix_4"],
+                        policy_ids=["v_11_physics"],
+                        output_dir=Path(tmp),
+                        steps=288,
+                    )
+
     def test_resume_skips_completed_and_finishes_remaining_scenarios(self):
         calls: list[tuple[str, str, str]] = []
 

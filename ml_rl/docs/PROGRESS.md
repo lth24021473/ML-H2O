@@ -141,6 +141,10 @@ Nguồn evidence: `ml_rl/eval/evidence/task04_pilot_dataset_evidence.json` (dữ
   - Mean Score = **`0.00788454`** (**`-0.0543%`** vs `v_9_plus = 0.00788883`, **`-0.6158%`** vs `v_9 = 0.00793339`), cải thiện đồng thời `C` (`-1.12%`), `E` (`-0.030%`), `G` (`-0.057%`); theo khí hậu: `atlanta_8 -0.2470%`, `fairbanks_8 -0.0434%`, `phoenix_4 0.0000%`, `singapore_6 +0.0001%`.
   - Tốc độ suy luận **`6.07 ms/step`** (nhanh gấp 3,3× `hybrid_v9_plus_res_v1`), `0` invalid actions, `0.0` parity khi `v11_lean_preheat=0`, `python -I` mock `SmartBuildingsInferenceServer` PASS. Giữ nguyên byte-for-byte toàn bộ `v_9_plus.py`, `ml_bc_v1..v3.py`, `hybrid_v9_plus_res_v1.py`.
 
+## Task 7 đang thực hiện
+
+- Đã đối chiếu `HEAD` với `origin/ML_RL` tại `7f84879`. Đối chứng V11 vòng ngắn gồm 4 episode × 720 bước trên `training_set`, bao phủ Denver, Fairbanks, Phoenix và Singapore trên ba tòa nhà. Các vòng dùng cùng seed và cấu hình simulator. Kết quả sẽ ghi kèm C/E/G, inference, RAM và SHA nguồn.
+
 ## 13. Nghiệm thu Task 6 (EMPC Model/Search Audit & Experimental `v_12_physics.py`)
 
 - **Kiểm toán định lượng Audits #1–#3 (`training_set`, `b1`, 5 khí hậu × 720 bước):**

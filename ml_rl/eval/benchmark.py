@@ -136,8 +136,17 @@ def evaluate_single_scenario(
         )
 
     env = evaluate.hybrid_action_environment.HybridActionEnvironment()
-    env.metrics_path = None
-    env._occupancy_normalization_constant = 125.0
+    try:
+        env.metrics_path = None
+        env._occupancy_normalization_constant = 125.0
+        return _evaluate_episode(env, evaluate, policy_id, config_dir, steps)
+    finally:
+        env.close()
+        del env
+        gc.collect()
+
+
+def _evaluate_episode(env, evaluate, policy_id, config_dir, steps):
     metadata = evaluate.create_building_meta_data(env, config_dir)
     action_spec = env.action_spec()
     policy = instantiate_policy(policy_id, metadata, action_spec)
@@ -147,6 +156,7 @@ def evaluate_single_scenario(
     comfort_loss = 0.0
     energy_cost = 0.0
     carbon_cost = 0.0
+    dtypes_match_spec = True
     policy_times: list[float] = []
     sim_seconds = 0.0
     completed = 0
@@ -156,6 +166,10 @@ def evaluate_single_scenario(
         t0 = time.perf_counter()
         raw_action = evaluate.get_policy_action(policy, obs)
         policy_times.append(time.perf_counter() - t0)
+        dtypes_match_spec &= all(
+            np.asarray(raw_action[key]).dtype == action_spec[key].dtype
+            for key in ("continuous_action", "discrete_action")
+        )
         action = evaluate.validate_action(raw_action, action_spec)
 
         cont = action["continuous_action"]
@@ -199,9 +213,6 @@ def evaluate_single_scenario(
     num_zones = len(metadata["zone_temp_indices"])
     num_ahus = len(metadata["ahu_zone_assignments"])
 
-    del policy, env, metadata
-    gc.collect()
-
     return {
         "episode_steps": completed,
         "total_reward": total_reward,
@@ -218,6 +229,8 @@ def evaluate_single_scenario(
         "system_avail_ram_mb": mem["system_avail_ram_mb"],
         "num_zones": num_zones,
         "num_ahus": num_ahus,
+        "invalid_actions": 0,
+        "action_dtypes_match_spec": dtypes_match_spec,
     }
 
 
@@ -238,6 +251,7 @@ def run_benchmark(
     evaluator_fn=evaluate_single_scenario,
     allow_strict_final_ood: bool = False,
     conclusion: str | None = None,
+    training_scenarios: list[str] | None = None,
 ) -> dict[str, Any]:
     """Execute a reproducible, RAM-safe, resumable benchmark over a named split."""
     if workers != 1:
@@ -255,6 +269,15 @@ def run_benchmark(
     manifest_hash = splits_manifest_sha256(splits_path)
     scenarios = get_split_scenarios(split_name, splits_path=splits_path)
     scenario_pairs = [(s["building"], s["weather"]) for s in scenarios]
+    if training_scenarios is not None:
+        allowed = {f"{building}/{weather}" for building, weather in scenario_pairs}
+        selected = set(training_scenarios)
+        if split_name != "training_set" or not selected or selected - allowed:
+            raise ExperimentError("Scenario selection requires a nonempty subset of training_set.")
+        scenario_pairs = [
+            (building, weather) for building, weather in scenario_pairs
+            if f"{building}/{weather}" in selected
+        ]
     policy_meta = {pid: resolve_policy_metadata(pid) for pid in policy_ids}
 
     logger = ExperimentLogger(
@@ -386,6 +409,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--experiment-id", required=True)
     parser.add_argument("--split", default="fast_dev")
     parser.add_argument("--policies", nargs="+", default=["pid_water", "v_7", "v_9", "v_10"])
+    parser.add_argument("--training-scenarios", nargs="+", metavar="BUILDING/WEATHER")
     parser.add_argument("--steps", type=int, default=int(defaults["episodes"]["fast_dev_steps"]))
     parser.add_argument("--random-seed", type=int, default=int(defaults["seeds"]["random_seed"]))
     parser.add_argument("--occupancy-seed", type=int, default=int(defaults["seeds"]["occupancy_seed"]))
@@ -415,6 +439,7 @@ def main(argv: list[str] | None = None) -> int:
         resume=args.resume,
         min_available_ram_mb=args.min_avail_ram_mb,
         conclusion=args.conclusion,
+        training_scenarios=args.training_scenarios,
     )
     print(f"\nSummary saved -> {out_dir / 'summary.json'} | status={summary['status']}", flush=True)
     return 0 if summary["status"] == "completed" else 1
