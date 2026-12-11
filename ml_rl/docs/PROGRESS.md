@@ -168,3 +168,4 @@ Nguồn evidence: `ml_rl/eval/evidence/task04_pilot_dataset_evidence.json` (dữ
 
 - Khóa đối chứng ở `3442749` theo gói V13 người dùng đã chấp nhận. Vòng sàng lọc dùng `training_set`, seed `42/17321`, 720 bước và một worker. Bổ sung đối chứng Phoenix và Fairbanks cho hai chế độ tải cao. Đối chiếu thêm Denver và Singapore từ Task 7 với cùng cấu hình hiệu lực, simulator và độ dài.
 - Đã xác định sáu ablation độc lập về công suất điện lạnh, biểu giá, trộn hồi gió, trạng thái tường, dự báo OFF và đồng hồ PRE. Các probe và tiêu chí mở ca thứ hai đã ghi ở D-23 và handoff. V13 tiếp tục là ứng viên chờ điểm Kaggle.
+- Sáu probe đã hoàn tất. Tính điện lạnh cuối bước làm Phoenix xấu hơn `0,111%`. Hồi gió, trạng thái tường, dự báo OFF và đồng hồ PRE giữ nguyên điểm trong ca đầu tương ứng. Đồng bộ biểu giá giảm `0,00057%` ở Phoenix và `0,12061%` ở Fairbanks. Mở rộng riêng biểu giá tới hai ca training còn lại, cùng probe OAT độc lập.
