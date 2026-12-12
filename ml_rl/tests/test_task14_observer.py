@@ -6,6 +6,7 @@ import numpy as np
 
 from ml_rl.eval.task12_thermal import forecast
 from ml_rl.eval.task14_observer import DT, Observer, thermal_step
+from ml_rl.eval.task14_replay import initialize_block
 
 
 class Task14ObserverTests(unittest.TestCase):
@@ -73,6 +74,15 @@ class Task14ObserverTests(unittest.TestCase):
             forward = observer.rollout(self.model, result["initial"], [self.forcing] * 36)
             self.assertEqual(forward.shape, (36, 2))
             self.assertTrue(np.all(np.isfinite(forward)))
+
+    def test_replay_freezes_observer_state_at_the_forecast_anchor(self):
+        observer = Observer("B", self.state, self.model["q_bias"])
+        block = initialize_block(144, "training anchor", self.model, {"B": observer})
+        observer.lag[0] += 10.0
+        observer.forecast_persistence.fill(0.5)
+        frozen = block["frozen_observers"]["B"]
+        np.testing.assert_array_equal(frozen.lag, self.state)
+        np.testing.assert_array_equal(frozen.forecast_persistence, np.ones(2))
 
 
 if __name__ == "__main__":
