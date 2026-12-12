@@ -213,3 +213,5 @@ Người dùng xác nhận năm điểm Public ngày 12/12/2026. **Physics V13 c
 ## 19. Task 12 (Geometry-Aware Energy-Conserving Thermal Network)
 
 - Khóa V13 ở `916bd6c` làm đối chứng. Kiểm toán hai thay đổi độc lập gồm tích phân liên zone đồng thời A và nhiệt dung tường ngoài từ hình học B. So sánh dự báo open-loop 1, 6, 12 và 36 bước với cùng trạng thái đầu và cùng forcing trong từng lane. Thí nghiệm chỉ dùng Fairbanks 1, Phoenix 6 và Denver 7 trong `training_set`.
+- Hoàn tất kiểm toán. Với forcing đo được, MAE trung bình của V13 tại 1/6/12/36 bước là `0,1394/0,3081/0,5215/1,2207 K`. A hạ sai số cân bằng nhiệt tối đa từ `337,60 W` xuống `2,8e-8 W`, song MAE 36 bước tăng ở cả ba ca. B giảm MAE 36 bước tại Fairbanks `2,3975 → 2,3852 K`, Phoenix `0,6997 → 0,6887 K`, tăng tại Denver `0,5649 → 0,6058 K`. [Evidence dự báo](../eval/evidence/task120_open_loop.json).
+- Mở một vòng sàng lọc điều khiển ngắn cho B trên ba ca. Khôi phục đúng prefix bằng V13, chuyển trạng thái observer/RLS nhân quả tại mốc tách, rồi điều khiển bằng mô hình nhiệt dung tường từ hình học 36 bước. Trung bình loss giảm ít nhất 1% mới xem xét vòng dài. Giữ nguyên ngưỡng và logic tìm hành động của V13.
