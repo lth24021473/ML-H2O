@@ -229,3 +229,15 @@ Người dùng xác nhận năm điểm Public ngày 12/12/2026. **Physics V13 c
 ## 21. Task 14 (Physics-Consistent Augmented State Observer)
 
 - Đối chứng `24169fd`. Kiểm toán cách tái sử dụng innovation ở V13 và phân riêng giả thuyết sai lệch tồn kho nhiệt với tải ngoài kéo dài. Hai ablation giữ chung động học 3R3C và cùng lịch sử action. Phát lại trên sáu cửa sổ training Fairbanks/Phoenix/Denver, có phân loại chế độ HVAC và thời điểm chuyển chế độ.
+- Chốt hai cửa sổ 36 bước trên mỗi ca `building_train_1/fairbanks_1`, `building_train_2/phoenix_6`, `building_train_1/denver_7`. Mốc thứ hai cách mốc Task 12 sáu giờ. Hai ablation bắt đầu warmup từ cùng một trạng thái V13 và tự cập nhật đến mốc chốt dự báo. Mỗi bộ quan sát dùng trạng thái ước lượng riêng tại mốc. Sổ điều khiển sau mốc chỉ dùng để chấm open-loop dưới cùng tác động.
+
+| Chân trời (bước) | MAE V13 (K) | MAE A (K) | MAE B (K) |
+|---:|---:|---:|---:|
+| 1 | 0,056234 | 0,057028 | 0,165945 |
+| 6 | 0,140587 | 0,142071 | 0,238238 |
+| 12 | 0,264564 | 0,266688 | 0,339105 |
+| 36 | 0,668554 | 0,673149 | 0,671733 |
+
+- Mỗi cửa sổ có trọng số bằng nhau trong bảng. MAE innovation trước hiệu chỉnh trên 11.736 mẫu zone–bước là `0,024828/0,025350/0,103261 K` cho V13/A/B. Trong ba bước đầu sau khi HVAC đổi chế độ, MAE nhiệt độ hiện tại trên 917 mẫu lần lượt là `0,026916/0,026936/0,060538 K`.
+- B giảm MAE 36 bước ở cả hai cửa sổ Denver, trung bình `43,19%`, đồng thời làm xấu trung bình ở Fairbanks `4,86%` và Phoenix `21,52%`. A tăng MAE trung bình ở cả bốn chân trời trong từng khí hậu. Hai ablation dừng ở cổng dự báo. V13 tiếp tục là ứng viên với Kaggle Public `0.00941`. Chưa đo loss vòng kín, Fast Dev, validation hoặc kết quả nhiệt cuối kỳ của ablation.
+- Replay ba ca, gồm prefix, mất `447,87 s` với một worker và RSS đỉnh `748,91 MiB`. Giá trị p95 lớn nhất giữa các cửa sổ của bước cập nhật A và B lần lượt là `6,60 ms` và `7,04 ms`. V13 chạy `0` invalid action và `0` fallback. Kiểm thử lịch sử `48/48`, kiểm thử liên quan `33/33`. [Evidence, cấu hình và checksum](../eval/evidence/task140_observer_replay.json).

@@ -10,7 +10,8 @@
 - **Repository:** `https://github.com/lth24021473/ML-H2O` (thư mục cục bộ: `D:\SmartBuildings\ML-H2O`)
 - **Branch:** `ML_RL`, remote `origin/ML_RL`.
 - **Kaggle Public Leaderboard đã được người dùng xác nhận.** Physics V13 (`0.00941`) là ứng viên có điểm Public tốt nhất hiện tại của dự án. Physics V11 đạt `0.00942`, V9 Plus và Hybrid Residual V1 cùng đạt `0.00943`, Pure ML BC V3 đạt `0.74668`. Chưa có kết quả Private Leaderboard. [Evidence Kaggle](../eval/evidence/kaggle_public_leaderboard_2026-12-12.json).
-- Task 14 khởi đầu từ `24169fd`. Kiểm toán Q_bias và hai observer bằng `.venv\Scripts\python.exe -m ml_rl.eval.task14_replay`, một worker, seed `42/17321`, checkpoint theo ca ở `results/ml_rl_experiments/task14_replay/checkpoint.json`. Dùng `--resume` nếu bị gián đoạn. Giao thức và tiêu chí tại D-28. Giữ V13 làm đối chứng bất biến.
+- **Task 14 hoàn tất, giữ Physics V13.** A làm tăng MAE trung bình ở 1/6/12/36 bước tại cả ba khí hậu. B giảm MAE 36 bước tại Denver `43,19%`, đồng thời tăng ở Fairbanks `4,86%` và Phoenix `21,52%`. Dừng ở đánh giá dự báo, chưa mở vòng kín 720 bước, Fast Dev hoặc validation. Kiểm thử lịch sử `48/48`, kiểm thử liên quan `33/33`. [Evidence observer](../eval/evidence/task140_observer_replay.json).
+- Replay Task 14 khởi đầu từ `24169fd` và đã hoàn tất ba ca với sáu cửa sổ bằng `.venv\Scripts\python.exe -m ml_rl.eval.task14_replay`. Dùng một worker, seed `42/17321`. Checkpoint cục bộ ở `results/ml_rl_experiments/task14_replay/checkpoint.json`. Cờ `--resume` kiểm tra SHA và bỏ qua cả ba ca đã lưu khi giao thức khớp. Mô hình, điều kiện so sánh và giới hạn kết luận nằm ở D-28.
 - **Task 13 hoàn tất, giữ Physics V13.** Sáu cửa sổ dự báo cho thấy A giảm MAE 36 bước chủ yếu ở một cửa sổ Fairbanks. Mức giảm tại Phoenix là `0,000706 K`, còn Denver giữ nguyên. B chỉ chấp nhận một cập nhật nhỏ `G_am` và làm sai số 1 bước tăng ở cửa sổ đó. Dừng trước vòng kín 720 bước. Kiểm thử lịch sử `48/48`, kiểm thử liên quan `27/27`. [Evidence nhận dạng và phân rã forcing](../eval/evidence/task130_identification_replay.json).
 - Phát lại Task 13 bằng `.venv\Scripts\python.exe -m ml_rl.eval.task13_replay`, một worker, seed `42/17321`. Job đã hoàn tất ở `results/ml_rl_experiments/task13_replay/checkpoint.json`. `--resume` kiểm tra checksum nguồn và protocol rồi bỏ qua ca hoàn tất. Công thức và giới hạn tại D-27.
 - **Task 12 hoàn tất, giữ Physics V13.** A cân bằng nhiệt đến sai số số học nhưng MAE 36 bước tăng ở cả ba ca. B giảm MAE ở Fairbanks và Phoenix, tăng ở Denver. Khi thay đổi thật trong vòng kín, B giảm loss trung bình `0,01836%` trên ba cửa sổ 36 bước, dưới ngưỡng 1%. Dừng ở vòng ngắn. Kiểm thử lịch sử `48/48` và kiểm thử liên quan `22/22` đạt. [Evidence dự báo](../eval/evidence/task120_open_loop.json) · [Evidence vòng kín](../eval/evidence/task122_wall_control.json).
@@ -56,7 +57,7 @@
 
 ## 2. Phạm vi đã phê duyệt và bước sau
 
-1. Task 10 đã dừng ở cổng oracle, Task 12 dừng sau sàng lọc điều khiển và Task 13 dừng ở đánh giá dự báo. Mã nguồn các submission giữ nguyên. V13 là ứng viên hiện tại theo kết quả Public đã xác nhận.
+1. Task 10 đã dừng ở cổng oracle, Task 12 dừng sau sàng lọc điều khiển, Task 13 và Task 14 dừng ở đánh giá dự báo. Mã nguồn các submission giữ nguyên. V13 là ứng viên hiện tại theo kết quả Public đã xác nhận.
 2. Ứng viên hiện tại là `submissions/physics/adaptive_empc/v_13_physics.py`. Công thức và kết quả kiểm chứng local của Tasks 7–9 nằm ở D-22, D-23, D-24 và các evidence JSON liên quan.
 
 ---
