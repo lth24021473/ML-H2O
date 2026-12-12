@@ -86,10 +86,16 @@ def by_control_mode(error, contexts):
 
 def stable_lag_one_correlation(error, ages):
     same_mode = np.asarray(ages)[1:] > 1
-    a, b = (values[same_mode] for values in (error[:-1], error[1:]))
-    if len(a) < 2:
+    counts = same_mode.sum(axis=0)
+    if not np.any(counts >= 2):
         return None
-    a, b = a - np.mean(a), b - np.mean(b)
+
+    def centered(values):
+        sums = np.sum(np.where(same_mode, values, 0.0), axis=0)
+        means = np.divide(sums, counts, out=np.zeros_like(sums), where=counts > 0)
+        return np.where(same_mode, values - means, 0.0).ravel()
+
+    a, b = map(centered, (error[:-1], error[1:]))
     scale = np.linalg.norm(a) * np.linalg.norm(b)
     return float((a @ b) / scale) if scale > 0.0 else None
 

@@ -6,7 +6,7 @@ import numpy as np
 
 from ml_rl.eval.task12_thermal import forecast
 from ml_rl.eval.task14_observer import DT, Observer, thermal_step
-from ml_rl.eval.task14_replay import initialize_block
+from ml_rl.eval.task14_replay import initialize_block, stable_lag_one_correlation
 
 
 class Task14ObserverTests(unittest.TestCase):
@@ -83,6 +83,13 @@ class Task14ObserverTests(unittest.TestCase):
         frozen = block["frozen_observers"]["B"]
         np.testing.assert_array_equal(frozen.lag, self.state)
         np.testing.assert_array_equal(frozen.forecast_persistence, np.ones(2))
+
+    def test_persistence_excludes_offsets_between_different_zones(self):
+        ages = np.broadcast_to(np.arange(1, 6)[:, None], (5, 2))
+        static = np.broadcast_to(np.array([1.0, 8.0]), ages.shape)
+        self.assertIsNone(stable_lag_one_correlation(static, ages))
+        rising = static + ages
+        self.assertAlmostEqual(stable_lag_one_correlation(rising, ages), 1.0)
 
 
 if __name__ == "__main__":
