@@ -1,0 +1,243 @@
+{
+  "manifest": {
+    "mode": "short_h1",
+    "v22_config": {
+      "she_h1": 1,
+      "she_h2": 0,
+      "she_antiphase": 0,
+      "she_pooled_id": 0
+    },
+    "v13_sha256": "3eabc07cac2f3ef11a4c66d16fa4aa7395db3dd1d7432f8a05883b5bc8f899e4",
+    "v22_dev_sha256": "d54b528e26c32edfedddd02344d03d0c5964abdc5552b26fd8b41cc58ca2273a",
+    "runner_sha256": "62aac960e923ede8d475302b49a8b2c9eabfb43c6e15c83ea73f5a8210a3ef5f",
+    "simulator_fingerprint": "3efd0834e98e744293f927d8edeb8eda252e81f872b1ece4e7f269570639d40c",
+    "split_manifest_sha256": "ef3398b049ecb55f50c80a7876a81a00221f34b72b462abe7e2f695a37cbb99b",
+    "workers": 1,
+    "random_seed": 42,
+    "occupancy_seed": 17321
+  },
+  "status": "completed",
+  "summary": {
+    "n_cases": 4,
+    "baseline_mean_official_score": 0.03157033,
+    "trial_mean_official_score": 0.03157598,
+    "trial_mean_terminal_adjusted_score": 0.03157598,
+    "mean_official_improvement_pct": -0.0179,
+    "mean_adjusted_improvement_pct": -0.0179,
+    "per_case_improvement_pct": {
+      "b2_fb2_occ": {
+        "official_pct": 0.0,
+        "adjusted_pct": 0.0
+      },
+      "b1_den7_occ": {
+        "official_pct": -3.9198,
+        "adjusted_pct": -3.9198
+      },
+      "b1_fb1_tue": {
+        "official_pct": 0.0,
+        "adjusted_pct": 0.0
+      },
+      "b1_phx5_occ": {
+        "official_pct": 0.0,
+        "adjusted_pct": 0.0
+      }
+    },
+    "cases_improved_official": 0,
+    "cases_improved_adjusted": 0,
+    "regressions_gt_0p2pct": [
+      "b1_den7_occ"
+    ],
+    "max_policy_mean_ms": 67.747,
+    "max_policy_p95_ms": 124.198,
+    "max_policy_max_ms": 236.809,
+    "max_peak_rss_mib": 747.24,
+    "total_fallbacks": 0,
+    "total_actions_changed": 108
+  },
+  "cases": [
+    {
+      "case": "b2_fb2_occ",
+      "actions_changed_active": 0,
+      "actions_changed_total": 0,
+      "baseline_official_score": 0.03465383318065875,
+      "trial_official_score": 0.03465383318065875,
+      "trial_terminal_adjusted_score": 0.03465383318065875,
+      "official_improvement_pct": 0.0,
+      "adjusted_improvement_pct": 0.0,
+      "delta_C": 0.0,
+      "delta_E": 0.0,
+      "delta_G": 0.0,
+      "terminal_diagnostic": {
+        "mode": "heating",
+        "fd_solved_stock_delta_kwh": 0.0,
+        "interior_mass_stock_delta_kwh": 0.0,
+        "tank_delta_k": 0.0,
+        "max_abs_zone_air_delta_k": 0.0,
+        "building_debt_kwh": 0.0,
+        "boiler_tank_debt_kwh": 0.0,
+        "score_penalty": 0.0
+      },
+      "baseline_ahu_on_pct": 100.0,
+      "trial_ahu_on_pct": 100.0,
+      "baseline_ahu_switches": 0,
+      "trial_ahu_switches": 0,
+      "trial_policy_ms": {
+        "mean": 63.416,
+        "p95": 91.056,
+        "max": 111.257
+      },
+      "trial_peak_rss_mib": 747.24,
+      "fallbacks": 0,
+      "diagnostics": {
+        "h1_cycles_selected": 0,
+        "h1_coast_steps_executed": 0,
+        "h1_coast_aborts": 0,
+        "h1_infeasible_rejects": 1295,
+        "h2_pre_active_steps": 0,
+        "h2_pre_wait_steps": 0,
+        "h2_infeasible_start_steps": 0
+      },
+      "active_official_improvement_pct": 0.0,
+      "continuation_official_improvement_pct": 0.0,
+      "continuation_delta_C": 0.0
+    },
+    {
+      "case": "b1_den7_occ",
+      "actions_changed_active": 36,
+      "actions_changed_total": 108,
+      "baseline_official_score": 0.0005766280366232018,
+      "trial_official_score": 0.0005992306930011878,
+      "trial_terminal_adjusted_score": 0.0005992306930011878,
+      "official_improvement_pct": -3.9198,
+      "adjusted_improvement_pct": -3.9198,
+      "delta_C": 2.3575539210042736e-05,
+      "delta_E": -7.796842997004685e-07,
+      "delta_G": -1.931985323562886e-07,
+      "terminal_diagnostic": {
+        "mode": "cooling",
+        "fd_solved_stock_delta_kwh": -0.1439,
+        "interior_mass_stock_delta_kwh": -0.4609,
+        "tank_delta_k": 0.0292,
+        "max_abs_zone_air_delta_k": 0.0151,
+        "building_debt_kwh": 0.0,
+        "boiler_tank_debt_kwh": 0.0,
+        "score_penalty": 0.0
+      },
+      "baseline_ahu_on_pct": 82.87,
+      "trial_ahu_on_pct": 78.01,
+      "baseline_ahu_switches": 75,
+      "trial_ahu_switches": 89,
+      "trial_policy_ms": {
+        "mean": 67.747,
+        "p95": 124.198,
+        "max": 236.809
+      },
+      "trial_peak_rss_mib": 572.61,
+      "fallbacks": 0,
+      "diagnostics": {
+        "h1_cycles_selected": 14,
+        "h1_coast_steps_executed": 10,
+        "h1_coast_aborts": 8,
+        "h1_infeasible_rejects": 75,
+        "h2_pre_active_steps": 0,
+        "h2_pre_wait_steps": 0,
+        "h2_infeasible_start_steps": 0
+      },
+      "active_official_improvement_pct": -17.708,
+      "continuation_official_improvement_pct": 0.9318,
+      "continuation_delta_C": -1.8938200471368483e-05
+    },
+    {
+      "case": "b1_fb1_tue",
+      "actions_changed_active": 0,
+      "actions_changed_total": 0,
+      "baseline_official_score": 0.07946180591848079,
+      "trial_official_score": 0.07946180591848079,
+      "trial_terminal_adjusted_score": 0.07946180591848079,
+      "official_improvement_pct": 0.0,
+      "adjusted_improvement_pct": 0.0,
+      "delta_C": 0.0,
+      "delta_E": 0.0,
+      "delta_G": 0.0,
+      "terminal_diagnostic": {
+        "mode": "heating",
+        "fd_solved_stock_delta_kwh": 0.0,
+        "interior_mass_stock_delta_kwh": 0.0,
+        "tank_delta_k": 0.0,
+        "max_abs_zone_air_delta_k": 0.0,
+        "building_debt_kwh": 0.0,
+        "boiler_tank_debt_kwh": 0.0,
+        "score_penalty": 0.0
+      },
+      "baseline_ahu_on_pct": 100.0,
+      "trial_ahu_on_pct": 100.0,
+      "baseline_ahu_switches": 0,
+      "trial_ahu_switches": 0,
+      "trial_policy_ms": {
+        "mean": 43.144,
+        "p95": 63.324,
+        "max": 103.36
+      },
+      "trial_peak_rss_mib": 573.61,
+      "fallbacks": 0,
+      "diagnostics": {
+        "h1_cycles_selected": 0,
+        "h1_coast_steps_executed": 0,
+        "h1_coast_aborts": 0,
+        "h1_infeasible_rejects": 576,
+        "h2_pre_active_steps": 0,
+        "h2_pre_wait_steps": 0,
+        "h2_infeasible_start_steps": 0
+      },
+      "active_official_improvement_pct": 0.0,
+      "continuation_official_improvement_pct": 0.0,
+      "continuation_delta_C": 0.0
+    },
+    {
+      "case": "b1_phx5_occ",
+      "actions_changed_active": 0,
+      "actions_changed_total": 0,
+      "baseline_official_score": 0.011589039680252097,
+      "trial_official_score": 0.011589039680252097,
+      "trial_terminal_adjusted_score": 0.011589039680252097,
+      "official_improvement_pct": 0.0,
+      "adjusted_improvement_pct": 0.0,
+      "delta_C": 0.0,
+      "delta_E": 0.0,
+      "delta_G": 0.0,
+      "terminal_diagnostic": {
+        "mode": "cooling",
+        "fd_solved_stock_delta_kwh": 0.0,
+        "interior_mass_stock_delta_kwh": 0.0,
+        "tank_delta_k": 0.0,
+        "max_abs_zone_air_delta_k": 0.0,
+        "building_debt_kwh": 0.0,
+        "boiler_tank_debt_kwh": 0.0,
+        "score_penalty": 0.0
+      },
+      "baseline_ahu_on_pct": 43.52,
+      "trial_ahu_on_pct": 43.52,
+      "baseline_ahu_switches": 4,
+      "trial_ahu_switches": 4,
+      "trial_policy_ms": {
+        "mean": 19.056,
+        "p95": 37.027,
+        "max": 97.893
+      },
+      "trial_peak_rss_mib": 572.43,
+      "fallbacks": 0,
+      "diagnostics": {
+        "h1_cycles_selected": 0,
+        "h1_coast_steps_executed": 0,
+        "h1_coast_aborts": 0,
+        "h1_infeasible_rejects": 0,
+        "h2_pre_active_steps": 0,
+        "h2_pre_wait_steps": 0,
+        "h2_infeasible_start_steps": 0
+      },
+      "active_official_improvement_pct": 0.0,
+      "continuation_official_improvement_pct": 0.0,
+      "continuation_delta_C": 0.0
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "manifest": {
+    "mode": "short_h2",
+    "v22_config": {
+      "she_h1": 0,
+      "she_h2": 1,
+      "she_antiphase": 0,
+      "she_pooled_id": 0
+    },
+    "v13_sha256": "3eabc07cac2f3ef11a4c66d16fa4aa7395db3dd1d7432f8a05883b5bc8f899e4",
+    "v22_dev_sha256": "d54b528e26c32edfedddd02344d03d0c5964abdc5552b26fd8b41cc58ca2273a",
+    "runner_sha256": "62aac960e923ede8d475302b49a8b2c9eabfb43c6e15c83ea73f5a8210a3ef5f",
+    "simulator_fingerprint": "3efd0834e98e744293f927d8edeb8eda252e81f872b1ece4e7f269570639d40c",
+    "split_manifest_sha256": "ef3398b049ecb55f50c80a7876a81a00221f34b72b462abe7e2f695a37cbb99b",
+    "workers": 1,
+    "random_seed": 42,
+    "occupancy_seed": 17321
+  },
+  "status": "completed",
+  "summary": {
+    "n_cases": 4,
+    "baseline_mean_official_score": 0.02526866,
+    "trial_mean_official_score": 0.02482497,
+    "trial_mean_terminal_adjusted_score": 0.02485227,
+    "mean_official_improvement_pct": 1.7559,
+    "mean_adjusted_improvement_pct": 1.6478,
+    "per_case_improvement_pct": {
+      "b2_fb2_mon_pre": {
+        "official_pct": 6.4492,
+        "adjusted_pct": 6.4492
+      },
+      "b1_fb1_tue_pre": {
+        "official_pct": -0.9018,
+        "adjusted_pct": -1.1403
+      },
+      "b1_den7_mon_pre": {
+        "official_pct": -439.0634,
+        "adjusted_pct": -439.0634
+      },
+      "b1_phx5_mon_pre": {
+        "official_pct": 0.0,
+        "adjusted_pct": 0.0
+      }
+    },
+    "cases_improved_official": 1,
+    "cases_improved_adjusted": 1,
+    "regressions_gt_0p2pct": [
+      "b1_fb1_tue_pre",
+      "b1_den7_mon_pre"
+    ],
+    "max_policy_mean_ms": 395.964,
+    "max_policy_p95_ms": 838.399,
+    "max_policy_max_ms": 937.355,
+    "max_peak_rss_mib": 748.61,
+    "total_fallbacks": 0,
+    "total_actions_changed": 237
+  },
+  "cases": [
+    {
+      "case": "b2_fb2_mon_pre",
+      "actions_changed_active": 66,
+      "actions_changed_total": 102,
+      "baseline_official_score": 0.044512826089049856,
+      "trial_official_score": 0.04164212446848946,
+      "trial_terminal_adjusted_score": 0.04164212446848946,
+      "official_improvement_pct": 6.4492,
+      "adjusted_improvement_pct": 6.4492,
+      "delta_C": -0.004577757846573122,
+      "delta_E": 0.000532657702746046,
+      "delta_G": 0.00117439852326668,
+      "terminal_diagnostic": {
+        "mode": "heating",
+        "fd_solved_stock_delta_kwh": 2.5422,
+        "interior_mass_stock_delta_kwh": 16.5771,
+        "tank_delta_k": 0.0,
+        "max_abs_zone_air_delta_k": 0.2679,
+        "building_debt_kwh": 0.0,
+        "boiler_tank_debt_kwh": 0.0,
+        "score_penalty": 0.0
+      },
+      "baseline_ahu_on_pct": 40.93,
+      "trial_ahu_on_pct": 44.91,
+      "baseline_ahu_switches": 81,
+      "trial_ahu_switches": 25,
+      "trial_policy_ms": {
+        "mean": 395.964,
+        "p95": 838.399,
+        "max": 937.355
+      },
+      "trial_peak_rss_mib": 748.61,
+      "fallbacks": 0,
+      "diagnostics": {
+        "h1_cycles_selected": 0,
+        "h1_coast_steps_executed": 0,
+        "h1_coast_aborts": 0,
+        "h1_infeasible_rejects": 0,
+        "h2_pre_active_steps": 223,
+        "h2_pre_wait_steps": 416,
+        "h2_infeasible_start_steps": 168
+      },
+      "active_official_improvement_pct": -8.1642,
+      "continuation_official_improvement_pct": 15.3753,
+      "continuation_delta_C": -0.012123367562490129
+    },
+    {
+      "case": "b1_fb1_tue_pre",
+      "actions_changed_active": 21,
+      "actions_changed_total": 57,
+      "baseline_official_score": 0.04578097892020853,
+      "trial_official_score": 0.04619381423808221,
+      "trial_terminal_adjusted_score": 0.04630302549307601,
+      "official_improvement_pct": -0.9018,
+      "adjusted_improvement_pct": -1.1403,
+      "delta_C": -0.0001681582884220437,
+      "delta_E": 0.00024270924068018652,
+      "delta_G": 0.00033828436561553904,
+      "terminal_diagnostic": {
+        "mode": "heating",
+        "fd_solved_stock_delta_kwh": -2.5037,
+        "interior_mass_stock_delta_kwh": -1.4716,
+        "tank_delta_k": 0.0,
+        "max_abs_zone_air_delta_k": 0.1404,
+        "building_debt_kwh": 3.9753,
+        "boiler_tank_debt_kwh": 0.0,
+        "score_penalty": 0.00010921125499379657
+      },
+      "baseline_ahu_on_pct": 36.88,
+      "trial_ahu_on_pct": 34.58,
+      "baseline_ahu_switches": 18,
+      "trial_ahu_switches": 8,
+      "trial_policy_ms": {
+        "mean": 164.575,
+        "p95": 413.555,
+        "max": 439.008
+      },
+      "trial_peak_rss_mib": 573.65,
+      "fallbacks": 0,
+      "diagnostics": {
+        "h1_cycles_selected": 0,
+        "h1_coast_steps_executed": 0,
+        "h1_coast_aborts": 0,
+        "h1_infeasible_rejects": 0,
+        "h2_pre_active_steps": 33,
+        "h2_pre_wait_steps": 251,
+        "h2_infeasible_start_steps": 9
+      },
+      "active_official_improvement_pct": -3.9773,
+      "continuation_official_improvement_pct": -0.1587,
+      "continuation_delta_C": -0.000560527628073479
+    },
+    {
+      "case": "b1_den7_mon_pre",
+      "actions_changed_active": 43,
+      "actions_changed_total": 78,
+      "baseline_official_score": 0.0001555878405911227,
+      "trial_official_score": 0.0008387171496815316,
+      "trial_terminal_adjusted_score": 0.0008387171496815316,
+      "official_improvement_pct": -439.0634,
+      "adjusted_improvement_pct": -439.0634,
+      "delta_C": 1.5839178278860555e-08,
+      "delta_E": 0.00016897225980007976,
+      "delta_G": 0.0005141412101120503,
+      "terminal_diagnostic": {
+        "mode": "cooling",
+        "fd_solved_stock_delta_kwh": -0.0002,
+        "interior_mass_stock_delta_kwh": -0.0002,
+        "tank_delta_k": 13.985,
+        "max_abs_zone_air_delta_k": 0.0,
+        "building_debt_kwh": 0.0,
+        "boiler_tank_debt_kwh": 0.0,
+        "score_penalty": 0.0
+      },
+      "baseline_ahu_on_pct": 16.88,
+      "trial_ahu_on_pct": 16.88,
+      "baseline_ahu_switches": 44,
+      "trial_ahu_switches": 44,
+      "trial_policy_ms": {
+        "mean": 146.441,
+        "p95": 371.99,
+        "max": 424.968
+      },
+      "trial_peak_rss_mib": 572.56,
+      "fallbacks": 0,
+      "diagnostics": {
+        "h1_cycles_selected": 0,
+        "h1_coast_steps_executed": 0,
+        "h1_coast_aborts": 0,
+        "h1_infeasible_rejects": 0,
+        "h2_pre_active_steps": 63,
+        "h2_pre_wait_steps": 221,
+        "h2_infeasible_start_steps": 54
+      },
+      "active_official_improvement_pct": -11411.112,
+      "continuation_official_improvement_pct": 0.0034,
+      "continuation_delta_C": 5.2797260929535184e-08
+    },
+    {
+      "case": "b1_phx5_mon_pre",
+      "actions_changed_active": 0,
+      "actions_changed_total": 0,
+      "baseline_official_score": 0.01062523164447411,
+      "trial_official_score": 0.01062523164447411,
+      "trial_terminal_adjusted_score": 0.01062523164447411,
+      "official_improvement_pct": 0.0,
+      "adjusted_improvement_pct": 0.0,
+      "delta_C": 0.0,
+      "delta_E": 0.0,
+      "delta_G": 0.0,
+      "terminal_diagnostic": {
+        "mode": "cooling",
+        "fd_solved_stock_delta_kwh": 0.0,
+        "interior_mass_stock_delta_kwh": 0.0,
+        "tank_delta_k": 0.0,
+        "max_abs_zone_air_delta_k": 0.0,
+        "building_debt_kwh": 0.0,
+        "boiler_tank_debt_kwh": 0.0,
+        "score_penalty": 0.0
+      },
+      "baseline_ahu_on_pct": 32.08,
+      "trial_ahu_on_pct": 32.08,
+      "baseline_ahu_switches": 4,
+      "trial_ahu_switches": 4,
+      "trial_policy_ms": {
+        "mean": 8.018,
+        "p95": 25.736,
+        "max": 32.458
+      },
+      "trial_peak_rss_mib": 572.21,
+      "fallbacks": 0,
+      "diagnostics": {
+        "h1_cycles_selected": 0,
+        "h1_coast_steps_executed": 0,
+        "h1_coast_aborts": 0,
+        "h1_infeasible_rejects": 0,
+        "h2_pre_active_steps": 0,
+        "h2_pre_wait_steps": 0,
+        "h2_infeasible_start_steps": 0
+      },
+      "active_official_improvement_pct": 0.0,
+      "continuation_official_improvement_pct": 0.0,
+      "continuation_delta_C": 0.0
+    }
+  ]
+}
