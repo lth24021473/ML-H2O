@@ -1,0 +1,277 @@
+{
+  "manifest": {
+    "variant": "wall",
+    "split": "training_set",
+    "workers": 1,
+    "steps": 36,
+    "score_tolerance": 1e-8,
+    "minimum_improvement_percent": 1,
+    "candidate_path": "results/task12_wall_policy.py",
+    "candidate_sha256": "0f55895480c75f3d72bb7ad905ed8937cecd8b01f6769561e6031eb234a900cf",
+    "candidate_config_sha256": "754534a83abdc52d51cc9d450ac62cb04e831f8f17e443acf9b332aa3821785c",
+    "runner_sha256": "399cad490096df45f22262225c50680e22254dfc35292463455d45ccdacf5678",
+    "reference_checkpoint_sha256": "257cf2d61da911c7d4203ff8345f90079c780b98f1305b381d5f84df03c6be39",
+    "reference_manifest": {
+      "schema_version": 1,
+      "split": "training_set",
+      "workers": 1,
+      "split_sha256": "ef3398b049ecb55f50c80a7876a81a00221f34b72b462abe7e2f695a37cbb99b",
+      "simulator_fingerprint": "3efd0834e98e744293f927d8edeb8eda252e81f872b1ece4e7f269570639d40c",
+      "policy_id": "v_13_physics",
+      "policy_sha256": "3eabc07cac2f3ef11a4c66d16fa4aa7395db3dd1d7432f8a05883b5bc8f899e4",
+      "policy_config_sha256": "754534a83abdc52d51cc9d450ac62cb04e831f8f17e443acf9b332aa3821785c",
+      "random_seed": 42,
+      "occupancy_seed": 17321,
+      "min_ram_mib": 250,
+      "cases": [
+        {
+          "building": "building_train_1",
+          "weather": "fairbanks_1",
+          "prefix": 576,
+          "hour": 6,
+          "weekday": 1
+        },
+        {
+          "building": "building_train_2",
+          "weather": "phoenix_6",
+          "prefix": 396,
+          "hour": 15,
+          "weekday": 0
+        },
+        {
+          "building": "building_train_1",
+          "weather": "denver_7",
+          "prefix": 360,
+          "hour": 12,
+          "weekday": 0
+        }
+      ],
+      "steps": 36,
+      "horizons": [
+        1,
+        6,
+        12,
+        36
+      ],
+      "variants": [
+        "baseline",
+        "coupled",
+        "wall"
+      ],
+      "sources": {
+        "task10_runner.py": "597f405cb40b356b9eb2a6759751f9d4e8b54bd363aab493b89c5318321d9b33",
+        "task12_geometry.py": "d7c8accda9367e57c79a0c3e8f04975f936b099ed9872f36bc897d5e2deee64e",
+        "task12_thermal.py": "b6a76465e84e8c8667a15458ab253ac791751b52c61bc78c86ae7ad922e86dd8",
+        "task12_open_loop.py": "119ac8f29c7a7d3cca49bd62b51b82cc9add62e71fabc1e36c73b39e283d4375"
+      },
+      "task10_reference_sha256": "48d9deb5828c51118d0fd785a36c2017dd23dab301f1148db794b114ba9468a8",
+      "configs": {
+        "building_train_1/fairbanks_1": {
+          "config.gin": "81f3fbcd5657e7afe2eb098a340334c667a77c1aa188b158a64ec9fb9d36d9d3",
+          "config.yaml": "05b0ab818c48c25f6c55d3cd23513eb33a4c8b339847ce1550c53c111fae146f",
+          "floor_plan.npy": "ca7b71a758dc30e61f8034260106b0bb18965302427693249bde2bba376d01b3",
+          "zone_map.npy": "985efc96044283a32c80af32580d4c3f0669eb279a4c8250bfc30b57cd6ec7e3"
+        },
+        "building_train_2/phoenix_6": {
+          "config.gin": "589684fee670dc20f15a4faffe6bb9bd3de1f8337a615af87141d8521fe0af21",
+          "config.yaml": "8b950161037efa445894001f6c1a039faec9b76c8671fbec748386ba5c53c3df",
+          "floor_plan.npy": "c5ad1d2e5add3675587481a45533de0b46ef51cf50f0230b483baea377786d3e",
+          "zone_map.npy": "888a5cb6077bc048e1460565b33b25b7cc959aec30899930271845833b37f1c8"
+        },
+        "building_train_1/denver_7": {
+          "config.gin": "02a9604105e97cf9bdb35eaebb624f869a56910b6f917600a3a0f6a6a2fe56d6",
+          "config.yaml": "77c79831a235d184233c91038b89fd562c77413f844db29fa79f38ae1580b3d3",
+          "floor_plan.npy": "ca7b71a758dc30e61f8034260106b0bb18965302427693249bde2bba376d01b3",
+          "zone_map.npy": "985efc96044283a32c80af32580d4c3f0669eb279a4c8250bfc30b57cd6ec7e3"
+        }
+      },
+      "weather_csv": {
+        "denver": "e5034fc70e17fd1b246a3be9cd977fc97749c62513e33a745e93de8b88f3ddfe",
+        "fairbanks": "8d4d3ce00237a0fd4e74053b903941c04595f871bc1bb46cffe70a3377712f7b",
+        "phoenix": "85385aa7f05be8a73e32fbac19e755e7b13761062afe718aa6c74e1260d284ac"
+      },
+      "initialization": "same frozen causal V13 air, mass, exterior, and parameters for all forecasts",
+      "scope": "offline forecast replay with two recorded forcing sequences and no observation corrections"
+    }
+  },
+  "completed_pairs": {
+    "building_train_1/fairbanks_1": {
+      "scenario": "building_train_1/fairbanks_1",
+      "prefix_steps": 576,
+      "prefix_sha256": "e854e80de4752ab57e704330261f459cd43b9bc155675eb50712ac8cb15580a9",
+      "branch_sha256": "f90522b02a5124600f98795d04947df6cd9ac1b5f09dcca7215cc38639392358",
+      "baseline": {
+        "steps": 36,
+        "score": 0.12290893485299824,
+        "C": 0.003571981964640994,
+        "E": 0.03381529467691588,
+        "G": 0.08552165821144136
+      },
+      "candidate": {
+        "steps": 36,
+        "score": 0.1228791528921408,
+        "C": 0.0035249646582160943,
+        "E": 0.0338211106002165,
+        "G": 0.0855330776337082
+      },
+      "candidate_minus_baseline": {
+        "score": -0.00002978196085744178,
+        "C": -0.00004701730642489967,
+        "E": 0.0000058159233006227495,
+        "G": 0.000011419422266831236
+      },
+      "first_action": {
+        "changed": true,
+        "continuous_commands_changed": 68,
+        "continuous_max_abs_delta": 0.001318812370300293,
+        "discrete_commands_changed": 0
+      },
+      "candidate_init_fields_preserved": [
+        "zone_ext_capacity"
+      ],
+      "candidate_end_tank_k": 350,
+      "wall_seconds": 230.40927340000053,
+      "policy_mean_ms": 67.83329444119266,
+      "policy_p95_ms": 95.65457499411423,
+      "peak_ram_mib": 561.86,
+      "invalid_actions": 0,
+      "policy_fallbacks": 0
+    },
+    "building_train_2/phoenix_6": {
+      "scenario": "building_train_2/phoenix_6",
+      "prefix_steps": 396,
+      "prefix_sha256": "a77df95b678b885258260fd1ae1ac71188de3110d7ec10d74717ddbc43d5fed1",
+      "branch_sha256": "38d183f8c2e635603f38fab50fc4b55263b8c4870ad7e02c62e87994dc5f6876",
+      "baseline": {
+        "steps": 36,
+        "score": 0.019100765098952505,
+        "C": 6.576962652936228e-7,
+        "E": 0.015510919424557476,
+        "G": 0.0035891879781297367
+      },
+      "candidate": {
+        "steps": 36,
+        "score": 0.019101344219927555,
+        "C": 3.654925226043009e-7,
+        "E": 0.015511614356776952,
+        "G": 0.0035893643706279973
+      },
+      "candidate_minus_baseline": {
+        "score": 5.791209750499737e-7,
+        "C": -2.922037426893219e-7,
+        "E": 6.949322194759605e-7,
+        "G": 1.7639249826062464e-7
+      },
+      "first_action": {
+        "changed": true,
+        "continuous_commands_changed": 62,
+        "continuous_max_abs_delta": 0.006499260663986206,
+        "discrete_commands_changed": 0
+      },
+      "candidate_init_fields_preserved": [
+        "zone_ext_capacity"
+      ],
+      "candidate_end_tank_k": 336.2552425803965,
+      "wall_seconds": 326.56132470001467,
+      "policy_mean_ms": 153.78693055471456,
+      "policy_p95_ms": 204.21127499139402,
+      "peak_ram_mib": 741.63,
+      "invalid_actions": 0,
+      "policy_fallbacks": 0
+    },
+    "building_train_1/denver_7": {
+      "scenario": "building_train_1/denver_7",
+      "prefix_steps": 360,
+      "prefix_sha256": "e9a2de686f965e842381fdb48b4d59b7df6678ffa8a6cd348de12d95a460dcf9",
+      "branch_sha256": "5d8e168e710c3b4fd9820651fa5e1df5c3f89bd152092ba966442aab238b288c",
+      "baseline": {
+        "steps": 36,
+        "score": 0.0005882844131434305,
+        "C": 0.0000824754838232142,
+        "E": 0.0004085680407869109,
+        "G": 0.00009724088853330535
+      },
+      "candidate": {
+        "steps": 36,
+        "score": 0.0005913049988263273,
+        "C": 0.0000746790390586377,
+        "E": 0.00041727777286825894,
+        "G": 0.0000993481868994307
+      },
+      "candidate_minus_baseline": {
+        "score": 0.000003020585682896775,
+        "C": -0.000007796444764576505,
+        "E": 0.000008709732081348045,
+        "G": 0.000002107298366125357
+      },
+      "first_action": {
+        "changed": true,
+        "continuous_commands_changed": 7,
+        "continuous_max_abs_delta": 0.24066022038459778,
+        "discrete_commands_changed": 0
+      },
+      "candidate_init_fields_preserved": [
+        "zone_ext_capacity"
+      ],
+      "candidate_end_tank_k": 320.6195511779933,
+      "wall_seconds": 147.4226024999807,
+      "policy_mean_ms": 50.85519999799241,
+      "policy_p95_ms": 90.29662499960978,
+      "peak_ram_mib": 741.63,
+      "invalid_actions": 0,
+      "policy_fallbacks": 0
+    }
+  },
+  "status": "completed",
+  "aggregate": {
+    "cases": 3,
+    "baseline_mean": 0.04753266145503139,
+    "candidate_mean": 0.04752393403696489,
+    "mean_delta": -0.000008727418066498127,
+    "mean_improvement_percent": 0.018360886597428933,
+    "regressions_above_tolerance": [
+      "building_train_2/phoenix_6",
+      "building_train_1/denver_7"
+    ],
+    "policy_fallbacks": 0,
+    "first_actions_changed": 3,
+    "passed_short_gate": false
+  },
+  "experiment_id": "task122_wall_matched36",
+  "source_checkpoint": "f4e6310e3af8cfac300cb56d47dbf3b913519aca",
+  "raw_local_checkpoint_sha256": "0e85026a24638ecdb53a8060e4cb9568e92c6d8753b6f00ab27598c0788090da",
+  "summary": {
+    "scored_steps_per_policy": 108,
+    "first_actions_changed": 3,
+    "invalid_actions": 0,
+    "policy_fallbacks": 0,
+    "replay_wall_seconds_including_prefix": 704.3932005999959,
+    "peak_process_rss_mib": 741.63,
+    "mean_policy_inference_ms_by_scenario": {
+      "building_train_1/fairbanks_1": 67.83329444119266,
+      "building_train_2/phoenix_6": 153.78693055471456,
+      "building_train_1/denver_7": 50.85519999799241
+    },
+    "paired_mean_delta_C_E_G": {
+      "C": -0.000018368651644055164,
+      "E": 0.000005073529200482251,
+      "G": 0.000004567704377072406
+    },
+    "scenario_improvement_pct": {
+      "building_train_1/fairbanks_1": 0.024230916078693543,
+      "building_train_2/phoenix_6": -0.003031925538321545,
+      "building_train_1/denver_7": -0.5134566912552652
+    }
+  },
+  "decision": {
+    "outcome": "KEEP_V13",
+    "minimum_paired_mean_improvement_pct": 1,
+    "measured_paired_mean_improvement_pct": 0.018360886597428933,
+    "evaluation_basis": "Equal weighting of three training scenarios with 36-step causal closed-loop replay from matching V13 prefixes and initial thermal state.",
+    "limitations": "The wall transition is introduced from the same causal V13 state. This is a short operational screen with no matched final wall or slab state and no new wall observer. It is not a long-duration or unseen-building result.",
+    "longer_benchmark": "not_run",
+    "fast_dev": "not_run",
+    "validation": "not_run",
+    "new_submission": "not_created"
+  }
+}
