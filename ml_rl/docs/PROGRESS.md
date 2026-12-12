@@ -241,3 +241,7 @@ Người dùng xác nhận năm điểm Public ngày 12/12/2026. **Physics V13 c
 - Mỗi cửa sổ có trọng số bằng nhau trong bảng. MAE innovation trước hiệu chỉnh trên 11.736 mẫu zone–bước là `0,024828/0,025350/0,103261 K` cho V13/A/B. Trong ba bước đầu sau khi HVAC đổi chế độ, MAE nhiệt độ hiện tại trên 917 mẫu lần lượt là `0,026916/0,026936/0,060538 K`.
 - B giảm MAE 36 bước ở cả hai cửa sổ Denver, trung bình `43,19%`, đồng thời làm xấu trung bình ở Fairbanks `4,86%` và Phoenix `21,52%`. A tăng MAE trung bình ở cả bốn chân trời trong từng khí hậu. Hai ablation dừng ở cổng dự báo. V13 tiếp tục là ứng viên với Kaggle Public `0.00941`. Chưa đo loss vòng kín, Fast Dev, validation hoặc kết quả nhiệt cuối kỳ của ablation.
 - Replay ba ca, gồm prefix, mất `447,87 s` với một worker và RSS đỉnh `748,91 MiB`. Giá trị p95 lớn nhất giữa các cửa sổ của bước cập nhật A và B lần lượt là `6,60 ms` và `7,04 ms`. V13 chạy `0` invalid action và `0` fallback. Kiểm thử lịch sử `48/48`, kiểm thử liên quan `33/33`. [Evidence, cấu hình và checksum](../eval/evidence/task140_observer_replay.json).
+
+## 22. Task 15 (Self-Consistent HVAC Inverse Model)
+
+- Đối chứng `de69286`. Truy vết SAT, lưu lượng, damper, reheat và bơm từ lệnh V13 đến thiết bị và công tơ simulator. Chốt bốn ca training Fairbanks, Phoenix, Denver và Singapore. Audit phân biệt sai lệch nghịch đảo SAT với sai số thiết bị và lệch thời điểm công tơ.
