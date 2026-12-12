@@ -1,446 +1,312 @@
-# TASK 17 — Implementation Plan (`IMPLEMENTATION_PLAN.md`)
+# TASK 17 / 18 — Implementation Plan (`IMPLEMENTATION_PLAN.md`, Corrected for V22 SHE-MPC)
 
-> **Trạng thái:** **DESIGN ONLY (Chưa triển khai code).** Tài liệu này thiết kế đầy đủ kiến trúc, pseudocode, danh sách file dự kiến, ngân sách tài nguyên và cơ chế checkpoint/resume cho giai đoạn Implementation (Task 18) sau khi người dùng phê duyệt.
-> **Mục tiêu:** Triển khai **Switched Hybrid Economic MPC (`SHE-MPC`)** kết hợp **Pillar 1 (H1: Anti-Phase Synchronized AHU ON/OFF Duty-Cycling)** và **Pillar 2 (H2: Exact 3R3C Forward-Reachability & Pontryagin Bang-Bang Preheat với Extended Free-Drift Pooled Thermal ID)** trên một file submission Physics thuần túy độc lập, giữ nguyên 100% byte-for-byte `v_13_physics.py` và mọi baseline đã khóa.
-
----
-
-## 1. Kiến trúc thuật toán tổng thể (`SHE-MPC` / Dự kiến `v_14_physics.py`)
-
-### 1.1 Nguyên tắc thiết kế cốt lõi
-1. **Zero Regression & Exact Parity Switch:** Mọi cấu phần mới được điều khiển qua 4 cờ nhị phân rõ ràng trong bộ tham số khởi tạo / biến môi trường kiểm thử (`SHE_TUNE`):
-   - `she_duty_cycle` (`0/1`): Bật/tắt Pillar 1 (Switched Cycle Optimizer $M \in \{0, 1, 2, 3, 5\}$ + Closed-Loop Coast Abort).
-   - `she_antiphase` (`0/1`): Bật/tắt Anti-Phase Multi-AHU Staggering (chỉ hoạt động khi `she_duty_cycle=1` và $K \ge 2$).
-   - `she_reach_preheat` (`0/1`): Bật/tắt Pillar 2 (3R3C + Hydraulic Forward-Reachability `PRE_SPRINT` + Just-in-Time Boiler Prewarm).
-   - `she_pooled_fd_id` (`0/1`): Bật/tắt Extended Weekend/Night Free-Drift Pooled Material Identification $(\alpha_U, \alpha_C)$.
-   - **Cam kết bắt buộc:** Khi `(she_duty_cycle, she_antiphase, she_reach_preheat, she_pooled_fd_id) = (0, 0, 0, 0)`, bộ điều khiển **tái tạo chính xác tuyệt đối (`0.0` diff)** mọi hành động của `v_13_physics.py` trên mọi tòa nhà.
-2. **Scale-Free & Pure NumPy:** Hoàn toàn không hardcode số lượng AHU $K$ hay số zone $V$, không phụ thuộc PyTorch/SciPy/sklearn tại inference (chỉ dùng `numpy` + Python stdlib), đóng gói 1 file duy nhất tương thích trực tiếp `SmartBuildingsInferenceServer` trên Kaggle.
-3. **Zero Leakage & Strict Causality:** Chỉ sử dụng `building_meta_data`, `action_spec` và chuỗi `obs` từ quá khứ đến hiện tại; thời gian (`hod`, `dow`) lấy trực tiếp từ `obs` simulator.
-
-### 1.2 Sơ đồ luồng xử lý mỗi bước 5 phút (`get_action(obs)`)
-
-```text
-obs(t) [T_meas(t-1), T_out(t), T_w(t), N_obs(t), hod(t), dow(t)]
-  │
-  ▼
-[Stage 1] Causal State Estimation & Identification (Kế thừa lõi 3R3C + RLS của V13)
-  ├─ 1a. Sensor-lag alignment (t-2 → t-1), Kalman/RLS update (T_a, T_m, T_e, Q_bias)
-  ├─ 1b. Propagate action(t-1) → (T_a(t), T_m(t), T_e(t)) với causal_internal_gains=1
-  └─ 1c. [MỚI - Pillar 2 Enabler] Nếu chuỗi idle free-drift (u_k=0 ∀k, step <= 200):
-         Cập nhật Pooled 2-Param Free-Drift ID (α_U, α_C) mỗi 24 bước (< 2 ms)
-  │
-  ▼
-[Stage 2] Mode Classification (COMFORT vs PRE vs IDLE)
-  ├─ Xác định t_rem (bước còn lại trong ca COMFORT) và N_rem (bước tới 06:00 sáng)
-  └─ Tính dải nhiệt độ [T_lo, T_hi], giá điện/gas/carbon (w_e, w_g), dự báo OAT nhân quả
-  │
-  ▼
-[Stage 3] Regime Dispatch (Hoán đổi 2 trụ cột mới)
-  ├─ NHÁNH A — PRE-MORNING (00:00..morning_start hoặc Sun >= 22:00, N_rem <= 72):
-  │    └─ [MỚI - Pillar 2] _plan_reachability_preheat():
-  │         • Kiểm tra Wait-1-Step + Full-Capacity 3R3C/Hydraulic Sprint Rollout cho từng AHU k
-  │         • Xác định tập zone nút thắt B_k và N_req,k
-  │         • AHU có B_k = ∅ → PRE_WAIT (u_k = 0); có B_k ≠ ∅ → PRE_SPRINT (chỉ sưởi B_k ở P_sprint,k)
-  │         • Boiler Tank: Just-in-Time prewarm khi N_rem <= max_k(N_req,k) + N_blr + 2
-  │
-  ├─ NHÁNH B — COMFORT (occupied, R_occ >= 2):
-  │    └─ [MỚI - Pillar 1] _optimize_ahu_switched(k) cho từng AHU k = 1..K:
-  │         • Kiểm tra trạng thái coast đang chạy (r_coast[k] > 0):
-  │             - Nếu mọi zone i ∈ Z_k giữ T_a^free(t+1) ∈ [T_lo + m_lo, T_hi - m_hi] → duy trì OFF
-  │             - Nếu bất kỳ zone nào chạm biên an toàn → ABORT COAST ngay lập tức!
-  │         • Tối ưu trên tập chu kỳ M ∈ {0 (Always-ON), 1 (50%), 2 (33%), 3 (25%), 5 (17%)} + OFF:
-  │             - Nghịch đảo free-drift 3R3C chính xác ra T_a^req(M) với biên m_coast(M, V) tỷ lệ theo V
-  │             - Giải bước ON (s=0) với T_ret trọng số lưu lượng chính xác + rollout M bước OFF
-  │             - Chấm điểm khấu hao trung bình J_bar(M) kèm định giá tồn kho tuần hoàn Ψ_periodic(M)
-  │             - Chỉ chọn M* >= 1 khi J_bar(M*) < (1 - 0.015) * J_bar(0) (hysteresis chống nhiễu)
-  │         • [MỚI - Pillar 1] _coordinate_antiphase_pulses():
-  │             - Khi > ceil(|K_sw|/2) AHU switched cùng muốn bật ON ở bước t và có AHU còn headroom
-  │               an toàn thêm 1 bước OFF → trễ pha AHU đó 1 bước để làm phẳng phụ tải boiler/bơm.
-  │
-  └─ NHÁNH C — IDLE / UNOCCUPIED / END-OF-DAY (R_occ < 2):
-       └─ Giữ nguyên logic OFF / chống đóng băng của V13.
-  │
-  ▼
-[Stage 4] Shared Hydronic Plant Dispatch & Action Validation
-  ├─ Tính f_w,i thực tế từ Q_rh,i của mọi AHU đang ON → suy ra ΔP tối ưu và T_w_sp
-  ├─ Áp dụng Just-in-Time boiler prewarm (nếu đang ở PRE)
-  └─ Mã hóa ra (continuous_action float32 [-1, 1], discrete_action int32 {0, 1}), kiểm tra NaN/Inf.
-```
+> **Trạng thái:** Đã cập nhật theo **Task 18.0 Mandatory Research Corrections** (đổi tên ứng viên thành **`V22 SHE-MPC`** / `v_22_physics.py`, sửa phép tính sensitivity, cân bằng horizon so sánh với baseline V13 đầy đủ, sửa boiler/rollout của H2, tách biệt rõ các thành phần tùy chọn Task 18.3).
+> **Ràng buộc bất biến:** Giữ nguyên 100% byte-for-byte `submissions/physics/adaptive_empc/v_13_physics.py` (`Kaggle Public 0.00941`), lõi simulator, hàm thưởng chính thức và `strict_final_ood`.
 
 ---
 
-## 2. Pseudocode chi tiết các thuật toán lõi
+## 1. Kiến trúc tổng thể `V22 SHE-MPC`
 
-### 2.1 Extended Weekend/Night Free-Drift Pooled Thermal ID (`_update_pooled_free_drift_id`)
+### 1.1 Cơ chế cờ cô lập & Exact Parity Switch (`V22_TUNE`)
+Mọi thành phần mới được điều khiển bằng 4 cờ nhị phân độc lập (mặc định tắt trong quá trình phát triển/ablation, chỉ khóa cấu hình sau Stage 1):
+- `she_h1` (`0/1`): Trụ cột **H1** — Switched AHU ON/OFF Duty-Cycling (`M ∈ {0, 1, 2, 3, 5}`).
+- `she_h2` (`0/1`): Trụ cột **H2** — Capacity-Constrained Reachability Preheat (chạy độc lập với `she_pooled_id = 0` trước).
+- `she_antiphase` (`0/1`): **Tùy chọn (Task 18.3)** — chỉ mở nếu H1 có lợi ích thực sự và audit chứng minh xung đồng thời làm tăng đáng kể chi phí bơm/boiler chung.
+- `she_pooled_id` (`0/1`): **Tùy chọn (Task 18.3)** — chỉ mở nếu H2 phát sinh sai số reachability đáng kể do thiếu nhận dạng thông số nhiệt.
+
+**Cam kết P0 bắt buộc:** Khi `(she_h1, she_h2, she_antiphase, she_pooled_id) = (0, 0, 0, 0)`, bộ điều khiển tái tạo **chính xác tuyệt đối (`0.0` diff)** mọi hành động của `v_13_physics.py` (kể cả ứng viên `OFF` sẵn có và `switch_pen` của V13). Không bao giờ xóa `switch_pen` toàn cục làm hỏng khả năng cô lập ablation.
+
+---
+
+## 2. Thiết kế chi tiết Task 18.1 — H1 Independent Implementation
+
+### 2.1 Khác biệt cấu trúc so với V13, `partload_duty` và Task 5 Pulse-and-Coast
+1. **V13 không phải là bộ điều khiển Always-ON thuần túy:** V13 đã có ứng viên `OFF` (`ta_roll[0] = ta_free`, dòng 3299) cùng `switch_pen = 5e-5` (dòng 3321), và `_rollout_future_closed_loop` có tắt AHU khi `any_act = False` (dòng 2548). Tuy nhiên ở chế độ mặc định (`partload_duty = 0`), ứng viên ON của V13 luôn nhắm sát biên (`t_goal_heat = t_lo + 0.01..0.03 K`), khiến bước kế tiếp lập tức tụt xuống dưới `t_lo` và không tạo được khoảng nghỉ nhiều bước `OFF`.
+2. **Vì sao `partload_duty=1` của V13 thất bại/không bật:** Chỉ kích hoạt khi `mean(need_heat | need_cool) <= 0.50` và `any_heat ^ any_cool` (loại bỏ `b1/fairbanks_1` có `34/39` zone ngoại vi và mọi ca hỗn hợp chuyển mùa), và chỉ thử 2 mức cộng đồng đều `(+0.35, +0.70 K)` bất chấp tốc độ nguội riêng của từng zone — nên zone góc nguội nhanh vẫn chạm `t_lo` ngay bước sau, mất trắng lợi ích OFF.
+3. **Vì sao Task 5 `make_burst_coast_hook` thất bại (`+4.88%` Denver, `+16.31%` Atlanta):** Đây là heuristic bang-bang mù ép nâng `target_lo` toàn bộ zone trong AHU (gồm cả lõi ấm) mà không so sánh chi phí đa bước với baseline V13.
+4. **Đóng góp cấu trúc của H1:** Chủ động tính biên độ nạp nhiệt riêng từng zone từ ma trận độ nhạy hậu-ON chính xác của hệ 3R3C, tạo hành động thực thi hợp lệ dưới đầy đủ ràng buộc thủy lực/xả khí/lưu lượng, rồi **so sánh trực tiếp quỹ đạo switched $(1\text{ ON} + M\text{ OFF})$ với quỹ đạo đầy đủ của V13 (gồm cả `OFF` candidate và `switch_pen`) trên CÙNG horizon $L = 1 + M$, CÙNG trạng thái đầu, CÙNG forcing/tariff và CÙNG hàm định giá terminal**. Nếu không thắng nghiêm ngặt hoặc không khả thi, **quay về đúng hành động V13** (không thay bằng Always-ON).
+
+### 2.2 Pseudocode chuẩn xác cho H1 (`_evaluate_h1_switched_cycle`)
 
 ```python
-def _update_pooled_free_drift_id(self, t_meas, oat_k):
+def _evaluate_h1_switched_cycle(self, ctrl, oat_k, water_temp_now, ctx, w_elec, w_heat, v13_sol):
     """
-    Chỉ chạy khi toàn bộ tòa nhà ở trạng thái free-drift hoàn toàn (u_k == 0 ∀k)
-    và step <= 200 (trước sáng Thứ Hai đầu tiên).
-    Fit đúng 2 tham số toàn cục (alpha_U, alpha_C) cho toàn bộ perimeter zones.
+    Chạy độc lập trong chế độ COMFORT khi she_h1 == 1 và R_occ >= 2.
+    Mọi so sánh với baseline V13 đều dùng CÙNG horizon L = 1 + M, CÙNG trạng thái đầu,
+    CÙNG chuỗi OAT/tariff/q_int và CÙNG hàm định giá terminal (air/slab/wall/tank).
+    Nếu không khả thi hoặc không thắng nghiêm ngặt → trả về nguyên vẹn v13_sol!
     """
-    if not self.she_pooled_fd_id or self.step_idx > 200:
-        return
-    if self.prev_any_hvac_on:
-        return  # Bỏ qua bước có HVAC kích thích để tránh nhầm lẫn với Q_rh / lưu lượng gió
+    a_idx = ctrl["ahu_idx"]
+    z_idx = ctrl["zone_indices"]
+    n_z = len(z_idx)
+    R_occ = int(ctx["rem_occ_steps"])
 
-    # Lưu bản ghi gọn nhẹ (T_meas_perim, oat_k, q_int_perim) vào ring buffer
-    self.fd_buffer.append((t_meas[self.perim_idx].copy(), float(oat_k), self.q_int_perim.copy()))
+    # Bảo vệ holiday, EOD, occupancy transition & không phải COMFORT
+    if (not self.she_h1) or ctx["ahu_modes"][a_idx] != "COMFORT" or R_occ < 2 or n_z == 0:
+        self.coast_rem[a_idx] = 0
+        return v13_sol
 
-    # Chỉ giải lại mỗi 24 bước (2 giờ) và khi có ít nhất 24 mẫu (2 giờ) với biên độ OAT/T đủ lớn
-    if len(self.fd_buffer) < 24 or (len(self.fd_buffer) % 24 != 0):
-        return
-    if abs(self.fd_buffer[-1][0].mean() - self.fd_buffer[0][0].mean()) < 0.35:
-        return  # Không đủ tín hiệu trôi nhiệt để nhận dạng
+    # Bước 0: Kiểm tra Coast đang chạy (Closed-Loop Instant Abort trên CẢ HAI BIÊN)
+    ta_free_1, tm_free_1, te_free_1 = self._step_ahu_3r3c_off(ctrl, self.t_air_est, self.t_mass_est, self.te_est, oat_k, ctx)
+    lo, hi = ctx["band_lo"][z_idx], ctx["band_hi"][z_idx]
+    t_lo, t_hi = ctx["target_lo"][z_idx], ctx["target_hi"][z_idx]
+    safe_both_bounds = bool(np.all((ta_free_1 >= t_lo) & (ta_free_1 <= t_hi)))
 
-    # Lưới thô-đến-tinh 2D (3x3 thô + 3x3 tinh quanh nghiệm tốt nhất = 18 lần rollout vectorized)
-    # Mỗi rollout chạy trên mảng 1D [N_perim] qua L <= 200 bước (~0.08 ms/rollout bằng NumPy)
-    def eval_loss(alpha_u, alpha_c):
-        u_vec = self.u_ext_prior[self.perim_idx] * alpha_u
-        cm_vec = self.cm_prior[self.perim_idx] * alpha_c
-        ce_vec = self.ce_prior[self.perim_idx] * alpha_c  # Tường ngoài & khối nhiệt cùng tỷ lệ vật liệu
-        ta, tm, te = self._init_fd_states(self.fd_buffer[0][0], self.fd_buffer[0][1])
-        sse = 0.0
-        for s in range(1, len(self.fd_buffer)):
-            t_obs, oat_s, q_int_s = self.fd_buffer[s]
-            ta, tm, te = self._step_3r3c_free_drift_vec(ta, tm, te, oat_s, q_int_s, u_vec, cm_vec, ce_vec)
-            diff = ta - t_obs
-            sse += float(np.dot(diff, diff))
-        reg = 0.05 * len(self.fd_buffer) * len(self.perim_idx) * (math.log(alpha_u)**2 + math.log(alpha_c)**2)
-        return sse + reg
+    if self.coast_rem[a_idx] > 0:
+        if safe_both_bounds and R_occ >= 2:
+            # Kiểm tra cả tính có lợi của OFF so với việc V13 chọn hành động khác ở bước hiện tại
+            self.coast_rem[a_idx] -= 1
+            return self._build_exact_off_sol(ctrl, t_ret_init=self._calc_t_ret_init(ctrl), tw_fut=self.water_min)
+        else:
+            # Chạm biên dưới HOẶC biên trên → hủy coast ngay lập tức!
+            self.coast_rem[a_idx] = 0
 
-    best_u, best_c, best_loss = self.alpha_u, self.alpha_c, eval_loss(self.alpha_u, self.alpha_c)
-    for au in (0.55, 0.80, 1.00, 1.35, 1.85):
-        for ac in (0.45, 0.75, 1.00, 1.40, 1.95):
-            val = eval_loss(au, ac)
-            if val < best_loss:
-                best_u, best_c, best_loss = au, ac, val
-    # Tinh chỉnh cục bộ bước ±15%
-    for du in (-0.15, 0.0, 0.15):
-        for dc in (-0.15, 0.0, 0.15):
-            au = float(np.clip(best_u * (1.0 + du), 0.40, 2.50))
-            ac = float(np.clip(best_c * (1.0 + dc), 0.30, 2.50))
-            val = eval_loss(au, ac)
-            if val < best_loss:
-                best_u, best_c, best_loss = au, ac, val
+    # Nếu V13 bản thân đã chọn OFF thì tôn trọng hoàn toàn V13 (không ép xung vô ích)
+    if v13_sol["run"] == 0:
+        return v13_sol
 
-    # Áp dụng nếu cải thiện MSE >= 5% so với prior (1.0, 1.0)
-    if best_loss < 0.95 * eval_loss(1.0, 1.0):
-        self.alpha_u, self.alpha_c = best_u, best_c
-        self._apply_pooled_priors_safely(best_u, best_c)
-```
+    # Bước 1: Chuẩn bị chuỗi OAT, tariff, q_int chung cho horizon tối đa L_max = min(6, R_occ)
+    M_cands = [M for M in (1, 2, 3, 5) if (1 + M) <= R_occ]
+    if not M_cands:
+        return v13_sol
+    L_max = 1 + max(M_cands)
+    oat_seq = self._forecast_oat_seq(oat_k, L_max, max_delta=4.0)
+    we_seq, wh_seq = self._future_tariff_seq(ctx["hour_f"], ctx["day_i"], oat_seq)
 
----
+    # Tính trước quỹ đạo baseline V13 đầy đủ cho horizon L_max (gồm bước 0 = v13_sol,
+    # sau đó rollout chính sách V13 đầy đủ bao gồm OFF candidate hợp lệ + switch_pen + boiler tank)
+    base_traj = self._rollout_v13_baseline_full(
+        ctrl, v13_sol, L_max, oat_k, oat_seq, water_temp_now, we_seq, wh_seq, ctx
+    )
 
-### 2.2 Pillar 2 — 3R3C Forward-Reachability & Pontryagin Bang-Bang Preheat (`_plan_reachability_preheat`)
+    best_win = None
+    for M in M_cands:
+        L = 1 + M
+        # Biên an toàn tăng theo horizon M và tỷ lệ quy mô tòa nhà V (ngăn hồi quy tòa nhà nhỏ)
+        m_coast = self._coast_margin_v_scaled(z_idx, M, ctx)
+        t_floor = lo + m_coast
+        t_ceil  = hi - m_coast
 
-```python
-def _plan_reachability_preheat(self, N_rem, T_w_obs, oat_forecast, band_lo):
-    """
-    Thay thế thaw_v9 + PRE_MAX_WINDOW_MIN bằng phép kiểm tra đạt tới (forward reachability)
-    chính xác cho từng AHU k trong tối đa N_rem <= 72 bước trước 06:00.
-    Trả về:
-      - pre_plan[k]: {"mode": "PRE_WAIT" | "PRE_SPRINT", "bottleneck_mask": bool[|Z_k|],
-                      "P_sprint": float, "N_req": int}
-      - need_boiler_prewarm: bool (Just-in-Time tank prewarm)
-    """
-    C_HYD = 560.8  # W/K (rho_w * cp_w * Kv * sqrt(dP_max) / 3600)
-    T_DIS_MAX = 308.15
-    T_W_MAX = self.t_w_max  # 350.0 K (boiler) hoặc 330.0 K (ASHP)
-    ramp_per_step = 40.0 if self.is_ashp else 2.5
+        # Bước 2: Tính chính xác độ nhạy hậu-ON từng cột (Column-by-Column Jacobian)
+        # Xuất phát từ trạng thái sau bước ON cơ sở (ta_post0, tm_post0, te_post0)
+        # với coupling thật giữa air, slab (gamma_m), exterior wall (alpha_e) và neighbor graph!
+        # Perturb RIÊNG từng zone j ∈ Z_k (+0.5 K trên T_a,j kéo theo dT_m,j = gamma_m,j*0.5, dT_e,j = alpha_e,j*0.5)
+        # KHÔNG perturb đồng thời tất cả zone! KHÔNG dùng floor/clipping để ngụy tạo tính khả thi!
+        free_base_M = self._rollout_off_from_post_on(ctrl, ta_post0, tm_post0, te_post0, M, oat_seq, ctx)
+        diag_sens = self._compute_exact_post_on_diag_sensitivity(ctrl, ta_post0, tm_post0, te_post0, M, oat_seq, ctx)
+        # diag_sens[s, j] = dT_a,j(t+1+s) / dT_a,j(t+1) (xét đủ air+slab+wall+interzone coupling)
 
-    def simulate_sprint(k, ta0, tm0, te0, tw0, start_step, n_steps):
-        """Rollout tối đa công suất sưởi có giới hạn thủy lực & xả khí từ start_step đến N_rem."""
-        z_idx = self.ahu_zones[k]
-        ta, tm, te = ta0[z_idx].copy(), tm0[z_idx].copy(), te0[z_idx].copy()
-        tw = float(tw0)
-        # Mục tiêu preheat có biên an toàn tỷ lệ theo quy mô tòa nhà V
-        m_pre = self._preheat_safety_margin(z_idx)  # ~0.18..0.35 K (dày hơn trên tòa nhà nhỏ V=30)
-        target = band_lo + m_pre
-        reached_steps = np.zeros(len(z_idx), dtype=np.int32)
-
-        for s in range(n_steps):
-            oat_s = oat_forecast[min(start_step + s, len(oat_forecast) - 1)]
-            tw = min(T_W_MAX, tw + ramp_per_step)
-            cold_mask = ta < target
-            if not np.any(cold_mask):
+        # Chỉ các zone sẽ vi phạm biên trong M bước OFF mới cần nạp xung (core ấm giữ d_min!)
+        t_req = ta_post0.copy()
+        infeasible_sens = False
+        for j in range(n_z):
+            # Tìm bước tồi tệ nhất đối với biên dưới (heating) hoặc biên trên (cooling)
+            req_deltas_h = []
+            req_deltas_c = []
+            for s in range(M):
+                sens_sj = float(diag_sens[s, j])
+                def_h = float(t_floor[j] - free_base_M[s, j])
+                exc_c = float(free_base_M[s, j] - t_ceil[j])
+                if def_h > 0.0:
+                    if sens_sj <= 1e-4:
+                        infeasible_sens = True
+                        break
+                    req_deltas_h.append(def_h / sens_sj)
+                if exc_c > 0.0:
+                    if sens_sj <= 1e-4:
+                        infeasible_sens = True
+                        break
+                    req_deltas_c.append(exc_c / sens_sj)
+            if infeasible_sens:
                 break
-            # Tính áp suất tĩnh khớp công suất thủy lực cho các zone lạnh (không kẹt ở 250 Pa!)
-            t_ret = float(np.mean(ta))
-            t_mix = 0.70 * t_ret + 0.30 * oat_s
-            q_hyd_cap = 0.90 * C_HYD * max(0.0, tw - t_mix)
-            # Lưu lượng gió cần thiết để xả hết công suất thủy lực ở T_dis = 308.15 K
-            f_req = q_hyd_cap / max(1.0, RHO_CP_AIR * max(1.0, T_DIS_MAX - t_mix))
-            p_req = self.p_design * (f_req / np.maximum(self.f_max[z_idx], 1e-3)) ** 2
-            P_sprint = float(np.clip(np.max(p_req[cold_mask]), self.p_min, 1200.0))
+            dh = max(req_deltas_h) if req_deltas_h else 0.0
+            dc = max(req_deltas_c) if req_deltas_c else 0.0
+            if dh > 0.0 and dc > 0.0:
+                infeasible_sens = True  # Cùng 1 zone vừa nóng vừa lạnh trong M bước → bất khả thi
+                break
+            elif dh > 0.0:
+                t_cand_j = ta_post0[j] + dh
+                if t_cand_j > hi[j] - m_coast[j]:  # Vượt biên trên để nạp nhiệt → bất khả thi!
+                    infeasible_sens = True
+                    break
+                t_req[j] = t_cand_j
+            elif dc > 0.0:
+                t_cand_j = ta_post0[j] - dc
+                if t_cand_j < lo[j] + m_coast[j]:  # Vượt biên dưới để nạp lạnh → bất khả thi!
+                    infeasible_sens = True
+                    break
+                t_req[j] = t_cand_j
+        if infeasible_sens:
+            continue  # Loại bỏ ngay M bất khả thi (không clip giả tạo!)
 
-            # Tính lưu lượng khả thi (có giới hạn tổng lưu lượng AHU F_k,max)
-            d = np.where(cold_mask, 1.0, 0.10)
-            f = self._compute_ahu_flows(k, d, P_sprint)
-            t_ret_f = float(np.dot(f, ta) / max(float(np.sum(f)), 1e-6))
-            t_mix_f = 0.70 * t_ret_f + 0.30 * oat_s
-            t_sup = min(t_mix_f, self.t_cmd_max)
+        # Bước 3: Giải hành động ON THỰC TẾ dưới ràng buộc vật lý đầy đủ:
+        # - T_w thực tế đầu bước (water_temp_now), C_hyd*(T_w - T_sup), T_dis <= 308.15 K
+        # - d_min = 0.10, P_min = 200 Pa, r_max = 0.70, AHU_MAX_FLOW = 20 m^3/s
+        # - Flow-weighted T_ret chính xác, chiller billing cuối bước & pump dP thực tế
+        pulse_sol = self._solve_executable_pulse_on(ctrl, t_req, oat_k, oat_seq[0], water_temp_now, w_elec, w_heat, ctx)
 
-            q_air_cap = RHO_CP_AIR * f * max(0.0, T_DIS_MAX - t_sup)
-            q_cap = np.minimum(q_air_cap, 0.90 * C_HYD * max(0.0, tw - t_sup))
-            # Chỉ cấp nhiệt đủ để tới target (không overshoot lãng phí)
-            q_need = np.where(cold_mask, self._heat_to_target(z_idx, ta, tm, te, f, t_sup, oat_s, target), 0.0)
-            q_rh = np.clip(q_need, 0.0, q_cap)
-
-            ta, tm, te = self._step_3r3c_ahu_vec(z_idx, ta, tm, te, f, t_sup, q_rh, oat_s, eco_mode=True)
-            reached_steps += cold_mask.astype(np.int32)
-
-        return ta, target, int(np.max(reached_steps)) if len(reached_steps) else 0
-
-    pre_plan = {}
-    max_n_req = 0
-    for k in range(self.K):
-        z_idx = self.ahu_zones[k]
-        # 1) Bước thử chờ thêm 1 bước OFF (Wait-1-Step Free Drift)
-        ta1, tm1, te1 = self._step_3r3c_off_full(self.ta, self.tm, self.te, oat_forecast[0], eco_mode=True)
-        # Giả sử bồn boiler tự nguội nhẹ 1 bước nếu chưa prewarm
-        tw1 = max(295.0, T_w_obs - 0.15)
-        ta_wait_end, target, _ = simulate_sprint(k, ta1, tm1, te1, tw1, start_step=1, n_steps=max(0, N_rem - 1))
-
-        # 2) Tập zone nút thắt không thể kịp 06:00 nếu chờ thêm 1 bước
-        bottleneck_mask = ta_wait_end < target
-
-        # 3) Tính N_req,k giả sử đã có nước nóng T_W_MAX để lập lịch Boiler Just-in-Time
-        _, _, n_req_hot = simulate_sprint(k, self.ta, self.tm, self.te, T_W_MAX, start_step=0, n_steps=N_rem)
-        max_n_req = max(max_n_req, n_req_hot)
-
-        if np.any(bottleneck_mask):
-            # Chọn P_sprint tức thời chỉ cho tập bottleneck B_k (các zone còn lại giữ d_min, rh=0)
-            P_now = self._solve_sprint_pressure(k, bottleneck_mask, T_w_obs, oat_forecast[0])
-            pre_plan[k] = {
-                "mode": "PRE_SPRINT",
-                "bottleneck_mask": bottleneck_mask,
-                "P_sprint": P_now,
-                "N_req": n_req_hot,
-            }
-        else:
-            pre_plan[k] = {
-                "mode": "PRE_WAIT",
-                "bottleneck_mask": bottleneck_mask,
-                "P_sprint": self.p_min,
-                "N_req": n_req_hot,
-            }
-
-    # 4) Just-in-Time Boiler Tank Prewarm (chỉ khi boiler thật sự cần đun nước trước khi AHU thức dậy)
-    n_blr = int(math.ceil(max(0.0, T_W_MAX - T_w_obs) / ramp_per_step)) if not self.is_ashp else 0
-    need_boiler_prewarm = (max_n_req > 0) and (N_rem <= max_n_req + n_blr + 2)
-    return pre_plan, need_boiler_prewarm
-```
-
----
-
-### 2.3 Pillar 1 — Switched Hybrid Economic MPC (`_optimize_ahu_switched`) & Closed-Loop Coast Abort
-
-```python
-def _optimize_ahu_switched(self, k, R_occ, T_w_obs, oat_forecast, w_e, w_g, band_lo, band_hi):
-    """
-    Tối ưu chu kỳ bật/tắt tuần hoàn M ∈ {0, 1, 2, 3, 5} + OFF cho AHU k trong chế độ COMFORT.
-    - Nếu chế độ làm lạnh nóng cực đoan (phoenix/singapore) không có zone lạnh ở d_min:
-      J_bar(M>=1) tự động lớn hơn J_bar(0) do mất khả năng giữ band_hi → tự chọn M=0 (neutral 0%).
-    - Nếu ở chế độ sưởi lạnh / chuyển mùa có lõi ấm ở d_min:
-      M >= 1 loại bỏ M/(1+M) chi phí OA lạnh + điện quạt mà vẫn giữ 100% comfort.
-    """
-    z_idx = self.ahu_zones[k]
-    m_lo, m_hi = self._newsvendor_margins_v_scaled(z_idx)
-
-    # --- Bước 0: Kiểm tra Coast đang hoạt động (Closed-Loop Instant Abort!) ---
-    ta_free_1, tm_free_1, te_free_1 = self._step_3r3c_off_ahu(z_idx, self.ta, self.tm, self.te, oat_forecast[0])
-    safe_off_1 = np.all((ta_free_1 >= band_lo + m_lo) & (ta_free_1 <= band_hi - m_hi))
-
-    if self.coast_rem[k] > 0:
-        if safe_off_1:
-            self.coast_rem[k] -= 1
-            return self._build_off_action(k, safe_off_1=True, switched_active=True)
-        else:
-            # Bất kỳ zone nào tiến sát biên comfort → hủy coast ngay lập tức!
-            self.coast_rem[k] = 0
-
-    # --- Bước 1: Giải ứng viên chuẩn Always-ON (M = 0) & Full-OFF bằng lõi EMPC của V13 ---
-    cand_off = self._eval_pure_off_v13(k, ta_free_1, tm_free_1, te_free_1, oat_forecast, w_e, w_g)
-    cand_m0  = self._eval_always_on_v13(k, T_w_obs, oat_forecast, w_e, w_g)  # J_bar(0) không switch_pen nhân tạo
-
-    # Nếu không bật cờ Pillar 1, hoặc sắp hết ca (R_occ < 2), trả về đúng kết quả V13
-    if (not self.she_duty_cycle) or (R_occ < 2):
-        return self._select_v13_standard(cand_off, cand_m0)
-
-    # Nếu nhánh pure-OFF đã thắng mạnh Always-ON (ví dụ mọi zone đang thoải mái ở chuyển mùa)
-    if safe_off_1 and cand_off["j_bar"] <= cand_m0["j_bar"]:
-        return cand_off
-
-    # --- Bước 2: Đánh giá họ chu kỳ Switched M ∈ {1, 2, 3, 5} (giới hạn M <= R_occ - 1) ---
-    # Tính trước chuỗi free-drift cơ sở & độ nhạy đường chéo s_{i,M} cho M_max = min(5, R_occ - 1)
-    M_max = min(5, R_occ - 1)
-    free_traj_0 = self._rollout_free_drift_ahu(z_idx, self.ta, self.tm, self.te, oat_forecast, M_max + 1)
-    free_traj_1 = self._rollout_free_drift_ahu(z_idx, self.ta + 1.0, self.tm, self.te, oat_forecast, M_max + 1)
-    # Độ nhạy s_{i,s} = dT_a,i(t+1+s) / dT_a,i(t+1)
-    sens = np.clip(free_traj_1[1:] - free_traj_0[1:], 0.25, 1.0)  # shape [M_max, |Z_k|]
-
-    best_sw = None
-    for M in (1, 2, 3, 5):
-        if M > M_max:
-            continue
-        # Biên an toàn tăng theo sqrt(1 + 0.35*M) và theo quy mô tòa nhà V (ngăn lỗi Task 6!)
-        m_coast = self._coast_margin_v_scaled(z_idx, M)
-        t_floor = band_lo + m_coast
-        t_ceil  = band_hi - m_coast
-
-        # Nghịch đảo free-drift chính xác ra nhiệt độ đích sau bước ON (s=0)
-        # Sưởi: chỉ nâng zone sẽ tụt dưới t_floor trong M bước OFF; core zone giữ nguyên (d_min)!
-        max_cold_def = np.max(np.maximum(0.0, t_floor - free_traj_0[1:M+1]), axis=0)
-        min_sens_M   = np.min(sens[:M], axis=0)
-        t_req_heat   = np.clip(free_traj_0[0] + max_cold_def / min_sens_M, band_lo + m_lo, band_hi - m_hi - 0.15)
-
-        # Làm lạnh: tương tự cho các zone sẽ vượt quá t_ceil trong M bước OFF
-        max_hot_exc  = np.max(np.maximum(0.0, free_traj_0[1:M+1] - t_ceil), axis=0)
-        t_req_cool   = np.clip(free_traj_0[0] - max_hot_exc / min_sens_M, band_lo + m_lo + 0.15, band_hi - m_hi)
-
-        # Chọn mục tiêu theo tải chiếm ưu thế của từng zone (không xung đột sưởi/lạnh cùng zone)
-        t_req = np.where(max_cold_def > max_hot_exc, t_req_heat, t_req_cool)
-
-        # Giải bước ON (s=0) trên các neo áp suất tĩnh (P_min, P_crit1, P_crit2, P_mid)
-        # với T_ret trọng số lưu lượng chính xác & reheat giới hạn 0.85 * Q_hyd_cap
-        on_sol = self._solve_pulse_on_step(k, t_req, T_w_obs, oat_forecast[0], w_e, w_g, band_lo, band_hi)
-
-        # Rollout chính xác M bước OFF (u_k = 0) từ trạng thái sau bước ON
-        ta_c, tm_c, te_c = on_sol["ta_next"], on_sol["tm_next"], on_sol["te_next"]
-        r_off_sum = 0.0
-        for s in range(1, M + 1):
-            ta_c, tm_c, te_c = self._step_3r3c_off_ahu_local(z_idx, ta_c, tm_c, te_c, oat_forecast[s])
-            r_off_sum += self._exact_comfort_regret(ta_c, band_lo, band_hi)
-
-        # Định giá tồn kho nhiệt tuần hoàn Ψ_periodic(M) so với đầu chu kỳ (T_a(t), T_m(t))
-        # (chống tuyệt đối hiện tượng rút nhiệt cuối kỳ!)
-        psi_periodic = self._periodic_thermal_stock_cost(
-            z_idx, self.ta[z_idx], self.tm[z_idx], ta_c, tm_c, oat_forecast[0], w_e, w_g, R_occ
+        # Bước 4: Rollout KIỂM CHỨNG toàn bộ chu kỳ L = 1 + M từ pulse_sol thực tế:
+        # - Bước 0: trạng thái & chi phí C/E/G thực tế của pulse_sol (kể cả boiler gas burn & standing loss)
+        # - Bước 1..M: u_k = 0 (OFF), kiểm tra CẢ biên dưới VÀ biên trên ở TỪNG bước,
+        #   tính đủ boiler standing loss & tank cooldown trong OFF!
+        sw_eval = self._verify_switched_cycle_rollout(
+            ctrl, pulse_sol, M, oat_k, oat_seq, water_temp_now, we_seq, wh_seq, ctx
         )
+        if not sw_eval["feasible_all_steps"]:
+            continue  # Bất kỳ bước OFF nào vi phạm [lo, hi] hoặc có comfort regret tăng → loại!
 
-        j_bar_M = (on_sol["j_step_on"] + r_off_sum + psi_periodic) / float(1 + M)
-        if best_sw is None or j_bar_M < best_sw["j_bar"]:
-            best_sw = {
-                "M": M,
-                "j_bar": j_bar_M,
-                "action": on_sol["action"],
-                "safe_off_1": safe_off_1,
-                "switched_active": True,
-            }
+        # Bước 5: So sánh CÙNG HORIZON L = 1 + M với baseline V13 đầy đủ
+        # Terminal valuation ΔΨ(x_sw(L), x_base(L)) phân biệt heating/cooling, air/slab/wall/tank
+        # và KHÔNG bù trừ thiếu nhiệt giữa các zone (penalize từng zone thiếu riêng lẻ)!
+        j_sw_L   = sw_eval["cum_cost_L"] + self._asymmetric_terminal_value(ctrl, sw_eval["end_state"], base_traj["end_state"][L], oat_seq[L - 1], we_seq[L - 1], wh_seq[L - 1], ctx, R_occ - L)
+        j_base_L = base_traj["cum_cost"][L]
 
-    # --- Bước 3: Điều kiện thắng nghiêm ngặt (Hysteresis >= 1.5% cải thiện chu kỳ) ---
-    if best_sw is not None and best_sw["j_bar"] < (1.0 - 0.015) * cand_m0["j_bar"]:
-        self.coast_rem[k] = best_sw["M"]  # Sau bước ON này, vào chu kỳ coast M bước (có instant abort)
-        return best_sw
+        # So sánh trực tiếp trên cùng horizon L (có yêu cầu thắng ròng tối thiểu eps_sw = 1.5%)
+        rel_gain = (j_base_L - j_sw_L) / max(j_base_L, 1e-9)
+        if rel_gain > 0.015:
+            # Ưu tiên chu kỳ có mức tiết kiệm mỗi bước (j_base_L - j_sw_L)/L lớn nhất
+            gain_per_step = (j_base_L - j_sw_L) / float(L)
+            if best_win is None or gain_per_step > best_win["gain_per_step"]:
+                best_win = {"M": M, "sol": pulse_sol, "gain_per_step": gain_per_step}
 
-    self.coast_rem[k] = 0
-    return cand_m0
+    if best_win is not None:
+        self.coast_rem[a_idx] = best_win["M"]
+        return best_win["sol"]
+
+    # Không thắng hoặc không khả thi → quay về ĐÚNG action V13!
+    return v13_sol
 ```
 
 ---
 
-### 2.4 Anti-Phase Multi-AHU Staggering Coordinator (`_coordinate_antiphase_pulses`)
+## 3. Thiết kế chi tiết Task 18.2 — H2 Independent Implementation (`Capacity-Constrained Reachability Preheat`)
+
+### 3.1 Nguyên tắc nghiêm ngặt cho H2
+- **Tên gọi trung thực:** *Capacity-Constrained Reachability Preheat* (không tuyên bố là nghiệm Pontryagin minimum-energy chính xác khi hệ đa trạng thái phi tuyến có bồn nước chung, lưu lượng quạt phi tuyến và coupling liên AHU).
+- **Chạy độc lập với `she_pooled_id = 0` trước.** Không hardcode `room_26`, building ID, weather ID hay sự cố cụ thể.
+- **Lịch và đồng hồ tổng quát:** Xử lý chính xác weekday, Sunday evening (`dow == 6` qua nửa đêm sang Monday `dow == 0`), custom `morning_start_hour` / `comfort_temp_window`, holiday (`empty_holiday` + `comfort_mode_soon` guard khi `mins_to_morning <= 60`), và thời gian qua nửa đêm (`00:00`).
+- **Tính nhất quán bồn nước boiler:** Dùng nhiệt độ nước thực tế **đầu bước** $T_w(s)$ để tính công suất thủy lực $Q_{\text{hyd}}(s) = C_{\text{hyd}}[T_w(s) - T_{\text{sup}}(s)]_+$, sau đó mới cập nhật $T_w(s+1)$ bằng đúng phương trình cân bằng nhiệt bồn (`burn - draw - standing_loss`, giới hạn tăng tối đa `+2.5 K/bước` trên boiler và tức thời trên ASHP).
+- **Trạng thái liên AHU:** Rollout toàn tòa nhà ở nhánh free-drift nền (cho `ta_coast_traj`) và giữ rõ xấp xỉ ghép chéo (các AHU khác tiến theo nhiệt độ không khí hiện tại/free-drift khi kiểm tra từng AHU, có ghi nhận sai số liên AHU trong evidence).
+- **Không break sớm:** Rollout chạy trọn tới đúng deadline `N_rem` (thời điểm bắt đầu comfort) để chắc chắn zone không bị tụt lại dưới `goal_lo` trước deadline do trao đổi với slab/tường lạnh!
+- **Xử lý trường hợp bất khả thi ở cả `start-now` và `wait`:** Nếu ngay cả `start-now` toàn công suất cũng không kịp đạt `goal_lo` tại deadline (ví dụ sáng quá lạnh sâu), bật ngay `PRE_SPRINT` toàn công suất khả thi để tối thiểu hóa comfort regret tại deadline và 2 giờ sau đó!
+
+### 3.2 Pseudocode chuẩn xác cho H2 (`_plan_h2_reachability_preheat`)
 
 ```python
-def _coordinate_antiphase_pulses(self, ahu_decisions):
+def _plan_h2_reachability_preheat(self, obs, oat_k, water_temp_now, hour_f, day_i, comfort_now, comfort_soon, empty_holiday, early_departed):
     """
-    Làm phẳng đỉnh tải boiler & bơm khi nhiều AHU cùng chọn chu kỳ bật/tắt (M >= 1).
-    Chỉ trễ pha 1 bước đối với các AHU:
-      (1) Đang ở chế độ switched (M >= 1) và đang muốn bật ON ở bước t,
-      (2) Còn headroom an toàn tuyệt đối để chờ thêm 1 bước OFF (safe_off_1 == True),
-      (3) Số AHU switched đang muốn bật ON vượt quá ngưỡng ceil(|K_sw| / 2).
-    Đảm bảo 0 rủi ro comfort vì chỉ trễ các AHU đã được chứng minh an toàn 100% ở bước t+1.
+    Chỉ kích hoạt trước giờ bắt đầu comfort (tối đa 6 giờ = 72 bước trước morning_start_hour,
+    hỗ trợ qua nửa đêm từ tối Chủ Nhật hoặc đêm ngày thường, tôn trọng holiday & comfort_soon <= 60m).
     """
-    if not self.she_antiphase or self.K < 2:
-        return ahu_decisions
+    mins_to_start = self._compute_mins_to_next_comfort_start(hour_f, day_i, comfort_now, comfort_soon, empty_holiday, early_departed)
+    if mins_to_start is None or mins_to_start <= 0.0 or mins_to_start > 360.0:
+        return None  # Không nằm trong cửa sổ preheat
 
-    sw_on = [k for k, d in enumerate(ahu_decisions) if d.get("switched_active") and d["u_k"] == 1]
-    sw_all = [k for k, d in enumerate(ahu_decisions) if d.get("switched_active") or self.coast_rem[k] > 0]
-    max_simultaneous = max(1, (len(sw_all) + 1) // 2)
+    N_rem = max(1, int(math.ceil(mins_to_start / 5.0)))
+    oat_seq = self._forecast_oat_seq(oat_k, N_rem + 24, max_delta=8.0)  # Dự phòng thêm 2h sau deadline
+    c_lo, c_hi = self.comfort_window
+    pre_margin = np.clip(1.25 * self.err_ema, 0.08, float(_TUNE["margin_max"]))
+    goal_lo = c_lo + pre_margin
 
-    if len(sw_on) <= max_simultaneous:
-        return ahu_decisions
+    # Quỹ đạo free-drift toàn tòa nhà (dùng làm biên liên AHU nhất quán)
+    ta_bg_traj = self._rollout_building_free_drift(N_rem, oat_seq)
 
-    # Sắp xếp các AHU switched đang bật theo biên an toàn free-drift giảm dần (dư địa lớn nhất trễ trước)
-    deferrable = [k for k in sw_on if ahu_decisions[k].get("safe_off_1", False)]
-    deferrable.sort(key=lambda k: ahu_decisions[k]["min_free_margin"], reverse=True)
+    def rollout_ahu_to_deadline(ctrl, wait_steps, tw_init, prewarm_during_wait):
+        """
+        Rollout ĐẦY ĐỦ tới đúng bước s = N_rem - 1 (KHÔNG break sớm!).
+        Dùng tw ĐẦU BƯỚC cho công suất thủy lực, rồi cập nhật tw theo cân bằng nhiệt bồn thực tế.
+        Trả về: (ta_at_deadline, deficit_at_deadline, reached_all_at_deadline)
+        """
+        zi = ctrl["zone_indices"]
+        ta = self.t_air_est[zi].copy()
+        tm = self.t_mass_est[zi].copy()
+        te = self.te_est[zi].copy()
+        tw = float(np.clip(tw_init, self.water_min, self.water_max))
 
-    n_defer = len(sw_on) - max_simultaneous
-    for k in deferrable[:n_defer]:
-        ahu_decisions[k] = self._build_off_action(k, safe_off_1=True, switched_active=True)
-        # Đặt lại coast_rem[k] = 0 để bước t+1 nó tự đánh giá và bật xung ON ngay khi tới lượt
-        self.coast_rem[k] = 0
+        for s in range(N_rem):
+            oat_s = float(oat_seq[min(s, len(oat_seq) - 1)])
+            # Công suất thủy lực dùng nhiệt độ nước ĐẦU BƯỚC tw!
+            tw_eff_s = self.water_max if self.is_ashp else tw
+            q_draw_s = 0.0
 
-    return ahu_decisions
+            if s < wait_steps:
+                ta, tm, te = self._step_ahu_3r3c_off_local(ctrl, ta, tm, te, ta_bg_traj[s], oat_s, eco=True)
+            else:
+                # Full feasible capacity cho các zone còn dưới goal_lo (có giới hạn không overshoot goal_lo)
+                ta, tm, te, q_draw_s = self._step_ahu_3r3c_max_feasible_heat(
+                    ctrl, ta, tm, te, ta_bg_traj[s], oat_s, tw_eff_s, goal_lo[zi], eco=True
+                )
+
+            # Cập nhật bồn boiler nhất quán với simulator (burn cap +2.5K/step, draw, standing loss)
+            if not self.is_ashp:
+                q_loss = BOILER_TANK_UA_W_PER_K * max(0.0, tw - oat_s)
+                if s >= wait_steps or prewarm_during_wait:
+                    # Boiler đốt hướng tới water_max, giới hạn tăng nhiệt tối đa +2.5 K/bước
+                    tw_max_step = min(self.water_max, tw + BOILER_HEAT_RATE_K_PER_STEP)
+                    tw = tw_max_step
+                else:
+                    # Boiler tắt hoàn toàn trong bước chờ (tự nguội theo standing loss)
+                    tw = max(self.water_min, tw - (q_draw_s + q_loss) * DT_SEC / BOILER_TANK_CAP_J_PER_K)
+
+        deficit = np.maximum(0.0, goal_lo[zi] - ta)
+        return ta, deficit, bool(np.all(deficit <= 1e-3))
+
+    # Đánh giá từng AHU: so sánh wait-1-step vs start-now
+    ahu_modes = []
+    bottleneck_mask = np.zeros(self.num_zones, dtype=bool)
+    max_n_req = 0
+
+    for ctrl in self.ahu_controllers:
+        zi = ctrl["zone_indices"]
+        if len(zi) == 0:
+            ahu_modes.append("PRE_WAIT")
+            continue
+
+        # 1) Kiểm tra nếu chờ 1 bước (bồn có thể đã bật prewarm nếu cần)
+        _, def_wait, ok_wait = rollout_ahu_to_deadline(ctrl, wait_steps=1, tw_init=water_temp_now, prewarm_during_wait=True)
+        _, def_now,  ok_now  = rollout_ahu_to_deadline(ctrl, wait_steps=0, tw_init=water_temp_now, prewarm_during_wait=True)
+
+        # 2) Tính N_req thực sự: số bước sprint ít nhất (từ nước nóng T_w_max) để ĐẠT mục tiêu tại deadline
+        # Tìm bằng binary search trên w_max ∈ [0, N_rem] (wait tối đa mà vẫn đạt deadline) → N_req = N_rem - w_max
+        n_req_k = self._binary_search_true_n_req(ctrl, rollout_ahu_to_deadline, N_rem)
+        max_n_req = max(max_n_req, n_req_k)
+
+        # 3) Luật quyết định (xử lý cả trường hợp cả wait lẫn start-now đều không kịp!)
+        if (not ok_wait) and (ok_now or float(def_now.sum()) < float(def_wait.sum()) - 1e-4):
+            ahu_modes.append("PRE_ACTIVE")
+            # Chỉ đánh dấu sưởi các zone thực sự cần (def_wait > 0)
+            bottleneck_mask[zi] = def_wait > 1e-3
+        else:
+            ahu_modes.append("PRE_WAIT")
+
+    # 4) Just-in-Time Boiler Tank Prewarm dựa trên N_req thực tế + số bước làm nóng bồn
+    n_blr = 0 if self.is_ashp else int(math.ceil(max(0.0, self.water_max - water_temp_now) / BOILER_HEAT_RATE_K_PER_STEP))
+    need_boiler_prewarm = (max_n_req > 0) and (N_rem <= max_n_req + n_blr + 1)
+    return ahu_modes, bottleneck_mask, need_boiler_prewarm, max_n_req
 ```
 
 ---
 
-## 3. Danh sách File dự kiến trong Giai đoạn Triển khai (Task 18 — CHƯA TẠO TRONG TASK 17)
+## 4. Thành phần tùy chọn (Task 18.3 — CHỈ MỞ KHI CÓ BẰNG CHỨNG AUDIT)
 
-| File / Thành phần | Hành động (Task 18) | Mục đích & Ràng buộc |
+1. **Pooled Free-Drift ID (`she_pooled_id`):**
+   - **Điều kiện mở:** Chỉ kích hoạt nếu Stage 1A của H2 (`she_pooled_id = 0`) cho thấy sai số dự báo reachability rõ rệt tại deadline do chênh lệch tham số nhiệt.
+   - **Yêu cầu bắt buộc:** Kiểm tra tính liên tục của cửa sổ free-drift (0 HVAC trên mọi AHU), căn chỉnh trễ sensor/action nhân quả (`T_a[k]` từ `obs[k+1]`), tách tập fit/check nội bộ để xác minh giảm MAE trước khi nhận cập nhật, kiểm tra độ nhạy/identifiability, **KHÔNG gán chung một hệ số cho cả `C_mass` lẫn `C_ext`**, và đồng bộ cleanly với RLS/observer để tránh double correction.
+2. **Anti-Phase Multi-AHU Staggering (`she_antiphase`):**
+   - **Điều kiện mở:** Chỉ kích hoạt nếu Stage 1A của H1 cho lợi ích thực sự VÀ audit xác nhận các xung ON đồng thời của nhiều AHU làm tăng đáng kể chi phí bơm/boiler chung.
+   - **Yêu cầu bắt buộc:** Đánh giá dựa trên **chi phí biên thực tế của bơm + boiler chung** (chênh $\Delta P(\max f_w)$ và `Q_burn`), đồng thời kiểm tra an toàn nhiệt trên **CẢ HAI BIÊN** (`[lo + m_lo, hi - m_hi]`), không dùng số lượng AHU ON làm proxy duy nhất.
+
+---
+
+## 5. Danh sách File & Ngân sách Tài nguyên (Task 18)
+
+| File | Mục đích | Điều kiện tạo / cập nhật |
 |---|---|---|
-| `submissions/physics/adaptive_empc/v_13_physics.py` | **KHÔNG SỬA (FROZEN)** | Giữ nguyên byte-for-byte làm đối chứng chuẩn (`Kaggle Public 0.00941`). |
-| `submissions/physics/adaptive_empc/v_14_physics.py` | **TẠO MỚI** | File submission tự chứa (`SHE-MPC`), thuần NumPy, 4 cờ ablation độc lập (`SHE_TUNE`), parity `0.0` với V13 khi tất cả cờ `= 0`. Chỉ lưu vào `submissions/` sau khi qua Stage 1 training gate; trong quá trình thử nghiệm sơ bộ có thể đặt tạm trong `results/` hoặc `ml_rl/eval/`. |
-| `ml_rl/tests/test_v14_she_mpc.py` | **TẠO MỚI** | Kiểm thử đơn vị: `0.0` parity với V13, nghịch đảo free-drift 3R3C, biên $V$-scaled Newsvendor, instant coast abort, anti-phase staggering, 3R3C reachability preheat, pooled free-drift ID, variable $(K, V)$ & permutation invariance, action bounds/dtype/NaN, và mock `SmartBuildingsInferenceServer` (`python -I`). |
-| `ml_rl/eval/task18_she_mpc_screen.py` | **TẠO MỚI** | Runner sàng lọc ghép cặp có checkpoint + `--resume`, đo đầy đủ `C/E/G`, thiết bị (fan/chiller/pump/boiler), thời gian inference (mean/p95/max), Peak RSS và chênh lệch tồn kho nhiệt cuối kỳ. |
-| `ml_rl/eval/evidence/task18_*.json` | **TẠO MỚI** | Bằng chứng JSON nhỏ gọn có checksum (`source_sha256`, `config_sha256`, `simulator_fingerprint`) cho Stage 1 (training), Stage 2 (Fast Dev) và Stage 3 (validation). |
-| `submissions/registry.json` & `tools/test_registry.py` | **CẬP NHẬT (CÓ ĐIỀU KIỆN)** | **Chỉ cập nhật** nếu `v_14_physics.py` vượt toàn bộ cổng nghiệm thu (Stage 1 + Stage 2 + Stage 3). |
+| `ml_rl/eval/task17_audit_archive.py` & `ml_rl/eval/evidence/task17_physics_audit_archive.json` | Lưu trữ tái lập toàn bộ kiểm toán Task 17 (7 ca V13 + MILP + LP + solver status/MIP gap/residuals) | **Task 18.0** |
+| `ml_rl/eval/task18_v22_she_mpc.py` | Mã nguồn phát triển & ablation cho `V22 SHE-MPC` (4 cờ độc lập, `0.0` parity khi tắt hết, giữ nguyên `v_13_physics.py`) | **Task 18.1–18.3** |
+| `ml_rl/tests/test_task18_v22_she_mpc.py` | Unit & integration tests cho Gate P0, H1, H2, observer delay, holiday/EOD, mock `SmartBuildingsInferenceServer` (`python -I`) | **Task 18.1–18.3** |
+| `ml_rl/eval/task18_screen.py` | Runner sàng lọc ghép cặp có atomic checkpoint + `--resume`, 1 worker, RAM guard, báo cáo cả official score lẫn terminal-adjusted score & actual runtime/RSS | **Task 18.4** |
+| `ml_rl/eval/evidence/task18_*.json` | Bằng chứng thực nghiệm ngắn gọn có checksum provenance cho mọi Stage | **Task 18.4** |
+| `submissions/physics/adaptive_empc/v_22_physics.py` & `submissions/registry.json` | Đóng gói submission Kaggle chính thức & cập nhật registry | **CHỈ KHI VƯỢT TOÀN BỘ GATES P0–P3** |
 
----
-
-## 4. Kế hoạch sử dụng CPU, RAM và Chi phí tính toán
-
-Dựa trên phép đo thực tế từ các Task 7–16 trên phần cứng hiện tại (16 logical CPU cores, **15.69 GB RAM**, không có GPU rời):
-
-| Thông số | Đo thực tế V13 (Task 7/16) | Dự toán `SHE-MPC` (Task 18) | Giới hạn an toàn bắt buộc |
-|---|---:|---:|---:|
-| Số worker simulator | `1` | **`1` (tuyệt đối không chạy song song)** | `1` |
-| Inference time (mean) | `13.48 ms/step` (Fast Dev) | `~14–18 ms/step` (Pillar 1 chỉ thêm 4 rollout vectorized trên $|Z_k| \approx 8..10$ zone; bước coast OFF chỉ mất `< 2 ms/step`!) | `<= 25 ms/step` (đảm bảo toàn bộ 8.640 bước < 4 phút/episode trên Kaggle) |
-| Peak RSS (tòa nhà 30–36 zone) | `458.12 MiB` | `~465–485 MiB` | `< 700 MiB` |
-| Peak RSS (tòa nhà 85 zone) | `753.52 MiB` | `~760–785 MiB` | `< 1.100 MiB` |
-| Thời gian 1 episode 720 bước | `~75–95 s` | `~85–115 s` | Giải phóng `env.close() + gc.collect()` ngay sau mỗi episode |
-| Thời gian 1 episode 2.016 bước | `~210–240 s` | `~220–265 s` | Kiểm tra RAM trống `>= 400 MiB` (small) / `>= 800 MiB` (85-zone) trước mỗi episode |
-
-### Phân tích độ phức tạp thời gian theo từng nhánh
-- **Nhánh Coasting OFF (`r_coast[k] > 0` và `safe_off_1 = True`):** Chỉ 1 bước free-drift 3R3C vectorized (`O(|Z_k|)`) $\approx 0.3\text{ ms}$ — **nhanh hơn V13 tới 10×** (bù lại chi phí của bước ON pulse!).
-- **Nhánh Switched ON Evaluation (`M ∈ {1, 2, 3, 5}`):** 2 lần rollout free-drift dài 6 bước + 4 lần giải bước ON trên 4 neo áp suất (`O(16 |Z_k|)`) $\approx 2.5–4.0\text{ ms}$/AHU.
-- **Nhánh `PRE_SPRINT` (chỉ chạy trong cửa sổ 00:00–06:00):** Tối đa 2 lần rollout vectorized tối đa 72 bước/AHU $\approx 3–6\text{ ms}$ tổng cộng.
-- **Nhánh Pooled Free-Drift ID:** Chạy tối đa 8 lần trong cả episode (mỗi 24 bước khi idle trong 200 bước đầu), mỗi lần `< 2 ms` — tổng chi phí cả episode `< 16 ms`.
-
----
-
-## 5. Kế hoạch Checkpoint & Resume (Tương thích chuyển giao Antigravity ↔ Codex)
-
-Mọi tiến trình sàng lọc và benchmark trong Task 18 bắt buộc tuân thủ quy chuẩn `AGENTS.md` và tái sử dụng cấu trúc `ExperimentLogger` / atomic JSON checkpoint của `ml_rl/eval/`:
-
-1. **Thư mục lưu cục bộ (`.gitignore`d):**
-   - `results/ml_rl_experiments/task18_she_mpc_screen/checkpoint.json`
-   - `results/ml_rl_experiments/task18_she_mpc_fast_dev/checkpoint.json`
-   - `results/ml_rl_experiments/task18_she_mpc_validation/checkpoint.json`
-2. **Cơ chế Atomic Write:** Ghi ra `checkpoint.json.tmp`, gọi `flush()` + `os.fsync()`, rồi `os.replace()` sang `checkpoint.json`. Không bao giờ đánh dấu `completed` trước khi lưu xong toàn bộ metrics của episode.
-3. **Khóa Provenance khi `--resume`:** Mỗi bản ghi episode lưu đủ 6 khóa kiểm chứng:
-   - `policy_source_sha256` (chuẩn hóa LF)
-   - `policy_config_sha256` (bao gồm 4 cờ `SHE_TUNE`)
-   - `simulator_fingerprint`
-   - `split_manifest_sha256`
-   - `random_seed` (`42`) và `occupancy_seed` (`17321`)
-   - `episode_steps` (`720` / `1152` / `2016`)
-   Khi chạy `--resume`, runner chỉ bỏ qua episode khi **tất cả 6 khóa khớp tuyệt đối**; nếu mã nguồn hoặc cấu hình thay đổi, bắt buộc báo lỗi hoặc ghi sang `experiment_id` mới (không trộn kết quả cũ/mới).
-4. **Ngưỡng dừng an toàn RAM:** Kiểm tra bộ nhớ trống hệ thống (`psutil` / Win32 `GlobalMemoryStatusEx`) trước mỗi episode; nếu RAM trống dưới ngưỡng an toàn, dừng sạch, giữ nguyên các episode đã hoàn tất trong checkpoint và ghi trạng thái `interrupted_low_ram` để phiên sau chạy lại với `--resume`.
-5. **Bàn giao liên agent:** Trước mỗi job dài hơn 15 phút hoặc khi hoàn tất từng Stage, cập nhật ngay `ml_rl/docs/HANDOFF.md` và `ml_rl/docs/PROGRESS.md`, lưu file evidence JSON nhỏ gọn vào `ml_rl/eval/evidence/`, rồi commit + push lên `origin/ML_RL`.
-
----
-
-## 6. Bảng phân tích rủi ro kỹ thuật & Biện pháp kiểm soát
-
-| Rủi ro | Cơ chế xảy ra | Biện pháp khóa chặt trong thiết kế |
-|---|---|---|
-| **1. Rút nhiệt tồn kho cuối kỳ (Terminal Cheating)** | AHU tắt sớm ở vài bước cuối episode để tiết kiệm gas giả tạo mà không trả giá. | (a) $\Psi_{\text{periodic}}(M)$ định giá mọi chênh lệch $(T_a, T_m)$ so với đầu chu kỳ; (b) Chạy sàng lọc 720–1.152 bước (trải qua nhiều chu kỳ ngày–đêm hoàn chỉnh) và báo cáo bắt buộc **loss sau quy đổi tồn kho nhiệt cuối kỳ** (`thermal_stock_adjusted_loss`). |
-| **2. Hồi quy Comfort trên tòa nhà nhỏ ($V = 30..36$)** | Đã từng xảy ra với `v_12_physics` (Task 6) do $\lambda_c = 0.12 / V$ dốc hơn $2.8\times$. | Biên an toàn $m_{\text{coast}}(M, V)$ và $m_{\text{pre}}(V)$ tính trực tiếp từ hàm Newsvendor theo $V$ (không hardcode theo $V=85$), cộng hệ số khuếch đại $\sqrt{1 + 0.35 M}$ và kiểm tra bắt buộc trên cả $V=39$ lẫn $V=30/36$. |
-| **3. Trôi nhiệt đột ngột do tải người không quan sát được khi đang Coast** | Trong khi AHU tắt $M$ bước, đột ngột có thêm người hoặc OAT giảm mạnh. | Cơ chế **Closed-Loop Instant Abort** chạy ở **mọi bước 5 phút**: ngay khi `ta_free_1` tiến sát biên $[T_{\text{lo}}+m_{\text{lo}}, T_{\text{hi}}-m_{\text{hi}}]$, hủy phần còn lại của coast và bật xung ON tức thì. |
-| **4. Hồi quy trên khí hậu nóng (`phoenix`, `singapore`)** | Thử duty-cycle trên khí hậu tải lạnh cao nơi $d_{\min}$ chỉ chiếm `1.4%–6.1%`. | Ngưỡng hysteresis thắng nghiêm ngặt `1.5%` ($\epsilon_{\text{sw}} = 0.015$) + mô hình chi phí làm lạnh chính xác ở bước ON khiến `M >= 1` tự động thua `M = 0` trong khí hậu nóng; đặt cổng kiểm soát hồi quy nóng $\le \max(10^{-8}, 0.001 \cdot \text{loss}_{\text{V13}})$. |
-| **5. Quá tải công suất bơm nước nóng khi nhiều AHU bật xung đồng thời** | Nếu 4–9 AHU cùng bật xung ở cùng 1 bước, lưu lượng nước $f_w$ tăng vọt làm $\Delta P \propto (\max f_w)^2$ tăng bậc hai. | Pillar 1 giới hạn công suất reheat xung ở `0.85 * Q_hyd_cap` kết hợp **Anti-Phase Multi-AHU Staggering** tách pha các AHU có dư địa an toàn, giữ tải boiler/bơm phẳng theo thời gian. |
-| **6. Lỗi đóng gói Kaggle (`python -I`, không có `ml_rl/`)** | Thiếu import cục bộ hoặc phụ thuộc đường dẫn tuyệt đối. | Đóng gói 1 file duy nhất không phụ thuộc `ml_rl/` hay SciPy/PyTorch; bắt buộc vượt qua kiểm thử cách ly `python -I` với mock `SmartBuildingsInferenceServer` (chuẩn Task 3.2/5/7). |
+- **Ngân sách phần cứng cứng:** `workers = 1`, `env.close() + gc.collect()` sau mỗi episode, kiểm tra RAM trống trước mỗi episode, **đo thực tế** `inference_ms_mean / p95 / max` (bắt buộc `mean <= 25 ms/step`) và `peak_rss_mib` (bắt buộc `<= 900 MiB`). Không sử dụng dự toán làm evidence.
