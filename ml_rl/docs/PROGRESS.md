@@ -209,3 +209,7 @@ Người dùng xác nhận năm điểm Public ngày 12/12/2026. **Physics V13 c
 
 - Bốn nghiệm đổi đủ 72 hành động can thiệp. Tổng cộng 4.032 bước simulator gồm prefix, 0 hành động lỗi và 0 fallback. Bốn lượt L-BFGS-B chạm giới hạn 24 vòng, dùng nghiệm cục bộ khả thi và chọn lại lịch ON/OFF của V13. Thời gian giải 2,12–21,09 giây mỗi cửa sổ, tổng thời gian phát lại kể cả giải 759,4 giây và RSS đỉnh 758,33 MiB.
 - Dừng Task 10 tại giai đoạn oracle theo ngưỡng 1%. Bốn cặp là chẩn đoán training, với bồn cuối kỳ trùng và sai lệch điểm lưới nhiệt lớn nhất 0,049 K. Kiểm thử lịch sử `48/48` và kiểm thử liên quan `19/19` đạt. [Checkpoint, C/E/G và công tơ thiết bị](../eval/evidence/task100_oracle_screen.json).
+
+## 19. Task 12 (Geometry-Aware Energy-Conserving Thermal Network)
+
+- Khóa V13 ở `916bd6c` làm đối chứng. Kiểm toán hai thay đổi độc lập gồm tích phân liên zone đồng thời A và nhiệt dung tường ngoài từ hình học B. So sánh dự báo open-loop 1, 6, 12 và 36 bước với cùng trạng thái đầu và cùng forcing trong từng lane. Thí nghiệm chỉ dùng Fairbanks 1, Phoenix 6 và Denver 7 trong `training_set`.
