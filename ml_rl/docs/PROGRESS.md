@@ -250,3 +250,7 @@ Người dùng xác nhận năm điểm Public ngày 12/12/2026. **Physics V13 c
 - Denver giảm loss `0,3478%` trong 36 bước. Tính cả chạy tiếp, loss giảm `0,10786%`. Thay đổi trung bình C/E/G trên 108 bước lần lượt là `−2,873e−7 / −1,986e−7 / −4,783e−8`. Nhánh A giữ thêm `0,14504 kWh` trong lưới nhiệt và thermal mass cuối kỳ. Sau phần phạt nhiệt cuối kỳ, loss Denver tăng `0,40797%`. Tỷ lệ tăng loss theo chẩn đoán này dùng giá cuối kỳ và làm lạnh làm hướng tải chính.
 - Loss thực đo trung bình trên bốn cặp là `0,0259282816 → 0,0259281482`, giảm `0,0005146%`. Sau phần phạt nhiệt cuối kỳ, loss tăng `0,0019465%`. Giữ V13 với Kaggle Public `0.00941`. Chưa chạy 720/1152, Fast Dev hoặc validation. [Evidence vòng kín](../eval/evidence/task151_hvac_inverse_short.json).
 - Audit mất `462,41 s`, tám nhánh vòng kín mất `991,24 s` tính chung prefix và continuation, RSS đỉnh `750,52 MiB`. Có `0` hành động lỗi và `0` fallback. Ở Phoenix, p95 thời gian policy trong cửa sổ tăng từ `74,92 ms` lên `239,49 ms` dù action khớp V13. Kiểm thử lịch sử `48/48`, kiểm thử liên quan `39/39`. Cả hai checkpoint giữ nguyên SHA khi chạy resume.
+
+## 23. Task 16 (Candidate-Independent Terminal Energy Valuation)
+
+- Đối chứng `02b5445`. Tái hiện bằng unit test việc một hàng ứng viên nhân bản làm đổi định giá các hàng V13 cũ. Bản thử thay nhiệt độ hồi gió trung bình chung bằng trung bình riêng từng hàng, với giả định lưu lượng thông gió cuối kỳ bằng nhau giữa các zone trong AHU. Đo ảnh hưởng trên cùng trạng thái V13 trước khi cân nhắc thay đổi điều khiển.
