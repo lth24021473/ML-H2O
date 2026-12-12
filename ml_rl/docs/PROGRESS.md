@@ -217,3 +217,7 @@ Người dùng xác nhận năm điểm Public ngày 12/12/2026. **Physics V13 c
 - Mở một vòng sàng lọc điều khiển ngắn cho B trên ba ca. Khôi phục đúng prefix bằng V13, chuyển trạng thái observer/RLS nhân quả tại mốc tách, rồi điều khiển bằng mô hình nhiệt dung tường từ hình học 36 bước. Trung bình loss giảm ít nhất 1% mới xem xét vòng dài. Giữ nguyên ngưỡng và logic tìm hành động của V13.
 - B đã hoàn tất ba cặp với branch khớp SHA-256, đổi hành động đầu tiên ở cả ba ca và có 0 hành động lỗi, 0 fallback. Loss giảm `0,02423%` tại Fairbanks, tăng `0,00303%` tại Phoenix và tăng `0,51346%` tại Denver. Loss trung bình `0,0475326615 → 0,0475239340`, giảm `0,01836%`. Comfort giảm trung bình `1,837e-5`, Energy tăng `5,074e-6` và Carbon tăng `4,568e-6`. [Evidence vòng kín](../eval/evidence/task122_wall_control.json).
 - Kiểm toán dự báo mất `340,5 s`, vòng điều khiển mất `704,4 s` tính cả prefix. RSS đỉnh toàn đợt `744,41 MiB`. Kiểm thử lịch sử `48/48` và kiểm thử liên quan `22/22` đạt. Dừng trước benchmark dài, Fast Dev và validation. Giữ mã nguồn V13 và toàn bộ registry phiên bản nộp.
+
+## 20. Task 13 (Multi-Timescale Physical Parameter Identification)
+
+- Khóa baseline V13 tại `620e8d5`. Kiểm toán riêng đồng bộ sample nhiệt trễ với lịch sử action, sai số forcing và độ nhận dạng tham số. So sánh A hằng số thời gian của slab với B nhận dạng nhiều chân trời có ràng buộc. Toàn bộ dữ liệu nhận dạng lấy từ lịch sử observation hợp lệ và sổ nhiệt do V13 tính nhân quả.
