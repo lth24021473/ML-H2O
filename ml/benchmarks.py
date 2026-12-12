@@ -19,11 +19,23 @@ SCENARIO_SHORT_MAP = {
     "building_train_8/atlanta_1": "atlanta_1",
     "building_train_1/fairbanks_1": "fairbanks_1",
     "building_train_8/fairbanks_8": "fairbanks_8",
+    "building_train_2/fairbanks_2": "fairbanks_2",
+    "building_train_8/phoenix_4": "phoenix_4",
+    "building_train_1/phoenix_5": "phoenix_5",
+    "building_train_2/phoenix_6": "phoenix_6",
+    "gen:building_0500/fairbanks_2": "b0500_fb2",
+    "gen:building_0501/phoenix_1": "b0501_phx1",
+    "gen:building_0502/denver_2": "b0502_den2",
+    "gen:building_0504/atlanta_2": "b0504_atl2",
+    "gen:building_0505/singapore_1": "b0505_sg1",
+    "gen:building_0506/fairbanks_5": "b0506_fb5",
 }
 
 SUITE_SCHEMAS: dict[str, dict] = {
     "7d": {
         "score_col": "Mean Score",
+        "vs_col": "vs v_8",
+        "baseline_version": "v_8",
         "scenarios": ["fairbanks_7", "phoenix_3", "denver_6", "atlanta_1", "fairbanks_1"],
         "columns": [
             "Version", "Mean Score", "vs v_8", "C", "E", "G",
@@ -33,6 +45,8 @@ SUITE_SCHEMAS: dict[str, dict] = {
     },
     "30d": {
         "score_col": "Mean Score",
+        "vs_col": "vs v_8",
+        "baseline_version": "v_8",
         "scenarios": ["fairbanks_7", "phoenix_3", "fairbanks_8", "denver_6"],
         "columns": [
             "Version", "Mean Score", "vs v_8", "C", "E", "G",
@@ -42,10 +56,45 @@ SUITE_SCHEMAS: dict[str, dict] = {
     },
     "ood1000": {
         "score_col": "Score",
+        "vs_col": "vs v_8",
+        "baseline_version": "v_8",
         "scenarios": [],
         "columns": [
             "Version", "Score", "vs v_8", "C", "E", "G",
             "ASHP", "ms/step", "Note",
+        ],
+    },
+    "heavy7d": {
+        "score_col": "Mean Score",
+        "vs_col": "vs v_11",
+        "baseline_version": "v_11",
+        "scenarios": ["fairbanks_1", "fairbanks_8", "fairbanks_2", "phoenix_4", "phoenix_5", "phoenix_6"],
+        "columns": [
+            "Version", "Mean Score", "vs v_11", "C", "E", "G",
+            "fairbanks_1", "fairbanks_8", "fairbanks_2", "phoenix_4", "phoenix_5", "phoenix_6",
+            "ms/step", "Note",
+        ],
+    },
+    "gen7d": {
+        "score_col": "Mean Score",
+        "vs_col": "vs v_11",
+        "baseline_version": "v_11",
+        "scenarios": ["b0500_fb2", "b0501_phx1", "b0502_den2", "b0504_atl2", "b0505_sg1", "b0506_fb5"],
+        "columns": [
+            "Version", "Mean Score", "vs v_11", "C", "E", "G",
+            "b0500_fb2", "b0501_phx1", "b0502_den2", "b0504_atl2", "b0505_sg1", "b0506_fb5",
+            "ms/step", "Note",
+        ],
+    },
+    "proxy30": {
+        "score_col": "Mean Score",
+        "vs_col": "vs v_11",
+        "baseline_version": "v_11",
+        "scenarios": ["Fairbanks", "Phoenix", "Denver", "Atlanta", "Singapore"],
+        "columns": [
+            "Version", "Mean Score", "vs v_11", "C", "E", "G",
+            "Fairbanks", "Phoenix", "Denver", "Atlanta", "Singapore",
+            "ms/step", "Note",
         ],
     },
 }
@@ -107,11 +156,12 @@ def load_benchmark_table(suite: str, md_path: Path = BENCHMARKS_MD) -> dict[str,
         if not ver:
             continue
         score = _parse_float(rec.get(schema["score_col"], ""))
+        vs_col = schema.get("vs_col", "vs v_8")
         entry: dict = {
             "version": ver,
             "mean": score,
             "score": score,
-            "pct_vs_base": _parse_float(rec.get("vs v_8", "")),
+            "pct_vs_base": _parse_float(rec.get(vs_col, "")),
             "C": _parse_float(rec.get("C", "")),
             "E": _parse_float(rec.get("E", "")),
             "G": _parse_float(rec.get("G", "")),
@@ -130,10 +180,12 @@ def load_benchmark_table(suite: str, md_path: Path = BENCHMARKS_MD) -> dict[str,
     return rows
 
 
-def _fmt_table(suite: str, rows: dict[str, dict], baseline_version: str) -> str:
+def _fmt_table(suite: str, rows: dict[str, dict], baseline_version: str | None = None) -> str:
     schema = SUITE_SCHEMAS[suite]
     cols = schema["columns"]
-    base_entry = rows.get(baseline_version) or (next(iter(rows.values())) if rows else None)
+    vs_col = schema.get("vs_col", "vs v_8")
+    base_ver = baseline_version or schema.get("baseline_version", "v_8")
+    base_entry = rows.get(base_ver) or (next(iter(rows.values())) if rows else None)
     base_score = None if base_entry is None else base_entry.get("mean")
 
     out_lines = [
@@ -153,7 +205,7 @@ def _fmt_table(suite: str, rows: dict[str, dict], baseline_version: str) -> str:
                 vals.append(f"`{ver}`")
             elif c == schema["score_col"]:
                 vals.append(f"{score:.6f}" if score is not None else "-")
-            elif c == "vs v_8":
+            elif c == vs_col:
                 vals.append(pct_str)
             elif c in ("C", "E", "G"):
                 v = r.get(c)
@@ -177,9 +229,11 @@ def upsert_benchmark_row(
     version: str,
     row: dict,
     md_path: Path = BENCHMARKS_MD,
-    baseline_version: str = "v_8",
+    baseline_version: str | None = None,
 ) -> None:
     """Insert or update `version` inside `docs/BENCHMARKS.md` table for `suite`."""
+    schema = SUITE_SCHEMAS[suite]
+    base_ver = baseline_version or schema.get("baseline_version", "v_8")
     rows = load_benchmark_table(suite, md_path=md_path)
     norm_row = dict(row)
     if norm_row.get("mean") is None and norm_row.get("score") is not None:
@@ -190,7 +244,7 @@ def upsert_benchmark_row(
 
     text = md_path.read_text(encoding="utf-8")
     head, _, tail = _extract_region(text, suite)
-    table_md = _fmt_table(suite, rows, baseline_version=baseline_version)
+    table_md = _fmt_table(suite, rows, baseline_version=base_ver)
     md_path.write_text(head + table_md + tail, encoding="utf-8")
 
 
@@ -200,15 +254,17 @@ def compare_against_md(
     mean_score: float,
     sc_scores: dict[str, float] | None = None,
     md_path: Path = BENCHMARKS_MD,
-    baseline_version: str = "v_8",
+    baseline_version: str | None = None,
 ) -> str:
     """Format a comparison report for `version` against cached final versions in `md_path`."""
     rows = load_benchmark_table(suite, md_path=md_path)
     if not rows:
         return f"[BENCHMARK] No cached rows found in {md_path} for suite={suite!r}."
 
+    schema = SUITE_SCHEMAS[suite]
+    base_ver = baseline_version or schema.get("baseline_version", "v_8")
     lines = [f"=== COMPARISON VS STORED {suite.upper()} BASELINES ({md_path.name}) ==="]
-    base_score = (rows.get(baseline_version) or {}).get("mean")
+    base_score = (rows.get(base_ver) or {}).get("mean")
     best_prev_ver, best_prev_score = min(
         ((k, v["mean"]) for k, v in rows.items() if v.get("mean") is not None and k != version),
         key=lambda kv: kv[1],
@@ -245,7 +301,7 @@ def compare_against_md(
 
 def _format_cli_summary(md_path: Path) -> str:
     parts: list[str] = []
-    for suite in ("7d", "30d", "ood1000"):
+    for suite in ("7d", "30d", "ood1000", "heavy7d", "gen7d", "proxy30"):
         rows = load_benchmark_table(suite, md_path=md_path)
         parts.append(f"[{suite}] ({len(rows)} versions)")
         for ver, r in rows.items():

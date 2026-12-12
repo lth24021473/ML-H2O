@@ -40,7 +40,7 @@ def fit_ridge_std(
 
 
 def physics_oat_baseline(X: np.ndarray, horizons: list[int]) -> np.ndarray:
-    """Exact physics/diurnal heuristic baseline from v_9._forecast_oat_seq."""
+    """Exact physics/diurnal heuristic baseline from TransferPolicy._forecast_oat_seq."""
     d15 = X[:, 0:1]
     slope = np.clip(d15 / 3.0, -3.0, 3.0)
     hs = np.asarray(horizons, dtype=np.float64)[None, :]

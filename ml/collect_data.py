@@ -172,7 +172,7 @@ def _run_trajectory(task: tuple[str, int, dict[str, float], str]) -> dict[str, o
     os.environ["MKL_NUM_THREADS"] = "1"
     if tune:
         tune_json = json.dumps(tune)
-        os.environ["V9_TUNE"] = tune_json
+        os.environ["V11_TUNE"] = tune_json
         os.environ["V8_TUNE"] = tune_json
         os.environ["V7_TUNE"] = tune_json
 
@@ -494,8 +494,8 @@ def build_trajectory_datasets(
 
 
 def parse_args() -> argparse.Namespace:
-    v9_default = ML_SUBMISSIONS_DIR / "v_9.py"
-    default_pol = v9_default if v9_default.exists() else DEFAULT_POLICY_PATH
+    v11_default = ML_SUBMISSIONS_DIR / "v_11.py"
+    default_pol = v11_default if v11_default.exists() else DEFAULT_POLICY_PATH
     parser = argparse.ArgumentParser(
         description="Collect offline ML datasets from weather CSVs and training scenarios."
     )

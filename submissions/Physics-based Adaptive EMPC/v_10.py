@@ -84,70 +84,6 @@ PRE_BOILER_WINDOW_MIN = 105.0
 PRE_MAX_WINDOW_MIN = 75.0
 PRE_POST_HORIZON_STEPS = 18
 
-_OAT_XP = np.array([0.0, 3.0, 6.0, 12.0, 24.0, 48.0, 72.0], dtype=np.float64)
-_ML_RAW_JSON = '{"oat":{"kind":"ridge","horizons":[3,6,12,24,48,72],"W":[[0.8945043665190185,-0.08380452295618919,0.011893536771595683,0.0014746205876738198,-0.0066073817250069215,-0.0010936296317508552,0.1111446827388783,-0.022116060088411226,0.015357590980954608,0.0011654861496724145,0.002407068282060051,-0.0005419513233801385,0.021206669318472607,-0.025479048838215147,-0.020392590378888315,5.1102715034794774e-05],[1.5998416709365646,-0.1970623061512914,0.030536322490208885,0.0052468802635138555,-0.019866642433542043,-0.002644630899032656,-0.11246961123623665,0.1386760139644189,0.03099423495669442,0.005594371984906322,0.007005994213793054,-0.0017942302142869469,0.06376229360076434,-0.07330972531864664,-0.05974491590365135,-0.0014679992767947536],[1.9424433132907675,-0.2821293174570478,0.0639559174185137,0.018087441470295198,-0.06065369582864379,-0.0069174028201056245,-0.13468945239838764,-0.03035773637996852,0.21253376892378226,0.029688695822629212,0.019502859519522107,-0.004043651749957166,0.19515457836810368,-0.2078418183918742,-0.17464344499418097,-0.018869791093582864],[1.7956245222360006,-0.2374216723307315,0.10229519889181894,0.044324399752654585,-0.1468540132108586,-0.015448808521201353,-0.08633591506203801,-0.0686232851116885,0.014874769582900684,0.2518798166972259,0.05024137802633752,0.0038588291931570063,0.5009159415284338,-0.4118962790446223,-0.3897836322675729,-0.14219835790667826],[1.794290753424199,-0.16128654242266366,0.12643120462537324,0.08156015238039892,-0.31079093888341364,-0.027374422724767356,-0.12217399584803824,-0.05798505275358343,-0.051676419317325674,0.006574818610413149,0.28871770940713526,0.0764173390102047,1.2020754673749574,-0.4930087207022222,-0.5163542140068773,-0.5835522529704321],[1.6634718703135851,-0.14513441654597825,0.15193720259901558,0.08915617595803502,-0.4601516177596887,-0.030473867592910178,-0.1715685164554336,-0.061557520412613906,-0.043613627877173246,-0.07583379331502013,0.022718976668961693,0.3903639951727716,1.8967307247161518,-0.05563602650622582,-0.12780762927868977,-0.8830467497138316]],"b":[0.003705804166857866,0.008996870674299391,0.023629753026221244,0.05284716697892876,0.09380538169989228,0.10517152636018627]},"residual":{"kind":"ridge","clip":0.35,"W":[-0.08848107417250227,-0.012345030163162829,-0.0008365622626268915,-0.010857408403814352,-0.011920279891915738,-0.011253526560728403,0.13345495863589685,-0.0022271243806934,-0.00903884679928462,0.004376325410453511,-0.21111546124198818,-0.002153652885614526,0.00299091389811195,0.20506306377927874],"b":0.014940254669724049},"value":{"kind":"mlp","clip_min":0.0,"x_mean":[0.3131437478739678,0.07924896841148753,-0.08431733106075104,0.2522163413348835,-0.24990193305926162,-0.4884833243233922,0.036405337808566265,0.008189330479837269,-0.24016891043526511,0.5700113378684807,0.07001133786848092,0.13333333333333333,0.3576569427952526,0.17899300987980604,0.03599669696295749,0.004050722887765198,0.0014813780859849449,6.714285714285714],"x_scale":[0.3361314133044156,0.5266803729880775,0.21220154921394793,0.4139617560270602,0.770107527588854,0.9674143568154047,0.17551201961203985,0.40180651705466774,0.9339238696372454,0.31727555806014823,0.20724696312933671,0.3399346342395323,0.11680736683094393,0.05837588358991684,0.016574903362608265,0.003255247238095747,0.0016860724019312474,1.8516401995451786],"W1":[[0.017339509149522113,0.07604265217872191,-0.000586111237017417,-0.002238951838664953,0.00516280291801607,-0.0035747451727521163,-0.0016884703091801963,-0.006205971423988707,-0.01982513402648618,0.009628376212201056,-0.02963543483977432,0.018359534747860732,-0.0017307088209440147,-0.0703661839191072,0.001801916283728537,-0.005990844689512477],[-0.0029763657914957404,0.09492474960159838,-0.00040638543058943313,-0.0019106407547344589,0.004585660429273611,-0.0031153515066772437,-0.0014291332728665492,-0.0055168697900832685,0.014758678117007392,0.03818705216831769,-0.021908932280254496,-0.008416346032273885,-0.0014662101537456448,-0.08544008503798528,0.0013859302339751104,-0.005255093665118659],[-0.013751005463182983,0.04233841272160993,-0.001880729453219146,-0.0023911571263536616,0.004369088713707486,-0.003387552593596938,-0.0022342482759544397,-0.005155353468654971,0.013447884076289308,-0.01790911491317762,-0.051487675452887044,-0.013612334543166233,-0.002158831664556135,-0.038653018294762635,0.0022919294850282934,-0.005190849079487775],[-0.09655567233389464,0.09396884557104294,-0.0007922652400188439,-0.0029845527230836985,0.006378153649237151,-0.004539019122377002,-0.0022231811920948486,-0.00798962659602617,0.06625633824468569,-0.02315348087425593,-0.13017838773934065,-0.08077804614687917,-0.0023016878247797364,-0.0799146224531054,0.0029960291353762895,-0.008018692386252347],[-0.144299816865299,0.11975121989478948,-0.000373255510531824,-0.002962670093435515,0.007104911352502394,-0.004758340967449157,-0.0020123708416066935,-0.009079151583164056,0.10802431103650084,0.0008906365634441959,-0.06744694189952084,-0.12641358907147116,-0.0021349956760836467,-0.10000231002836192,0.003436079621465409,-0.008953788772563368],[-0.2610230343160222,0.066671698907408,0.003013067388085766,0.008595710680777729,-0.016922372511388884,0.012215193249185505,0.006989471551952996,0.02130879249662248,0.24469007922525704,-0.13557373476138138,-0.15174017084498212,-0.2503235461447114,0.007139957235163822,-0.055918736024036575,-0.010729700175604196,0.021553321221011446],[-0.013308489237836483,0.011009120754448501,-0.0006340690160806078,-0.000894940141879817,0.0015016700583762688,-0.0011978947035248975,-0.0008460048043586034,-0.0017701320132963653,0.023155781979829086,-0.01148514255420836,-0.026342190439707716,-0.01839198670308357,-0.000833852542731288,-0.011769630923564301,0.0007052317500718724,-0.0017835377851562416],[-0.0811794917023652,0.0028976955507110298,0.0005463511844418347,0.002769920570715861,-0.005793339558078946,0.004066835225496257,0.0021378997503745337,0.007407228087634233,0.08162854187597739,-0.06642481438769822,-0.05158590658215926,-0.08194261742198482,0.002212911539223086,-0.002976809784707992,-0.0038575052242339498,0.007457842418666349],[-0.21005366556446012,0.05823903380489212,0.0030392384915039596,0.008203187635102286,-0.015580142828032266,0.011447124328907907,0.006796134282253335,0.019563243944575214,0.20622519652620339,-0.11250779973629699,-0.13805543929039688,-0.2061541302516318,0.006917552375317591,-0.05053722760900426,-0.010059834364123887,0.019920647763950965],[0.3180833095836078,0.0023220548182680974,-0.005545141821077575,-0.018176680160655396,0.03801750729886472,-0.026733705641591936,-0.014240938605257164,-0.04802084777896614,-0.2783751923970867,0.40231408933165574,0.12940883359477354,0.29678324806278933,-0.014646031194781433,-0.012762916525351246,0.024317642899137182,-0.048152693889363336],[0.02215647573603914,-0.04613976823518337,-0.00040420750214576357,-0.0024032557856870054,0.005173196900801991,-0.003584316750064499,-0.0017873975825460355,-0.006400535422766111,-0.02359849763814553,0.022363109594726177,0.007675429296615481,0.02249063064559079,-0.0018730822069228565,0.04052235784093306,0.0032121119008004153,-0.006281625631581196],[0.03818249925956376,-0.04781175657349537,-0.0011240416697812369,-0.003581781059989562,0.0073685966236480445,-0.005218092715774535,-0.0028387972837219185,-0.009140298011613188,-0.03867483185693307,0.03790537676471893,0.018720625819809485,0.038215590722534956,-0.0029140030271345716,0.04137437670070509,0.0047928334019735125,-0.009096529546978902],[0.09626791396963835,-0.04704556111445168,-0.0003872576926452838,-0.001004866911848604,0.0001162457367249012,-0.0006999400624688135,-0.0009814308473937456,-0.0005057899153304539,-0.062224302253687434,0.15207307450253316,-0.07638252972114154,0.08008759039006383,-0.0009982641764930164,0.03291603883383323,0.0028690620305708,-0.0013746130650705386],[0.15479410103142266,-0.04864211769237853,-0.0015956077669389136,-0.00473728108125019,0.00782164864618709,-0.006162614865305831,-0.0039134109329821915,-0.010215613442683945,-0.11315249691269569,0.22238025769595662,-0.05466360828867928,0.1345786372872613,-0.004012058611881633,0.03324379668239248,0.0076311650833689815,-0.01113249249199228],[0.007149054792226021,-0.0019160944182760175,-0.0017963632670245336,-0.003971166661811121,0.006699143682348127,-0.005330121648160282,-0.003640445950984116,-0.007975252704794709,0.025813336911226097,0.14607659992222818,-0.027152766232964542,-0.005976777955078688,-0.0036071378986420634,0.0005842021301144953,0.00471116203531094,-0.0082500105333167],[-0.046498380547677694,0.04801004365047859,-0.0020276060401987917,-0.004590862097178427,0.008065403306199578,-0.006186184541537041,-0.003930490659653717,-0.010074990236487042,0.05067217368081898,0.13766765969876701,-0.0542298343190287,-0.04768179386133106,-0.003968989803766078,-0.047213492918409865,0.006128739009336578,-0.01049238680913918],[0.03495293838571343,-0.10423839077572673,0.0035699565420627727,0.010098764542360273,-0.022484855944869948,0.015306743276448037,0.007877707072655424,0.027822274457881078,-0.02030205848822032,-0.14687441499725312,-0.05126040444515043,0.028048200120876134,0.008093395349320565,0.09015338406401306,-0.01053606362086516,0.02696775848475694],[-0.13527583728009604,0.04799525295502518,0.001042409234030212,0.003165058797614695,-0.00491141761673544,0.003978552698322507,0.0026349546562324496,0.006536677744204754,0.09476641610369316,-0.18230652066686934,0.0698587280260628,-0.11614517216316679,0.0027051196706381333,-0.032508819840910336,-0.005541163707015886,0.007304444933185434]],"b1":[-2.402177938302682,-0.15560617871694374,-1.8907035718391318,-1.1841465576192358,0.6870621732665003,-0.9197839929768289,-1.3328870090177847,-0.4903178899951746,1.9779752160551987,-1.191745886246074,-0.735262201825296,-2.186228792694743,-1.3176088479907804,0.21567145216888572,0.2866519295407007,-0.4243094432994869],"W2":[0.6196298079962321,0.23646829920972387,-0.08922831049637492,-0.08324838831693443,0.08462340578355715,-0.08122667914512637,-0.08373672860729393,-0.08771231866531345,-0.5286208386170375,0.5971267951935763,0.29740980149960355,0.5701103804671139,-0.08388243565253092,-0.1904778200225235,0.04153336192819966,-0.0837647151384341],"b2":1.9487617602186806}}'
-
-
-def _prep_ml_models(raw: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    prepped: dict[str, dict[str, Any]] = {}
-    for name, m in raw.items():
-        d: dict[str, Any] = {"kind": m.get("kind", "none")}
-        if "horizons" in m:
-            d["horizons"] = np.asarray(m["horizons"], dtype=np.float64)
-        if d["kind"] == "ridge":
-            d["W"] = np.asarray(m["W"], dtype=np.float64)
-            d["b"] = np.asarray(m["b"], dtype=np.float64)
-        elif d["kind"] == "mlp":
-            d["x_mean"] = np.asarray(m["x_mean"], dtype=np.float64)
-            d["x_scale"] = np.maximum(np.asarray(m["x_scale"], dtype=np.float64), 1e-12)
-            d["W1"] = np.asarray(m["W1"], dtype=np.float64)
-            d["b1"] = np.asarray(m["b1"], dtype=np.float64)
-            d["W2"] = np.asarray(m["W2"], dtype=np.float64)
-            d["b2"] = np.asarray(m["b2"], dtype=np.float64)
-        else:
-            d["out_dim"] = int(m.get("out_dim", len(m.get("horizons", [])) or 1))
-        prepped[name] = d
-    return prepped
-
-
-_ML_MODELS = _prep_ml_models(json.loads(_ML_RAW_JSON))
-
-
-def _ml_predict(
-    X: np.ndarray,
-    model: dict[str, Any],
-    clip_min: float | None = None,
-    clip_max: float | None = None,
-) -> np.ndarray:
-    """Evaluate exported Ridge, tanh-MLP, or none model in pure NumPy."""
-    arr = np.asarray(X, dtype=np.float64)
-    is_1d = arr.ndim == 1
-    X2 = arr[None, :] if is_1d else arr
-    kind = model.get("kind", "none")
-    if kind == "none":
-        out_dim = int(model.get("out_dim", 1))
-        out = np.zeros(X2.shape[0], dtype=np.float64) if out_dim == 1 else np.zeros((X2.shape[0], out_dim), dtype=np.float64)
-    elif kind == "ridge":
-        W = model["W"]
-        b = model["b"]
-        out = (X2 @ W + float(b)) if W.ndim == 1 else (X2 @ W.T + b[None, :])
-    elif kind == "mlp":
-        Xs = (X2 - model["x_mean"][None, :]) / model["x_scale"][None, :]
-        h = np.tanh(Xs @ model["W1"] + model["b1"][None, :])
-        W2 = model["W2"]
-        b2 = model["b2"]
-        out = (h @ W2 + float(b2)) if W2.ndim == 1 else (h @ W2 + b2[None, :])
-    else:
-        raise ValueError(f"Unsupported model kind: {kind!r}")
-    if clip_min is not None or clip_max is not None:
-        out = np.clip(
-            out,
-            -np.inf if clip_min is None else float(clip_min),
-            np.inf if clip_max is None else float(clip_max),
-        )
-    return out[0] if is_1d else out
-
-
 ASHP_MAX_CAPACITY_W = 180000.0
 
 _TUNE_DEFAULTS = {
@@ -155,12 +91,7 @@ _TUNE_DEFAULTS = {
     "hol_steps": 4,         # Workday 0-occupant fallback steps before holiday shutdown
     "margin_min": 0.015,    # Minimum Newsvendor comfort safety buffer (K)
     "margin_max": 0.28,     # Maximum Newsvendor comfort safety buffer (K)
-    "err_floor": 0.02,     # Calibrated 1-step error floor (K)
-    "use_ml_oat": 1,        # Offline-trained Ridge multi-horizon OAT forecaster
-    "use_ml_res": 1,        # Offline-trained per-zone thermal residual model
-    "use_ml_val": 1,        # Offline-trained per-AHU terminal value function V_theta
-    "res_alpha": 1.0,       # Trust weight on bounded thermal residual
-    "val_alpha": 0.25,      # Trust weight on deconfounded slab terminal value
+    "err_floor": 0.02,      # Calibrated 1-step error floor (K)
     "fast_bias": 1,         # Gated dual-timescale disturbance observer on sustained same-sign error
     "tight_goal": 1,        # Adaptive t_goal offset proportional to err_ema
     "no_mfloor": 1,         # Drop redundant cold-day m_floor override
@@ -173,19 +104,138 @@ _TUNE_DEFAULTS = {
     "ctrl_v9": 1,           # Exact EOD rem_occ_steps & post-19:00 tail fix
     "use_tank_drain": 1,    # All-climate EOD boiler tank drain
     "ood_v9": 1,            # Step-1 instant ASHP detection + holiday comfort_soon guard & Bayesian posterior
-    "use_fine_p": 0,        # Extra static-pressure grid points
-    "use_shoulder_opt": 0,  # Extra shoulder anti-fight T_sup grid points
+    "use_shoulder_opt": 0,  # Internal flag toggled dynamically by use_l4_shoulder
+    # --- Tier 1: Proven Pure-Physics Foundation Upgrades ---
+    "use_l2_bias": 1,       # Preserve negative q_bias overnight + cold-miss rejection
+    "use_l4_shoulder": 1,   # Mixed-mode shoulder neutral-supply candidate
+    "exact_geom": 1,        # Cardinal 4-connected wall-face geometry + calibrated U_ext
+    "exact_geom_uext_k": 0.95,  # W/(m^2 K) prior multiplier under exact_geom
+    "fix_occ_decode": 1,    # Exact NUM_OCCUPANTS linear un-scaling
+    "obs_3r3c": 1,          # Coupled implicit 3R3C (T_air, T_mass, T_ext) physics + observer
+    "fast_holiday_bayes": 1, # Fast Bayesian zero-occupancy holiday probability + shutdown
+    "pre_tau_gate": 1,      # Bottleneck-gated tau_z morning preheat (oat_k >= 263 K)
+    # --- Tier 2: Deep Physics Energy Upgrades (toggleable for ablation) ---
+    "shared_mat_id": 0,     # Precision-weighted building-wide material multiplier pooling
+    "partload_duty": 0,     # Burst-and-coast deadband candidates under part-load COMFORT
+    "tight_temper": 0,      # Tight VAV non-heating tempering margin
+    "staggered_preheat": 0, # Backwards-compat combined pre_tau_gate + tight_temper
+    "plant_coopt": 0,       # Boiler multi-step pump-vs-loss + 1-outlier pump relief + ASHP cap
+    "tou_precool": 0,       # Active TOU + carbon-aware chiller night pre-cooling in hot climates
+    # --- Tier 3: Horizon-to-Close Pure-Physics DP Macro-Planner ---
+    "htc_plan": 0,          # 15-min macro-step DP slab-target planner to next 19:00
+    # --- v9_plus Pure-Physics Orthogonal Pillars (0 ML, 0 RL) ---
+    "pgrid_v9": 1,          # Dense low-P critical-zone static pressure reset
+    "temper_v9": 0,         # _err_neg_ema-scaled non-heating tempering margin
+    "thaw_ramp_v9": 0,      # Adaptive urgency ramp on thaw_v9 low_p_cap (250->900 Pa)
+    "fw_tret_pre_v9": 0,    # Flow-weighted return temp in pre-morning rollout
+    "sym_bank_v9": 0,       # Smooth cold_str blend + gentle symmetric slab-drain terminal value
+    "uext_id_v9": 1,        # 1D isothermal free-drift WLS u_ext ID at step 12
+    "newsvendor_v9": 0,     # Horizon-amortized g_eff_term + L2 miss guard + neg_ema pre_margin
+    "dynamic_vav_cap_v9": 1, # Metadata-aware VAV max flow detection (fallback 2.0)
+    # --- v10_plus Pure-Physics Structural Pillars (0 ML, 0 RL) ---
+    "scale_geom_v10": 0,     # Area-proportional upper caps + dynamic shoulder P_max
+    "doorway_graph_v10": 0,  # Open doorway conductance graph (floor_plan vs zone_map)
+    "qint_exact_v10": 0,     # Exact 05:55 2W/m2 + decoded 70W/occ + 06:00 step-jump
+    "preheat_lowp_v10": 0,   # Unoccupied preheat soft-guide + urgency-gated low-P cap
+    "vent_p_reset_v10": 0,   # Vent-consistent damper-floor loss + low-P rollout & trim
+    "boiler_arr_v10": 0,     # Exact 05:55 Tw target + decoupled boiler prewarm
+    "burst_coast_v10": 0,    # Lookahead all-violator part-load burst-and-coast at 200Pa
+    "tou_tank_v10": 0,       # 6.1% TOU gas denominator arbitrage for boiler tank
+    "global_pump_v10": 0,    # Cross-AHU pump horizon & peak-outlier coordination
+    "holiday_hedge_v10": 0,  # Step-1 low-cost holiday hedge (m_trials==1)
+    "night_id_v10": 0,       # Orthogonal 6-9h overnight (u_ext, c_mass) 2D ID
+    "shoulder_p_uncap_v10": 0, # Preserve high-P cooling relief in shoulder mixed mode
+    "pwm_duty_v10": 0,       # Exact 3R3C sensitivity K=1..3 deadband burst-and-coast
+    "preheat_edge_v10": 0,   # AHU flow-sharing tau + 05:55 edge + coil vent target
+    "hol_fast_v10": 0,       # Fast Bayesian 0.72 holiday shutdown + step-1 arrival hedge
+    "coil_tau_preheat_v10": 0, # Coil-bottlenecked recovery tau preheat + per-AHU gating
+    "shoulder_cold_uncap_v10": 0, # Uncap shoulder P only when cold/below lo_sh
+    "heat_pcap_v10": 0,      # Dynamic winter heating static-pressure cap (Oracle L2)
 }
 try:
-    _TUNE = {**_TUNE_DEFAULTS, **json.loads(os.environ.get("V9_TUNE", "{}"))}
+    _TUNE = dict(_TUNE_DEFAULTS)
+    for _env_k in ("V10_PLUS_TUNE", "V10_TUNE"):
+        _raw_v = os.environ.get(_env_k, "").strip()
+        if _raw_v:
+            _TUNE.update(json.loads(_raw_v))
 except Exception:
     _TUNE = dict(_TUNE_DEFAULTS)
 
 
-class TransferPolicy:
-    """Offline ML + Dual-Timescale 2R2C + Deep-Freeze Thaw Economic MPC (v9)."""
+def _label_4connected_np(mask: np.ndarray) -> tuple[np.ndarray, int]:
+    """Pure-NumPy 4-connected component labeling fallback when SciPy is unavailable."""
+    h, w = mask.shape
+    labels = np.zeros((h, w), dtype=np.int32)
+    parent = [0]
+    next_id = 1
+    for r in range(h):
+        row = mask[r]
+        c = 0
+        while c < w:
+            if not row[c]:
+                c += 1
+                continue
+            c0 = c
+            while c < w and row[c]:
+                c += 1
+            up_labels = set()
+            if r > 0:
+                up_slice = labels[r - 1, c0:c]
+                for v in np.unique(up_slice):
+                    if v > 0:
+                        up_labels.add(int(v))
+            if not up_labels:
+                lbl = next_id
+                parent.append(lbl)
+                next_id += 1
+            else:
+                roots = []
+                for v in up_labels:
+                    while parent[v] != v:
+                        parent[v] = parent[parent[v]]
+                        v = parent[v]
+                    roots.append(v)
+                lbl = min(roots)
+                for rt in roots:
+                    parent[rt] = lbl
+            labels[r, c0:c] = lbl
+    if next_id == 1:
+        return labels, 0
+    remap = np.zeros(next_id, dtype=np.int32)
+    final_id = 0
+    root_to_final: dict[int, int] = {}
+    for i in range(1, next_id):
+        v = i
+        while parent[v] != v:
+            parent[v] = parent[parent[v]]
+            v = parent[v]
+        if v not in root_to_final:
+            final_id += 1
+            root_to_final[v] = final_id
+        remap[i] = root_to_final[v]
+    return remap[labels], final_id
 
-    name = "v_9"
+
+def _weighted_median(vals: np.ndarray, weights: np.ndarray) -> float:
+    """Weighted median of 1D arrays (falls back to unweighted median on degenerate weights)."""
+    v = np.asarray(vals, dtype=np.float64)
+    w = np.maximum(0.0, np.asarray(weights, dtype=np.float64))
+    if len(v) == 0:
+        return 1.0
+    w_sum = float(np.sum(w))
+    if w_sum <= 1e-12:
+        return float(np.median(v))
+    order = np.argsort(v, kind="mergesort")
+    v_s = v[order]
+    cdf = np.cumsum(w[order]) / w_sum
+    idx = int(np.searchsorted(cdf, 0.5, side="left"))
+    return float(v_s[min(idx, len(v_s) - 1)])
+
+
+class TransferPolicy:
+    """100% Pure-Physics Multi-Zone Graph 3R3C + Structural EMPC (v10_plus)."""
+
+    name = "v_10_plus"
 
     def __init__(
         self,
@@ -247,9 +297,8 @@ class TransferPolicy:
         self.prev_oat = 293.0
         self.d_oat_ema = 0.0
         self.prev_water_temp = 340.0
-        self.oat_hist_24h: deque[float] = deque(maxlen=289)
+        self.oat_hist_24h: deque[float] = deque(maxlen=288)
         self.reheat_avg_w = 0.0
-        self._hour_f = 6.0
 
         # Scale-invariant occupancy tracking
         self.min_occ_obs = float("inf")
@@ -261,6 +310,7 @@ class TransferPolicy:
         self.last_day_idx = -1
         self.occ_per_zone_est = 1.5
         self.est_total_occ = max(10, int(round(1.5 * self.num_zones)))
+        self.observed_peak_occ = 0
 
         # 2-step causal history for 1-step zone sensor lag compensation:
         # obs_s measures T_air(end of step s-2), while hws/oat are at step s.
@@ -269,6 +319,13 @@ class TransferPolicy:
         self.prev_ahu_on = np.zeros(self.num_ahus, dtype=np.int32)
         self.prev_ahu_t_ret = np.full(self.num_ahus, 294.0, dtype=np.float64)
         self.prev_zone_f_act = np.zeros(self.num_zones, dtype=np.float64)
+        self._err_neg_ema = np.full(self.num_zones, 0.05, dtype=np.float64)
+        self._cold_miss_streak = np.zeros(self.num_zones, dtype=np.int32)
+        self._htc_cache: dict[str, Any] = {}
+        self.occ_per_zone_exact = 0.0
+        self._night_fd_ta: list[np.ndarray] = []
+        self._night_fd_oat: list[float] = []
+        self._night_id_last_day = -1
 
     @staticmethod
     def _numeric_suffix(name: str) -> int:
@@ -400,7 +457,7 @@ class TransferPolicy:
         grid = self.metadata.get("zone_map")
         if grid is None:
             grid = self.metadata.get("floor_plan")
-        if grid is None or _scipy_ndimage is None or self.num_zones == 0:
+        if grid is None or (_scipy_ndimage is None and not int(_TUNE["exact_geom"])) or self.num_zones == 0:
             return areas, ext_wall_areas, np.zeros(self.num_zones, dtype=np.float64), adj_wall_area
 
         try:
@@ -410,20 +467,41 @@ class TransferPolicy:
 
             interior = arr == 0
             exterior = arr == 2
-            labeled, n_comp = _scipy_ndimage.label(interior)
+            use_exact = bool(int(_TUNE["exact_geom"]))
+            if _scipy_ndimage is not None:
+                labeled, n_comp = _scipy_ndimage.label(interior)
+            elif use_exact:
+                labeled, n_comp = _label_4connected_np(interior)
+            else:
+                return areas, ext_wall_areas, np.zeros(self.num_zones, dtype=np.float64), adj_wall_area
             if n_comp <= 0:
                 return areas, ext_wall_areas, np.zeros(self.num_zones, dtype=np.float64), adj_wall_area
 
-            ext_border = _scipy_ndimage.binary_dilation(exterior, iterations=2) & interior
-            ext_outer = _scipy_ndimage.binary_dilation(exterior, iterations=3) & interior
             cv_size_m = 0.2
             cv_area_m2 = cv_size_m * cv_size_m
             wall_height_m = 3.0
             edge_wall_m2 = cv_size_m * wall_height_m
 
             comp_sizes = np.bincount(labeled.ravel())
-            comp_ext_b = np.bincount(labeled[ext_border].ravel(), minlength=n_comp + 1)
-            comp_ext_o = np.bincount(labeled[ext_outer].ravel(), minlength=n_comp + 1)
+            if use_exact:
+                h_g, w_g = arr.shape
+                pad_arr = np.pad(arr, 3, mode="constant", constant_values=2)
+                comp_ext_faces = np.zeros(n_comp + 1, dtype=np.float64)
+                for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                    n1 = pad_arr[3 + dr : h_g + 3 + dr, 3 + dc : w_g + 3 + dc]
+                    n2 = pad_arr[3 + 2 * dr : h_g + 3 + 2 * dr, 3 + 2 * dc : w_g + 3 + 2 * dc]
+                    n3 = pad_arr[3 + 3 * dr : h_g + 3 + 3 * dr, 3 + 3 * dc : w_g + 3 + 3 * dc]
+                    f0 = interior & (n1 == 2)
+                    f1 = interior & (n1 == 1) & (n2 == 2)
+                    f2 = interior & (n1 == 1) & (n2 == 1) & (n3 == 2)
+                    exposed = f0 | f1 | f2
+                    if np.any(exposed):
+                        comp_ext_faces += np.bincount(labeled[exposed].ravel(), minlength=n_comp + 1)
+            else:
+                ext_border = _scipy_ndimage.binary_dilation(exterior, iterations=2) & interior
+                ext_outer = _scipy_ndimage.binary_dilation(exterior, iterations=3) & interior
+                comp_ext_b = np.bincount(labeled[ext_border].ravel(), minlength=n_comp + 1)
+                comp_ext_o = np.bincount(labeled[ext_outer].ravel(), minlength=n_comp + 1)
 
             comp_to_z = np.full(n_comp + 1, -1, dtype=np.int32)
             for i, z in enumerate(self.zones):
@@ -431,9 +509,12 @@ class TransferPolicy:
                 if 1 <= rnum <= n_comp and comp_sizes[rnum] > 0:
                     comp_to_z[rnum] = i
                     areas[i] = max(18.0, float(comp_sizes[rnum]) * cv_area_m2)
-                    ext_px = 0.65 * float(comp_ext_b[rnum]) + 0.35 * float(comp_ext_o[rnum])
-                    ext_len_m = ext_px * cv_size_m * 0.45
-                    ext_wall_areas[i] = max(0.0, ext_len_m * wall_height_m)
+                    if use_exact:
+                        ext_wall_areas[i] = max(0.0, float(comp_ext_faces[rnum]) * edge_wall_m2)
+                    else:
+                        ext_px = 0.65 * float(comp_ext_b[rnum]) + 0.35 * float(comp_ext_o[rnum])
+                        ext_len_m = ext_px * cv_size_m * 0.45
+                        ext_wall_areas[i] = max(0.0, ext_len_m * wall_height_m)
 
             wall = arr == 1
             for shift_fn in (
@@ -453,6 +534,30 @@ class TransferPolicy:
                         np.add.at(adj_wall_area, (zb[ok], za[ok]), edge_wall_m2)
 
             np.fill_diagonal(adj_wall_area, 0.0)
+            if int(_TUNE["doorway_graph_v10"]):
+                fp_raw = self.metadata.get("floor_plan")
+                zm_raw = self.metadata.get("zone_map")
+                if fp_raw is not None and zm_raw is not None:
+                    fp_arr = np.asarray(fp_raw)
+                    if fp_arr.shape == arr.shape:
+                        door_mask = wall & (fp_arr == 0)
+                        if np.any(door_mask):
+                            adj_door = np.zeros((self.num_zones, self.num_zones), dtype=np.float64)
+                            for shift_fn in (
+                                lambda: (labeled[:, :-2], labeled[:, 2:], door_mask[:, 1:-1]),
+                                lambda: (labeled[:-2, :], labeled[2:, :], door_mask[1:-1, :]),
+                            ):
+                                ca, cb, mid = shift_fn()
+                                valid = mid & (ca > 0) & (cb > 0) & (ca != cb)
+                                if np.any(valid):
+                                    za = comp_to_z[ca[valid]]
+                                    zb = comp_to_z[cb[valid]]
+                                    ok = (za >= 0) & (zb >= 0) & (za != zb)
+                                    if np.any(ok):
+                                        np.add.at(adj_door, (za[ok], zb[ok]), edge_wall_m2)
+                                        np.add.at(adj_door, (zb[ok], za[ok]), edge_wall_m2)
+                            np.fill_diagonal(adj_door, 0.0)
+                            self.adj_door_area = adj_door
         except Exception:
             pass
 
@@ -466,11 +571,14 @@ class TransferPolicy:
             return
         u_pair = 0.5 * (self.u_int[:, None] + self.u_int[None, :])
         self.adj_g = u_pair * self.adj_wall_area
+        if int(_TUNE["doorway_graph_v10"]) and hasattr(self, "adj_door_area") and self.adj_door_area is not None:
+            self.adj_g = self.adj_g + 4.5 * self.adj_door_area
         np.fill_diagonal(self.adj_g, 0.0)
         self.adj_g_sum = np.sum(self.adj_g, axis=1)
 
     def _init_thermal_model_and_observer(self) -> None:
         """Initialize coupled multi-zone 2R2C priors, RLS matrices, and Kalman state."""
+        self.adj_door_area: np.ndarray | None = None
         (
             self.zone_area,
             self.zone_ext_area,
@@ -478,21 +586,40 @@ class TransferPolicy:
             self.adj_wall_area,
         ) = self._extract_geometry_priors()
 
-        self.c_air = np.clip(self.zone_area * 5.5e3, 8.0e4, 2.5e6)
-        self.c_air_min = np.clip(self.zone_area * 3.0e3, 4.5e4, 1.2e6)
-        self.c_air_max = np.clip(self.zone_area * 1.8e4, 3.0e5, 6.0e6)
+        if int(_TUNE["scale_geom_v10"]):
+            self.c_air = np.maximum(8.0e4, self.zone_area * 5.5e3)
+            self.c_air_min = np.maximum(4.5e4, self.zone_area * 3.0e3)
+            self.c_air_max = np.maximum(3.0e5, self.zone_area * 1.8e4)
 
-        self.c_mass = np.clip(self.zone_area * 6.5e4, 9.0e5, 2.2e7)
-        self.c_mass_min = np.clip(self.zone_area * 2.5e4, 4.0e5, 8.0e6)
-        self.c_mass_max = np.clip(self.zone_area * 2.4e5, 3.5e6, 6.5e7)
+            self.c_mass = np.maximum(9.0e5, self.zone_area * 6.5e4)
+            self.c_mass_min = np.maximum(4.0e5, self.zone_area * 2.5e4)
+            self.c_mass_max = np.maximum(3.5e6, self.zone_area * 2.4e5)
 
-        self.g_am = np.clip(self.zone_area * 11.0 + self.zone_int_wall_area * 2.5, 180.0, 6500.0)
-        self.g_am_min = np.clip(self.zone_area * 4.0, 60.0, 2000.0)
-        self.g_am_max = np.clip(self.zone_area * 30.0, 400.0, 15000.0)
+            self.g_am = np.maximum(180.0, self.zone_area * 11.0 + self.zone_int_wall_area * 2.5)
+            self.g_am_min = np.maximum(60.0, self.zone_area * 4.0)
+            self.g_am_max = np.maximum(400.0, self.zone_area * 30.0)
 
-        self.u_ext = np.clip(self.zone_ext_area * 1.45, 0.5, 600.0)
-        self.u_ext_min = np.maximum(0.2, self.zone_ext_area * 0.30)
-        self.u_ext_max = np.maximum(40.0, self.zone_ext_area * 10.0 + 25.0)
+            uext_k = float(_TUNE["exact_geom_uext_k"]) if int(_TUNE["exact_geom"]) else 1.45
+            self.u_ext = np.maximum(0.5, self.zone_ext_area * uext_k)
+            self.u_ext_min = np.maximum(0.2, self.zone_ext_area * 0.30)
+            self.u_ext_max = np.maximum(40.0, self.zone_ext_area * 10.0 + 25.0)
+        else:
+            self.c_air = np.clip(self.zone_area * 5.5e3, 8.0e4, 2.5e6)
+            self.c_air_min = np.clip(self.zone_area * 3.0e3, 4.5e4, 1.2e6)
+            self.c_air_max = np.clip(self.zone_area * 1.8e4, 3.0e5, 6.0e6)
+
+            self.c_mass = np.clip(self.zone_area * 6.5e4, 9.0e5, 2.2e7)
+            self.c_mass_min = np.clip(self.zone_area * 2.5e4, 4.0e5, 8.0e6)
+            self.c_mass_max = np.clip(self.zone_area * 2.4e5, 3.5e6, 6.5e7)
+
+            self.g_am = np.clip(self.zone_area * 11.0 + self.zone_int_wall_area * 2.5, 180.0, 6500.0)
+            self.g_am_min = np.clip(self.zone_area * 4.0, 60.0, 2000.0)
+            self.g_am_max = np.clip(self.zone_area * 30.0, 400.0, 15000.0)
+
+            uext_k = float(_TUNE["exact_geom_uext_k"]) if int(_TUNE["exact_geom"]) else 1.45
+            self.u_ext = np.clip(self.zone_ext_area * uext_k, 0.5, 600.0)
+            self.u_ext_min = np.maximum(0.2, self.zone_ext_area * 0.30)
+            self.u_ext_max = np.maximum(40.0, self.zone_ext_area * 10.0 + 25.0)
 
         self.u_int = np.full(self.num_zones, 0.45, dtype=np.float64)
         self.u_int_min = np.full(self.num_zones, 0.05, dtype=np.float64)
@@ -505,14 +632,13 @@ class TransferPolicy:
             ctrl["adj_sub"] = self.adj_g[np.ix_(zi, zi)].copy() if len(zi) > 0 else np.zeros((0, 0))
 
         self.q_bias = np.zeros(self.num_zones, dtype=np.float64)
-        self.q_bias_limit = np.clip(self.zone_area * 12.0, 200.0, 1200.0)
+        if int(_TUNE["scale_geom_v10"]):
+            self.q_bias_limit = np.clip(self.zone_area * 12.0, 200.0, 6000.0)
+        else:
+            self.q_bias_limit = np.clip(self.zone_area * 12.0, 200.0, 1200.0)
         self._consec_active = np.zeros(self.num_zones, dtype=np.int32)
         self._prev_innov = np.zeros(self.num_zones, dtype=np.float64)
         self.te_est = np.full(self.num_zones, 294.0, dtype=np.float64)
-        self.prev_ta_res = np.full(self.num_zones, 294.0, dtype=np.float64)
-        self.off_steps_ahu = np.zeros(self.num_ahus, dtype=np.float64)
-        self._ext_ratio = np.clip(self.zone_ext_area / np.maximum(self.zone_area, 1.0), 0.0, 2.0)
-        self._int_ratio = np.clip(self.zone_int_wall_area / np.maximum(self.zone_area, 1.0), 0.0, 4.0)
 
         self.rls_theta0 = np.column_stack(
             [self.c_air / 1.0e5, self.g_am / 1.0e2, self.u_ext / 10.0, self.u_int]
@@ -523,6 +649,9 @@ class TransferPolicy:
         self.rls_theta_max = np.column_stack(
             [self.c_air_max / 1.0e5, self.g_am_max / 1.0e2, self.u_ext_max / 10.0, self.u_int_max]
         )
+        self._rls_theta_geom = self.rls_theta0.copy()
+        self._rls_updates_z = np.zeros(self.num_zones, dtype=np.int32)
+        self._shared_mat_mult = np.ones(3, dtype=np.float64)
         self.rls_theta = self.rls_theta0.copy()
         p0_diag = np.maximum(1e-2, (0.5 * self.rls_theta0) ** 2)
         self.rls_P0 = np.zeros((self.num_zones, 4, 4), dtype=np.float64)
@@ -532,6 +661,7 @@ class TransferPolicy:
 
         self.x_lag_air = np.full(self.num_zones, 294.0, dtype=np.float64)
         self.x_lag_mass = np.full(self.num_zones, 294.0, dtype=np.float64)
+        self.x_lag_ext = np.full(self.num_zones, 294.0, dtype=np.float64)
         self.t_air_est = np.full(self.num_zones, 294.0, dtype=np.float64)
         self.t_mass_est = np.full(self.num_zones, 294.0, dtype=np.float64)
 
@@ -544,6 +674,212 @@ class TransferPolicy:
 
         self.err_ema = np.full(self.num_zones, 0.14, dtype=np.float64)
         self._k_ahus = max(1, self.num_ahus)
+        self._fd_ta: list[np.ndarray] = []
+        self._fd_oat: list[float] = []
+        self._fd_done = False
+        self._fd_aborted = False
+        self._vav_max_flow = self._detect_vav_max_flow() if int(_TUNE["dynamic_vav_cap_v9"]) else VAV_MAX_FLOW
+
+    def _run_uext_free_drift_id(self) -> None:
+        """Closed-form 1D isothermal free-drift WLS identification of building u_ext multiplier."""
+        t_len = len(self._fd_ta)
+        if t_len < 6 or self.num_zones == 0:
+            return
+        ta_obs = np.asarray(self._fd_ta, dtype=np.float64)  # (T, V)
+        oat_arr = np.asarray(self._fd_oat, dtype=np.float64)  # (T,)
+        has_ext = self.zone_ext_area > 0.1
+        if int(np.sum(has_ext)) < 2:
+            return
+        start_idx = 1 if t_len >= 3 else 0
+        ta0 = ta_obs[start_idx]
+        if float(np.mean(np.abs(ta0[has_ext] - oat_arr[0]))) < 3.0:
+            return
+        if float(np.max(np.abs(ta_obs[-1, has_ext] - ta0[has_ext]))) < 0.08:
+            return
+
+        mu_g = np.concatenate([np.geomspace(0.75, 1.85, 19), [1.0]])
+        g_cnt = len(mu_g)
+        v_cnt = self.num_zones
+
+        u_ext_g = np.clip(self.u_ext[None, :] * mu_g[:, None], self.u_ext_min[None, :], self.u_ext_max[None, :])
+        ca_dt = (self.c_air / DT_SEC)[None, :]
+        cm_dt = (self.c_mass / DT_SEC)[None, :]
+        g_am = self.g_am[None, :]
+        denom_m = cm_dt + g_am
+        g_m_eff = (cm_dt * g_am) / denom_m
+        gamma_m = g_am / denom_m
+
+        c_ext_g = np.maximum(1.0, self.zone_ext_area * 1.65e5)[None, :]
+        ce_dt = c_ext_g / DT_SEC
+        g_ae = 2.0 * u_ext_g
+        g_eo = 2.0 * u_ext_g
+        denom_e = np.maximum(ce_dt + g_ae + g_eo, 1e-9)
+        has_ext_2d = has_ext[None, :]
+        g_e_air = np.where(has_ext_2d, g_ae * (ce_dt + g_eo) / denom_e, u_ext_g)
+        alpha_e = np.where(has_ext_2d, g_ae / denom_e, 0.0)
+        beta_e = np.where(has_ext_2d, ce_dt / denom_e, 0.0)
+        gamma_eo = np.where(has_ext_2d, g_eo / denom_e, 0.0)
+        c_e_te = np.where(has_ext_2d, g_ae * beta_e, 0.0)
+        c_e_oat = np.where(has_ext_2d, g_ae * gamma_eo, u_ext_g)
+
+        adj_t = self.adj_g.T
+        adj_sum = self.adj_g_sum[None, :]
+        k_base = ca_dt + g_m_eff + g_e_air + adj_sum
+        inv_k = 1.0 / k_base
+        q_int_off = (self.zone_area * 2.0)[None, :]
+        one_minus_gamma = 1.0 - gamma_m
+
+        ta = np.broadcast_to(ta0[None, :], (g_cnt, v_cnt)).copy()
+        tm = ta.copy()
+        te = ta.copy()
+
+        w_z = np.where(has_ext, 1.0, 0.25)
+        w_z_norm = w_z / np.maximum(np.sum(w_z), 1e-6)
+        mse = np.zeros(g_cnt, dtype=np.float64)
+        n_eval = max(1, t_len - (start_idx + 1))
+
+        for k in range(start_idx + 1, t_len):
+            oat_lag = float(oat_arr[max(0, k - 2)])
+            numer = (
+                ca_dt * ta
+                + g_m_eff * tm
+                + c_e_te * te
+                + c_e_oat * oat_lag
+                + (ta @ adj_t)
+                + q_int_off
+            )
+            ta = numer * inv_k
+            tm = one_minus_gamma * tm + gamma_m * ta
+            te = np.where(has_ext_2d, alpha_e * ta + beta_e * te + gamma_eo * oat_lag, ta)
+            diff = ta - ta_obs[k][None, :]
+            mse += np.sum((diff * diff) * w_z_norm[None, :], axis=1)
+
+        mse /= float(n_eval)
+        reg = 8.0e-4 * (np.log(mu_g) ** 2)
+        loss = mse + reg
+        loss_base = float(loss[-1])
+        best_i = int(np.argmin(loss[:-1]))
+        loss_best = float(loss[best_i])
+        if loss_best >= 0.88 * loss_base:
+            return
+
+        conf = float(np.clip((loss_base - loss_best) / max(loss_base, 1e-6), 0.0, 1.0))
+        shrink = float(np.clip(0.20 + 0.35 * conf, 0.0, 0.55))
+        mu_eff = 1.0 + shrink * (float(mu_g[best_i]) - 1.0)
+
+        self.u_ext = np.clip(self.u_ext * mu_eff, self.u_ext_min, self.u_ext_max)
+        self.rls_theta[:, 2] = self.u_ext / 10.0
+        self.rls_theta0[:, 2] = np.clip(self.rls_theta0[:, 2] * mu_eff, self.rls_theta_min[:, 2], self.rls_theta_max[:, 2])
+        self._rls_theta_geom[:, 2] = self.rls_theta0[:, 2].copy()
+        self.rls_P[:, 2, 2] *= 0.70
+
+    def _run_overnight_2d_id(self) -> None:
+        """Orthogonal 2D (u_ext, c_mass) WLS identification over >=3h overnight free-drift."""
+        t_len = len(self._night_fd_ta)
+        if t_len < 36 or self.num_zones == 0:
+            return
+        ta_obs = np.asarray(self._night_fd_ta, dtype=np.float64)
+        oat_arr = np.asarray(self._night_fd_oat, dtype=np.float64)
+        has_ext = self.zone_ext_area > 0.1
+        if int(np.sum(has_ext)) < 2:
+            return
+        start_idx = 2
+        if t_len <= start_idx + 12:
+            return
+        ta0 = ta_obs[start_idx]
+        if float(np.max(np.abs(ta_obs[-1] - ta0))) < 0.25:
+            return
+
+        mu_u_grid = np.array([0.70, 0.85, 1.0, 1.20, 1.45, 1.75, 2.00], dtype=np.float64)
+        mu_c_grid = np.array([0.55, 0.75, 1.0, 1.30, 1.65, 2.10], dtype=np.float64)
+        pairs = np.array([(mu, mc) for mu in mu_u_grid for mc in mu_c_grid], dtype=np.float64)
+        idx_base = int(np.where((pairs[:, 0] == 1.0) & (pairs[:, 1] == 1.0))[0][0])
+        g_cnt = len(pairs)
+        v_cnt = self.num_zones
+
+        u_ext_g = np.clip(self.u_ext[None, :] * pairs[:, 0:1], self.u_ext_min[None, :], self.u_ext_max[None, :])
+        c_mass_g = np.clip(self.c_mass[None, :] * pairs[:, 1:2], self.c_mass_min[None, :], self.c_mass_max[None, :])
+        ca_dt = (self.c_air / DT_SEC)[None, :]
+        cm_dt = c_mass_g / DT_SEC
+        g_am = self.g_am[None, :]
+        denom_m = cm_dt + g_am
+        g_m_eff = (cm_dt * g_am) / denom_m
+        gamma_m = g_am / denom_m
+        one_minus_gamma = 1.0 - gamma_m
+
+        c_ext_g = np.maximum(1.0, self.zone_ext_area * 1.65e5)[None, :]
+        ce_dt = c_ext_g / DT_SEC
+        g_ae = 2.0 * u_ext_g
+        g_eo = 2.0 * u_ext_g
+        denom_e = np.maximum(ce_dt + g_ae + g_eo, 1e-9)
+        has_ext_2d = has_ext[None, :]
+        g_e_air = np.where(has_ext_2d, g_ae * (ce_dt + g_eo) / denom_e, u_ext_g)
+        alpha_e = np.where(has_ext_2d, g_ae / denom_e, 0.0)
+        beta_e = np.where(has_ext_2d, ce_dt / denom_e, 0.0)
+        gamma_eo = np.where(has_ext_2d, g_eo / denom_e, 0.0)
+        c_e_te = np.where(has_ext_2d, g_ae * beta_e, 0.0)
+        c_e_oat = np.where(has_ext_2d, g_ae * gamma_eo, u_ext_g)
+
+        adj_t = self.adj_g.T
+        adj_sum = self.adj_g_sum[None, :]
+        k_base = ca_dt + g_m_eff + g_e_air + adj_sum
+        inv_k = 1.0 / k_base
+        q_int_off = (self.zone_area * 2.0)[None, :]
+
+        ta = np.broadcast_to(ta0[None, :], (g_cnt, v_cnt)).copy()
+        tm = ta.copy()
+        te = np.where(has_ext_2d, 0.5 * (ta + float(oat_arr[start_idx])), ta)
+        mse = np.zeros(g_cnt, dtype=np.float64)
+        n_eval = max(1, t_len - (start_idx + 1))
+
+        for k in range(start_idx + 1, t_len):
+            oat_lag = float(oat_arr[max(0, k - 2)])
+            numer = ca_dt * ta + g_m_eff * tm + c_e_te * te + c_e_oat * oat_lag + (ta @ adj_t) + q_int_off
+            ta = numer * inv_k
+            tm = one_minus_gamma * tm + gamma_m * ta
+            te = np.where(has_ext_2d, alpha_e * ta + beta_e * te + gamma_eo * oat_lag, ta)
+            diff = ta - ta_obs[k][None, :]
+            mse += np.mean(diff * diff, axis=1)
+
+        mse /= float(n_eval)
+        reg = 1.0e-3 * (np.log(pairs[:, 0]) ** 2 + 1.5 * (np.log(pairs[:, 1]) ** 2))
+        loss = mse + reg
+        loss_base = float(loss[idx_base])
+        best_i = int(np.argmin(loss))
+        loss_best = float(loss[best_i])
+        if best_i == idx_base or loss_best >= 0.85 * loss_base:
+            return
+
+        conf = float(np.clip((loss_base - loss_best) / max(loss_base, 1e-6), 0.0, 1.0))
+        shrink = float(np.clip(0.15 + 0.25 * conf, 0.0, 0.40))
+        mu_u_eff = 1.0 + shrink * (float(pairs[best_i, 0]) - 1.0)
+        mu_c_eff = 1.0 + shrink * (float(pairs[best_i, 1]) - 1.0)
+
+        self.u_ext = np.clip(self.u_ext * mu_u_eff, self.u_ext_min, self.u_ext_max)
+        self.c_mass = np.clip(self.c_mass * mu_c_eff, self.c_mass_min, self.c_mass_max)
+        self.rls_theta[:, 2] = self.u_ext / 10.0
+        self.rls_theta0[:, 2] = np.clip(self.rls_theta0[:, 2] * mu_u_eff, self.rls_theta_min[:, 2], self.rls_theta_max[:, 2])
+        self._rls_theta_geom[:, 2] = self.rls_theta0[:, 2].copy()
+        self.rls_P[:, 2, 2] *= 0.80
+
+    def _detect_vav_max_flow(self) -> float:
+        """Detect per-VAV max airflow from metadata if provided; fallback VAV_MAX_FLOW."""
+        cand = self.metadata.get("vav_max_flow")
+        if cand is not None:
+            try:
+                v = float(cand)
+                if 0.5 <= v <= 10.0:
+                    return v
+            except (TypeError, ValueError):
+                pass
+        act_norm = self.metadata.get("action_normalization_metadata", {})
+        if isinstance(act_norm, Mapping):
+            for k, v in act_norm.items():
+                if "air_flow" in str(k).lower() and isinstance(v, Mapping):
+                    hi = float(v.get("max_native_value", VAV_MAX_FLOW))
+                    if 0.5 <= hi <= 10.0:
+                        return hi
+        return VAV_MAX_FLOW
 
     def _energy_weights(
         self, hour_f: float, is_weekday: bool, oat_k: float
@@ -566,111 +902,20 @@ class TransferPolicy:
         return w_elec, w_heat
 
     def _forecast_oat_seq(self, oat_now: float, n_steps: int, max_delta: float = 4.0) -> np.ndarray:
-        """Causal multi-horizon ML OAT forecaster with 24h diurnal + trend fallback."""
+        """Causal OAT forecast blending damped short-term slope and 24-hour diurnal cycle."""
         if n_steps <= 0:
             return np.empty(0, dtype=np.float64)
         ks = np.arange(1, n_steps + 1, dtype=np.float64)
-        oat_m = _ML_MODELS.get("oat")
-        if (
-            int(_TUNE["use_ml_oat"])
-            and oat_m is not None
-            and oat_m.get("kind", "none") != "none"
-            and len(self.oat_hist_24h) >= 289
-        ):
-            h = np.asarray(self.oat_hist_24h, dtype=np.float64)
-            win_288 = h[-288:]
-            mean_24 = float(np.mean(win_288))
-            std_24 = float(np.std(win_288))
-            yb = float(h[-289])
-            hod_rad = ((self._hour_f % 24.0) / 24.0) * (2.0 * math.pi)
-            x = np.array(
-                [
-                    oat_now - float(h[-4]),
-                    oat_now - float(h[-13]),
-                    oat_now - float(h[-37]),
-                    oat_now - float(h[-73]),
-                    oat_now - mean_24,
-                    std_24,
-                    float(h[-286]) - yb,
-                    float(h[-283]) - yb,
-                    float(h[-277]) - yb,
-                    float(h[-265]) - yb,
-                    float(h[-241]) - yb,
-                    float(h[-217]) - yb,
-                    math.sin(hod_rad),
-                    math.cos(hod_rad),
-                    math.sin(2.0 * hod_rad),
-                    math.cos(2.0 * hod_rad),
-                ],
-                dtype=np.float64,
-            )
-            pred_h = np.asarray(_ml_predict(x, oat_m), dtype=np.float64).ravel()
-            xp = np.concatenate([[0.0], oat_m.get("horizons", _OAT_XP[1:])])
-            delta = np.interp(ks, xp, np.concatenate(([0.0], pred_h)))
-        elif len(self.oat_hist_24h) >= 288:
-            trend_delta = self.d_oat_ema * (1.0 - 0.85 ** ks) / (1.0 - 0.85) * 0.55
+        trend_delta = self.d_oat_ema * (1.0 - 0.85 ** ks) / (1.0 - 0.85) * 0.55
+        if len(self.oat_hist_24h) >= 288:
             hist_arr = np.asarray(self.oat_hist_24h, dtype=np.float64)
             idx_k = np.minimum(len(hist_arr) - 1, ks.astype(np.int32))
             diurnal_delta = hist_arr[idx_k] - hist_arr[0]
             delta = 0.35 * trend_delta + 0.65 * diurnal_delta
         else:
-            delta = self.d_oat_ema * (1.0 - 0.85 ** ks) / (1.0 - 0.85) * 0.55
+            delta = trend_delta
         return oat_now + np.clip(delta, -max_delta, max_delta)
 
-    def _predict_ml_res(
-        self,
-        zi: np.ndarray | None,
-        ta: np.ndarray,
-        tm: np.ndarray,
-        te: np.ndarray,
-        oat: float,
-        ta_full: np.ndarray,
-        g_air: np.ndarray,
-        q_rh: np.ndarray,
-        k_base: np.ndarray,
-        is_comf: bool,
-        hour_f: float,
-        d_ta_prev: np.ndarray,
-        off_z: np.ndarray,
-        err_ema_z: np.ndarray,
-    ) -> np.ndarray:
-        """Pure-NumPy per-zone thermal residual prediction, clamped to [-0.35, 0.35] K."""
-        res_m = _ML_MODELS.get("residual")
-        alpha = float(_TUNE["res_alpha"])
-        if (
-            not int(_TUNE["use_ml_res"])
-            or alpha <= 0.0
-            or res_m is None
-            or res_m.get("kind", "none") == "none"
-            or len(ta) == 0
-        ):
-            return np.zeros(len(ta), dtype=np.float64)
-        adj_rows = self.adj_g if zi is None else self.adj_g[zi]
-        adj_s = np.sum(adj_rows, axis=1)
-        t_nbr = np.where(adj_s > 1e-6, (adj_rows @ ta_full) / np.maximum(adj_s, 1e-6), ta)
-        ext_r = self._ext_ratio if zi is None else self._ext_ratio[zi]
-        int_r = self._int_ratio if zi is None else self._int_ratio[zi]
-        hod_rad = (float(hour_f) / 24.0) * (2.0 * math.pi)
-        n_loc = len(ta)
-        X = np.column_stack(
-            [
-                (ta - tm) / 5.0,
-                (ta - te) / 10.0,
-                (ta - float(oat)) / 20.0,
-                (ta - t_nbr) / 5.0,
-                ext_r,
-                int_r,
-                np.clip(g_air / np.maximum(k_base, 1.0), 0.0, 5.0),
-                np.clip(q_rh / np.maximum(k_base * 5.0, 1.0), 0.0, 3.0),
-                np.full(n_loc, 1.0 if is_comf else 0.0, dtype=np.float64),
-                np.clip(off_z / 72.0, 0.0, 2.0),
-                np.clip(err_ema_z, 0.0, 1.5),
-                np.full(n_loc, math.sin(hod_rad), dtype=np.float64),
-                np.full(n_loc, math.cos(hod_rad), dtype=np.float64),
-                np.clip(d_ta_prev, -3.0, 3.0) / 2.0,
-            ]
-        )
-        return alpha * _ml_predict(X, res_m, clip_min=-0.35, clip_max=0.35)
 
     def _future_tariff_seq(
         self, hour_f: float, day_i: int, oat_seq: np.ndarray
@@ -771,11 +1016,25 @@ class TransferPolicy:
         if self.seen_noncomfort or (self.max_occ_obs > self.min_occ_obs + 1e-4):
             zero_floor = min(self.min_occ_obs, self.zero_occ_ref)
             has_people = occ_raw > (zero_floor + 1e-4)
+            if int(_TUNE["fix_occ_decode"]):
+                if -1.0 < zero_floor < -0.5:
+                    c_hat = -zero_floor / max(1e-4, 1.0 + zero_floor)
+                    n_occ_now = max(0.0, (occ_raw - zero_floor) * (c_hat + 1.0))
+                else:
+                    n_occ_now = max(0.0, occ_raw - zero_floor)
+                n_occ_int = int(round(n_occ_now))
+                if n_occ_int > self.observed_peak_occ:
+                    self.observed_peak_occ = n_occ_int
+                if self.observed_peak_occ > 0:
+                    self.est_total_occ = self.observed_peak_occ
+                self.occ_per_zone_exact = float(np.clip(n_occ_now / max(1, self.num_zones), 0.0, 3.5))
             if not has_people:
                 self.occ_per_zone_est = 0.0
+                self.occ_per_zone_exact = 0.0
             elif occ_raw > 2.5:
                 self.occ_per_zone_est = max(0.2, occ_raw / max(1, self.num_zones))
                 self.est_total_occ = max(self.est_total_occ, int(round(occ_raw)))
+                self.occ_per_zone_exact = float(np.clip(occ_raw / max(1, self.num_zones), 0.0, 3.5))
             else:
                 span = max(1e-4, self.max_occ_obs - zero_floor)
                 ratio = float(np.clip((occ_raw - zero_floor) / span, 0.0, 1.0))
@@ -792,14 +1051,65 @@ class TransferPolicy:
                 self.workday_zero_occ_steps += 1
         return has_people
 
-    # Coupled Multi-Zone 2R2C Physics & Regularized RLS Observer
+    # Coupled Multi-Zone 2R2C/3R3C Physics & Regularized RLS Observer
+    def _ext_coeffs(self) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        """Exact implicit exterior-wall Schur complement coefficients."""
+        has_ext = self.zone_ext_area > 0.1
+        c_ext = np.maximum(1.0, self.zone_ext_area * 1.65e5)
+        ce_dt = c_ext / DT_SEC
+        g_ae = 2.0 * self.u_ext
+        g_eo = 2.0 * self.u_ext
+        denom_e = np.maximum(ce_dt + g_ae + g_eo, 1e-9)
+        g_e_air = np.where(has_ext, g_ae * (ce_dt + g_eo) / denom_e, self.u_ext)
+        alpha_e = np.where(has_ext, g_ae / denom_e, 0.0)
+        beta_e = np.where(has_ext, ce_dt / denom_e, 0.0)
+        gamma_e_o = np.where(has_ext, g_eo / denom_e, 0.0)
+        c_e_te = np.where(has_ext, g_ae * beta_e, 0.0)
+        c_e_oat = np.where(has_ext, g_ae * gamma_e_o, self.u_ext)
+        return g_e_air, c_e_te, c_e_oat, alpha_e, beta_e, gamma_e_o, has_ext
+
     def _implicit_coeffs(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         cm_dt = self.c_mass / DT_SEC
         denom_m = cm_dt + self.g_am
         g_m_eff = (cm_dt * self.g_am) / denom_m
         gamma_m = self.g_am / denom_m
-        k_base = (self.c_air / DT_SEC) + g_m_eff + self.u_ext + self.adj_g_sum
+        if int(_TUNE["obs_3r3c"]):
+            g_e_air, _, _, _, _, _, _ = self._ext_coeffs()
+        else:
+            g_e_air = self.u_ext
+        k_base = (self.c_air / DT_SEC) + g_m_eff + g_e_air + self.adj_g_sum
         return g_m_eff, gamma_m, k_base
+
+    def _step_3state_implicit(
+        self,
+        ta: np.ndarray,
+        tm: np.ndarray,
+        te: np.ndarray,
+        oat: float,
+        q_int: np.ndarray,
+        g_air: np.ndarray,
+        t_sup: np.ndarray,
+        q_rh: np.ndarray,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        g_m_eff, gamma_m, k_base = self._implicit_coeffs()
+        _, c_e_te, c_e_oat, alpha_e, beta_e, gamma_e_o, has_ext = self._ext_coeffs()
+        ca_dt = self.c_air / DT_SEC
+        q_inter_in = self.adj_g @ ta
+        numer = (
+            ca_dt * ta
+            + g_m_eff * tm
+            + c_e_te * te
+            + c_e_oat * oat
+            + q_inter_in
+            + q_int
+            + self.q_bias
+            + q_rh
+            + g_air * t_sup
+        )
+        ta_next = numer / (k_base + g_air)
+        tm_next = (1.0 - gamma_m) * tm + gamma_m * ta_next
+        te_next = np.where(has_ext, alpha_e * ta_next + beta_e * te + gamma_e_o * oat, ta_next)
+        return ta_next, tm_next, te_next
 
     def _step_2state_implicit(
         self,
@@ -828,27 +1138,50 @@ class TransferPolicy:
         tm_next = (1.0 - gamma_m) * tm + gamma_m * ta_next
         return ta_next, tm_next
 
-    def _observer_step(self, t_meas: np.ndarray) -> None:
+    def _observer_step(self, t_meas: np.ndarray, oat_k: float | None = None) -> None:
+        use_3r = bool(int(_TUNE["obs_3r3c"]))
+        init_te = (
+            np.where(self.zone_ext_area > 0.1, 0.5 * (t_meas + float(oat_k)), t_meas)
+            if (use_3r and oat_k is not None)
+            else t_meas
+        )
         if self.step_count == 0 or self.hist_km1 is None:
             self.x_lag_air = t_meas.copy()
             self.x_lag_mass = t_meas.copy()
+            self.x_lag_ext = init_te.copy()
             self.t_air_est = t_meas.copy()
             self.t_mass_est = t_meas.copy()
+            if use_3r:
+                self.te_est = init_te.copy()
             return
 
         if self.step_count == 1 or self.hist_km2 is None:
             self.x_lag_air = t_meas.copy()
             self.x_lag_mass = t_meas.copy()
+            self.x_lag_ext = init_te.copy()
             h1 = self.hist_km1
-            ta_now, tm_now = self._step_2state_implicit(
-                ta=self.x_lag_air,
-                tm=self.x_lag_mass,
-                oat=h1["oat"],
-                q_int=h1["q_int"],
-                g_air=h1["g_air"],
-                t_sup=h1["t_sup"],
-                q_rh=h1["q_rh"],
-            )
+            if use_3r:
+                ta_now, tm_now, te_now = self._step_3state_implicit(
+                    ta=self.x_lag_air,
+                    tm=self.x_lag_mass,
+                    te=self.x_lag_ext,
+                    oat=h1["oat"],
+                    q_int=h1["q_int"],
+                    g_air=h1["g_air"],
+                    t_sup=h1["t_sup"],
+                    q_rh=h1["q_rh"],
+                )
+                self.te_est = te_now
+            else:
+                ta_now, tm_now = self._step_2state_implicit(
+                    ta=self.x_lag_air,
+                    tm=self.x_lag_mass,
+                    oat=h1["oat"],
+                    q_int=h1["q_int"],
+                    g_air=h1["g_air"],
+                    t_sup=h1["t_sup"],
+                    q_rh=h1["q_rh"],
+                )
             self.t_air_est = ta_now
             self.t_mass_est = tm_now
             return
@@ -861,22 +1194,29 @@ class TransferPolicy:
 
         x_prev_air = self.x_lag_air.copy()
         x_prev_mass = self.x_lag_mass.copy()
-        ta_pred, tm_pred = self._step_2state_implicit(
-            ta=x_prev_air,
-            tm=x_prev_mass,
-            oat=h2["oat"],
-            q_int=h2["q_int"],
-            g_air=g2,
-            t_sup=h2["t_sup"],
-            q_rh=h2["q_rh"],
-        )
-        if int(_TUNE["use_ml_res"]) and "te_est" in h2:
-            ta_pred = ta_pred + self._predict_ml_res(
-                None, x_prev_air, x_prev_mass, h2["te_est"], h2["oat"], x_prev_air,
-                g2, h2["q_rh"], k_base, h2["is_comf"], h2["hour_f"],
-                h2["d_ta_prev"], h2["off_z"], self.err_ema,
+        x_prev_ext = self.x_lag_ext.copy()
+        if use_3r:
+            ta_pred, tm_pred, te_pred = self._step_3state_implicit(
+                ta=x_prev_air,
+                tm=x_prev_mass,
+                te=x_prev_ext,
+                oat=h2["oat"],
+                q_int=h2["q_int"],
+                g_air=g2,
+                t_sup=h2["t_sup"],
+                q_rh=h2["q_rh"],
             )
-
+        else:
+            ta_pred, tm_pred = self._step_2state_implicit(
+                ta=x_prev_air,
+                tm=x_prev_mass,
+                oat=h2["oat"],
+                q_int=h2["q_int"],
+                g_air=g2,
+                t_sup=h2["t_sup"],
+                q_rh=h2["q_rh"],
+            )
+            te_pred = x_prev_ext
         innov = np.clip(t_meas - ta_pred, -6.0, 6.0)
 
         err_floor = float(_TUNE["err_floor"]) if int(_TUNE["tight_goal"]) else 0.04
@@ -908,6 +1248,10 @@ class TransferPolicy:
 
         self.x_lag_air = ta_pred + k0 * innov
         self.x_lag_mass = tm_pred + k1 * innov
+        if use_3r:
+            has_ext_z = self.zone_ext_area > 0.1
+            k_ext_gain = np.where(has_ext_z, 0.08 * k0, 0.0)
+            self.x_lag_ext = np.where(has_ext_z, te_pred + k_ext_gain * innov, self.x_lag_air)
 
         self.kalman_P[:, 0, 0] = np.maximum(1e-5, (1.0 - k0) * pp00)
         self.kalman_P[:, 0, 1] = (1.0 - k0) * pp01
@@ -919,11 +1263,16 @@ class TransferPolicy:
         alpha_m = cm_dt / (cm_dt + self.g_am)
         y_w = h2["q_rh"] + g2 * (h2["t_sup"] - t_meas) + h2["q_int"] + self.q_bias
         adj_ta_diff = np.sum(self.adj_wall_area, axis=1) * t_meas - (self.adj_wall_area @ x_prev_air)
+        phi_ext = (
+            np.where(self.zone_ext_area > 0.1, 2.0 * (t_meas - te_pred), t_meas - h2["oat"])
+            if use_3r
+            else (t_meas - h2["oat"])
+        ) * 10.0
         phi = np.column_stack(
             [
                 ((t_meas - x_prev_air) / DT_SEC) * 1.0e5,
                 alpha_m * (t_meas - x_prev_mass) * 1.0e2,
-                (t_meas - h2["oat"]) * 10.0,
+                phi_ext,
                 adj_ta_diff,
             ]
         )
@@ -957,6 +1306,28 @@ class TransferPolicy:
             mask_v = valid_rls[:, None]
             self.rls_theta = np.where(mask_v, theta_cand, self.rls_theta)
             self.rls_P = np.where(valid_rls[:, None, None], p_cand, self.rls_P)
+            self._rls_updates_z = np.where(valid_rls, self._rls_updates_z + 1, self._rls_updates_z)
+
+            if int(_TUNE["shared_mat_id"]) and self.step_count >= 12:
+                exc_z = self._rls_updates_z >= 4
+                if int(np.sum(exc_z)) >= max(3, self.num_zones // 5):
+                    w_exc = np.clip(self._rls_updates_z[exc_z].astype(np.float64), 1.0, 48.0)
+                    for col_i in range(3):
+                        ratios = self.rls_theta[exc_z, col_i] / np.maximum(self._rls_theta_geom[exc_z, col_i], 1e-6)
+                        self._shared_mat_mult[col_i] = float(np.clip(_weighted_median(ratios, w_exc), 0.45, 2.2))
+                    tgt_th0 = np.clip(
+                        self._rls_theta_geom[:, :3] * self._shared_mat_mult[None, :],
+                        self.rls_theta_min[:, :3],
+                        self.rls_theta_max[:, :3],
+                    )
+                    self.rls_theta0[:, :3] = 0.95 * self.rls_theta0[:, :3] + 0.05 * tgt_th0
+                    unexc = ~exc_z
+                    if np.any(unexc):
+                        self.rls_theta[unexc, :3] = np.clip(
+                            0.90 * self.rls_theta[unexc, :3] + 0.10 * tgt_th0[unexc],
+                            self.rls_theta_min[unexc, :3],
+                            self.rls_theta_max[unexc, :3],
+                        )
 
             self.c_air = self.rls_theta[:, 0] * 1.0e5
             self.g_am = self.rls_theta[:, 1] * 1.0e2
@@ -984,6 +1355,7 @@ class TransferPolicy:
                 self.c_mass_max[mask_m],
             )
 
+        self._qb_before_step = self.q_bias.copy()
         # Stage 1d: Damped, strictly bounded dual-timescale disturbance observer
         dq_bias = np.where(in_steady, 0.04 * k_base * innov, 0.0)
         decay_qb = np.where(g2 < 20.0, 0.96, 0.99)
@@ -1002,26 +1374,75 @@ class TransferPolicy:
 
         # Stage 2: Propagate filtered X_{k-1} -> true current state X_k via known action_{k-1}
         h1 = self.hist_km1
-        ta_now, tm_now = self._step_2state_implicit(
-            ta=self.x_lag_air,
-            tm=self.x_lag_mass,
-            oat=h1["oat"],
-            q_int=h1["q_int"],
-            g_air=h1["g_air"],
-            t_sup=h1["t_sup"],
-            q_rh=h1["q_rh"],
-        )
+        if use_3r:
+            ta_now, tm_now, te_now = self._step_3state_implicit(
+                ta=self.x_lag_air,
+                tm=self.x_lag_mass,
+                te=self.x_lag_ext,
+                oat=h1["oat"],
+                q_int=h1["q_int"],
+                g_air=h1["g_air"],
+                t_sup=h1["t_sup"],
+                q_rh=h1["q_rh"],
+            )
+            self.te_est = te_now
+        else:
+            ta_now, tm_now = self._step_2state_implicit(
+                ta=self.x_lag_air,
+                tm=self.x_lag_mass,
+                oat=h1["oat"],
+                q_int=h1["q_int"],
+                g_air=h1["g_air"],
+                t_sup=h1["t_sup"],
+                q_rh=h1["q_rh"],
+            )
         if int(_TUNE["fast_bias"]) and np.any(same_sign):
             ta_now = ta_now + np.where(same_sign, np.clip(0.35 * innov, -0.40, 0.40), 0.0)
-        if int(_TUNE["use_ml_res"]) and "te_est" in h1:
-            _, _, k_base_now = self._implicit_coeffs()
-            ta_now = ta_now + self._predict_ml_res(
-                None, self.x_lag_air, self.x_lag_mass, h1["te_est"], h1["oat"], self.x_lag_air,
-                h1["g_air"], h1["q_rh"], k_base_now, h1["is_comf"], h1["hour_f"],
-                h1["d_ta_prev"], h1["off_z"], self.err_ema,
-            )
         self.t_air_est = ta_now
         self.t_mass_est = tm_now
+
+        if (int(_TUNE["temper_v9"]) or int(_TUNE["newsvendor_v9"])) and (not int(_TUNE["use_l2_bias"])):
+            self._err_neg_ema = np.clip(
+                np.where(active_z, 0.88 * self._err_neg_ema + 0.12 * np.maximum(0.0, -innov), self._err_neg_ema),
+                0.01,
+                1.2,
+            )
+
+        if int(_TUNE["use_l2_bias"]):
+            self._err_neg_ema = np.where(
+                active_z,
+                0.88 * self._err_neg_ema + 0.12 * np.maximum(0.0, -innov),
+                self._err_neg_ema,
+            )
+            self._err_neg_ema = np.clip(self._err_neg_ema, 0.01, 1.2)
+            prev_qb = getattr(self, "_qb_before_step", None)
+            if prev_qb is not None and np.all(g2 < 20.0) and np.any(prev_qb < 0.0):
+                dq_term = (self.q_bias / 0.90) - (0.96 * prev_qb)
+                gentle_qb = np.clip(0.988 * prev_qb + dq_term, -1.2 * self.q_bias_limit, 0.5 * self.q_bias_limit)
+                self.q_bias = np.where(prev_qb < 0.0, gentle_qb, self.q_bias)
+            c_lo_w = float(self.comfort_window[0])
+            cold_miss = active_z & (t_meas < c_lo_w + 0.02) & (innov < -0.02)
+            self._cold_miss_streak = np.where(cold_miss, self._cold_miss_streak + 1, 0)
+            boost_m = (self._cold_miss_streak >= 2) & (np.abs(innov) < 1.5)
+            if np.any(boost_m):
+                extra_qb = np.where(boost_m, 0.25 * k_base * innov, 0.0)
+                self.q_bias = np.clip(self.q_bias + extra_qb, -1.5 * self.q_bias_limit, self.q_bias_limit)
+            if np.all(g2 < 20.0) or np.any(boost_m):
+                if use_3r:
+                    ta_n2, tm_n2, te_n2 = self._step_3state_implicit(
+                        ta=self.x_lag_air, tm=self.x_lag_mass, te=self.x_lag_ext, oat=h1["oat"],
+                        q_int=h1["q_int"], g_air=h1["g_air"], t_sup=h1["t_sup"], q_rh=h1["q_rh"],
+                    )
+                    self.te_est = te_n2
+                else:
+                    ta_n2, tm_n2 = self._step_2state_implicit(
+                        ta=self.x_lag_air, tm=self.x_lag_mass, oat=h1["oat"],
+                        q_int=h1["q_int"], g_air=h1["g_air"], t_sup=h1["t_sup"], q_rh=h1["q_rh"],
+                    )
+                if np.any(boost_m):
+                    ta_n2 = ta_n2 + np.where(boost_m, np.clip(0.55 * innov, -0.50, 0.0), 0.0)
+                self.t_air_est = ta_n2
+                self.t_mass_est = tm_n2
 
     def _compute_pump_power(
         self, q_rh: np.ndarray, t_sup: np.ndarray, t_w: np.ndarray | float
@@ -1059,10 +1480,21 @@ class TransferPolicy:
         if n_z == 0 or w_cnt == 0:
             return np.zeros(w_cnt, dtype=np.float64)
 
+        use_3r = bool(int(_TUNE["obs_3r3c"]))
         ta0 = self.t_air_est[zi]
         tm0 = self.t_mass_est[zi]
         ta = np.broadcast_to(ta0, (w_cnt, n_z)).copy()
         tm = np.broadcast_to(tm0, (w_cnt, n_z)).copy()
+        if use_3r:
+            te0 = self.te_est[zi]
+            te = np.broadcast_to(te0, (w_cnt, n_z)).copy()
+            _, c_e_te_all, c_e_oat_all, alpha_e_all, beta_e_all, gamma_eo_all, has_ext_all = self._ext_coeffs()
+            c_e_te_2d = c_e_te_all[zi][None, :]
+            c_e_oat_z = c_e_oat_all[zi]
+            alpha_e_2d = alpha_e_all[zi][None, :]
+            beta_e_2d = beta_e_all[zi][None, :]
+            gamma_eo_2d = gamma_eo_all[zi][None, :]
+            has_ext_2d = has_ext_all[zi][None, :]
         tw = np.full(w_cnt, tw0, dtype=np.float64)
 
         adj_sub_t = ctrl["adj_sub"].T
@@ -1115,6 +1547,8 @@ class TransferPolicy:
         len_wh = len(wh_seq) - 1
         len_ct = len(ta_coast_traj) - 1
         min_wait = int(wait_arr.min())
+        use_fw_tret = bool(int(_TUNE["fw_tret_pre_v9"]))
+        f_prev_b = np.ones((w_cnt, n_z), dtype=np.float64)
 
         for s in range(total_steps):
             oat_s = float(oat_seq[s if s < len_oat else len_oat])
@@ -1122,7 +1556,10 @@ class TransferPolicy:
             wh_s = float(wh_seq[s if s < len_wh else len_wh])
             q_cross = (adj_cross @ ta_coast_traj[s if s < len_ct else len_ct][cross_mask]) if has_cross else 0.0
             is_occ = s >= unocc_steps
-            base_env = (u_ext_z * oat_s + q_cross + (q_int_occ if is_occ else q_int_off))[None, :]
+            u_oat_term = (c_e_oat_z * oat_s) if use_3r else (u_ext_z * oat_s)
+            base_env = (u_oat_term + q_cross + (q_int_occ if is_occ else q_int_off))[None, :]
+            if use_3r:
+                base_env = base_env + c_e_te_2d * te
 
             n_vec = ca_dt_2d * ta + g_m_2d * tm + (ta @ adj_sub_t) + base_env
             ta_free = n_vec * inv_k_base_z[None, :]
@@ -1151,7 +1588,7 @@ class TransferPolicy:
                     n_act_z = np.maximum(1, act_z.sum(1))
                     g_zone_cap = (AIR_RHO_CP * np.minimum(VAV_MAX_FLOW, AHU_MAX_FLOW / n_act_z))[:, None]
 
-                    t_ret = ta.sum(1) * inv_nz
+                    t_ret = ((f_prev_b * ta).sum(1) / np.maximum(f_prev_b.sum(1), 1e-6)) if use_fw_tret else (ta.sum(1) * inv_nz)
                     t_mix_cap = MAX_RECIRCULATION * t_ret + (1.0 - MAX_RECIRCULATION) * oat_s
                     t_sup_h = np.minimum(self.sup_air_max, t_mix_cap)
                     t_sup_c = np.maximum(self.sup_air_min, np.minimum(t_mix_cap, 286.0))
@@ -1193,6 +1630,8 @@ class TransferPolicy:
                     f_min_s = np.maximum(f_min_200, VAV_MIN_DAMPER * np.minimum(VAV_MAX_FLOW, f_max_act))[:, None]
                     f_req = np.maximum(f_min_s, f_raw)
                     f_act = f_req * np.minimum(1.0, AHU_MAX_FLOW / np.maximum(f_req.sum(1, keepdims=True), 1e-6))
+                    if use_fw_tret:
+                        f_prev_b = np.where(run_row[:, None], f_act, f_prev_b)
                     g_act = AIR_RHO_CP * f_act
                     f_ahu = f_act.sum(1)
 
@@ -1216,6 +1655,8 @@ class TransferPolicy:
                     total_j += np.where(run_row, step_eng, 0.0)
 
             tm_next = one_minus_gamma_2d * tm + gamma_2d * ta_next
+            if use_3r:
+                te = np.where(has_ext_2d, alpha_e_2d * ta_next + beta_e_2d * te + gamma_eo_2d * oat_s, ta_next)
             if not self.is_ashp:
                 tw = tw_avail_s
 
@@ -1282,6 +1723,112 @@ class TransferPolicy:
         den = 1.0 + 1.432788 * t + 0.189269 * t * t + 0.001308 * t * t * t
         return np.maximum(0.05, t - num / den)
 
+    def _run_htc_dp_planner(
+        self,
+        oat_k: float,
+        hour_f: float,
+        day_i: int,
+        comfort_end: bool,
+        oat_day_max: float,
+    ) -> dict[int, float]:
+        """Tier 3: Pure-physics Horizon-to-Close 15-min macro-step DP slab target per AHU.
+
+        Solves a lightweight 1D backward DP over aggregated AHU slab temperature T_m up to
+        the end of the next occupied shift (19:00), incorporating ventilation-aware marginal
+        gas cost, TOU electricity tariff, hourly carbon intensity, and diurnal OAT forecast.
+        Returns a mapping {ahu_idx: recommended_target_shift_K} (bounded inside [-0.6, +0.6] K).
+        """
+        cache = self._htc_cache
+        if (
+            cache
+            and cache.get("comfort_end") == comfort_end
+            and (self.step_count - int(cache.get("step", -999))) < 3
+        ):
+            return cache.get("shifts", {})
+
+        shifts: dict[int, float] = {}
+        try:
+            c_lo, c_hi = self.comfort_window
+            is_wd = day_i < 5
+            if not is_wd:
+                self._htc_cache = {"step": self.step_count, "comfort_end": comfort_end, "shifts": shifts}
+                return shifts
+
+            hours_to_close = (self.evening_start_hour - hour_f) if hour_f < self.evening_start_hour else 0.0
+            n_macro = min(48, max(2, int(round(hours_to_close * 4.0))))
+            if n_macro < 2:
+                self._htc_cache = {"step": self.step_count, "comfort_end": comfort_end, "shifts": shifts}
+                return shifts
+
+            dt_macro = 900.0  # 15 minutes
+            oat_5m = self._forecast_oat_seq(oat_k, n_macro * 3, max_delta=10.0)
+            oat_m = oat_5m[1::3][:n_macro]
+            we_m = np.empty(n_macro, dtype=np.float64)
+            wh_m = np.empty(n_macro, dtype=np.float64)
+            occ_m = np.zeros(n_macro, dtype=np.float64)
+            for k in range(n_macro):
+                h_k = (hour_f + (k + 0.5) * 0.25) % 24.0
+                d_k = (day_i + int((hour_f + (k + 0.5) * 0.25) // 24.0)) % 7
+                we_m[k], wh_m[k] = self._energy_weights(h_k, d_k < 5, float(oat_m[k]))
+                if d_k < 5 and self.morning_start_hour <= h_k < self.evening_start_hour:
+                    occ_m[k] = 1.0
+
+            grid_tm = np.linspace(c_lo - 2.0, c_hi + 1.5, 25, dtype=np.float64)
+            n_g = len(grid_tm)
+            act_fracs = np.array([-1.0, -0.45, 0.0, 0.45, 1.0], dtype=np.float64)
+
+            for ctrl in self.ahu_controllers:
+                ai = ctrl["ahu_idx"]
+                zi = ctrl["zone_indices"]
+                if len(zi) == 0:
+                    continue
+                c_m_tot = float(np.sum(self.c_mass[zi]))
+                g_am_tot = float(np.sum(self.g_am[zi]))
+                u_ext_tot = float(np.sum(self.u_ext[zi]))
+                q_cap_w = float(len(zi)) * 6500.0
+                g_eff = (g_am_tot * u_ext_tot) / max(g_am_tot + u_ext_tot, 1.0)
+                alpha_m = dt_macro / max(c_m_tot, 1.0e5)
+                q_grid = act_fracs[None, :] * q_cap_w  # (1, A)
+
+                V = np.zeros(n_g, dtype=np.float64)
+                best_act_0 = np.zeros(n_g, dtype=np.int32)
+                for k in range(n_macro - 1, -1, -1):
+                    oat_s = float(oat_m[k])
+                    we_s = float(we_m[k])
+                    wh_s = float(wh_m[k])
+                    is_occ_s = occ_m[k] > 0.5
+                    # Ventilation-aware marginal gas efficiency factor (30% mandatory fresh air)
+                    vent_ratio = 0.30 * max(0.0, c_lo - oat_s) / max(3.0, VAV_MAX_DISCHARGE_K - c_lo)
+                    wh_eff = wh_s * (1.0 + min(1.2, vent_ratio))
+                    wc_eff = we_s / COOLING_COP * (1.0 + 0.30 * max(0.0, oat_s - c_hi) / 10.0)
+
+                    q_loss = g_eff * (grid_tm[:, None] - oat_s)
+                    tm_next = np.clip(grid_tm[:, None] + alpha_m * (q_grid - q_loss), grid_tm[0], grid_tm[-1])
+                    eng = np.where(q_grid >= 0.0, wh_eff * q_grid, wc_eff * (-q_grid)) * 3.0
+                    if is_occ_s:
+                        dev = np.maximum(0.0, np.maximum(c_lo - tm_next, tm_next - c_hi))
+                        pen = 0.6 * (dev / 5.0) * 3.0
+                    else:
+                        pen = 0.0
+                    v_next = np.interp(tm_next, grid_tm, V)
+                    tot_c = eng + pen + v_next
+                    best_i = np.argmin(tot_c, axis=1)
+                    V = tot_c[np.arange(n_g), best_i]
+                    if k == 0:
+                        best_act_0 = best_i
+
+                tm_cur = float(np.mean(self.t_mass_est[zi]))
+                idx_cur = int(np.argmin(np.abs(grid_tm - tm_cur)))
+                a0 = float(act_fracs[best_act_0[idx_cur]])
+                if math.isfinite(a0):
+                    # Positive a0 -> preheat/bank warmth (+shift); negative a0 -> precool/bank cool (-shift)
+                    shifts[ai] = float(np.clip(0.35 * a0, -0.40, 0.40))
+        except Exception:
+            shifts = {}
+
+        self._htc_cache = {"step": self.step_count, "comfort_end": comfort_end, "shifts": shifts}
+        return shifts
+
     def _compute_step_context(
         self,
         obs: np.ndarray,
@@ -1315,7 +1862,27 @@ class TransferPolicy:
             comfort_end = is_weekday_end and (self.morning_start_hour <= h_end < self.evening_start_hour)
 
         p_hol_now = 0.0
-        if int(_TUNE["ood_v9"]):
+        if int(_TUNE["fast_holiday_bayes"]):
+            if comfort_now and (not self.workday_seen_occ):
+                pi_hol = 0.0385
+                n_occ_eff = max(12, self.observed_peak_occ if self.observed_peak_occ > 0 else 2 * self.num_zones)
+                m_trials = max(0, self.workday_zero_occ_steps - 1)
+                if m_trials >= 1:
+                    lik_work = (1.0 - OCC_ARRIVAL_PROB_PER_STEP) ** (m_trials * n_occ_eff)
+                    p_hol_now = pi_hol / max(pi_hol + (1.0 - pi_hol) * lik_work, 1e-12)
+                hol_thr_p = 0.72 if int(_TUNE["hol_fast_v10"]) else 0.88
+                hol_temp_ok = (not int(_TUNE["hol_fast_v10"])) or (
+                    float(np.maximum(0.0, self.comfort_window[0] - self.t_air_est).max()) < 1.5
+                )
+                empty_holiday = (
+                    (m_trials >= 2)
+                    and (p_hol_now >= hol_thr_p)
+                    and (hour_f >= self.morning_start_hour + 0.14)
+                    and hol_temp_ok
+                )
+            else:
+                empty_holiday = False
+        elif int(_TUNE["ood_v9"]):
             if comfort_now and (not self.workday_seen_occ):
                 pi_hol = 0.0385
                 n_occ_eff = max(8, self.est_total_occ)
@@ -1355,6 +1922,21 @@ class TransferPolicy:
         c_lo_w, _ = self.comfort_window
         cold_z = np.maximum(0.0, c_lo_w - self.t_air_est)
         cold_def = float(cold_z.max())
+        tau_coil_z = None
+        max_tau_coil = 0.0
+        if int(_TUNE["coil_tau_preheat_v10"]) and is_weekday_now and (not comfort_end) and (0.0 < mins_to_morning <= 210.0) and cold_def > 2.5:
+            t_mix_ct = MAX_RECIRCULATION * 290.0 + (1.0 - MAX_RECIRCULATION) * oat_k
+            t_mid_ct = 0.5 * (np.minimum(self.t_air_est, c_lo_w) + c_lo_w)
+            q_hyd_ct = HYDRAULIC_CAP_COEFF * max(10.0, self.water_max - t_mix_ct)
+            q_air_ct = AIR_RHO_CP * self._vav_max_flow * np.maximum(2.0, VAV_MAX_DISCHARGE_K - t_mid_ct)
+            q_coil_ct = np.minimum(
+                q_hyd_ct * np.maximum(0.15, (VAV_MAX_DISCHARGE_K - t_mid_ct) / max(1.0, VAV_MAX_DISCHARGE_K - t_mix_ct)),
+                q_air_ct,
+            )
+            q_net_ct = np.maximum(1500.0, 0.85 * q_coil_ct - self.u_ext * np.maximum(0.0, t_mid_ct - oat_k))
+            e_rec_ct = self.c_air * cold_z + 0.55 * self.c_mass * np.maximum(0.0, (c_lo_w - 1.5) - self.t_mass_est)
+            tau_coil_z = (e_rec_ct / q_net_ct) / 60.0
+            max_tau_coil = float(tau_coil_z.max())
         dyn_w = (
             min(150.0, max(75.0, math.ceil(cold_def / 0.85) * 5.0 + 15.0))
             if (is_weekday_now and cold_def > 5.0)
@@ -1363,6 +1945,11 @@ class TransferPolicy:
         cold_ext = is_weekday_now and ((mins_to_morning <= 60.0 and comfort_soon) or cold_def > 12.0)
         eff_max_win = max(120.0, dyn_w) if cold_ext else PRE_MAX_WINDOW_MIN
         eff_boiler_win = (dyn_w + 45.0) if cold_ext else PRE_BOILER_WINDOW_MIN
+        if int(_TUNE["coil_tau_preheat_v10"]) and max_tau_coil > 55.0:
+            dyn_w = max(dyn_w, min(210.0, math.ceil((max_tau_coil * 1.15) / 5.0) * 5.0 + 10.0))
+            cold_ext = cold_ext or (max_tau_coil > 65.0)
+            eff_max_win = max(eff_max_win, dyn_w)
+            eff_boiler_win = max(eff_boiler_win, dyn_w + 45.0)
 
         respect_soon = (self.comfort_soon_idx is None) or (mins_to_morning > 60.0) or comfort_soon
         if not int(_TUNE["ood_v9"]):
@@ -1412,7 +1999,16 @@ class TransferPolicy:
                 t_mix_ref = MAX_RECIRCULATION * 290.0 + (1.0 - MAX_RECIRCULATION) * oat_k
                 t_mid_z = 0.5 * (np.minimum(self.t_air_est, c_lo_w) + c_lo_w)
                 q_hyd_max = HYDRAULIC_CAP_COEFF * max(10.0, self.water_max - t_mix_ref)
-                q_air_max = AIR_RHO_CP * VAV_MAX_FLOW * np.maximum(2.0, VAV_MAX_DISCHARGE_K - t_mid_z)
+                if int(_TUNE["preheat_edge_v10"]):
+                    f_max_th = np.full(self.num_zones, self._vav_max_flow, dtype=np.float64)
+                    for ctrl_th in self.ahu_controllers:
+                        zi_th = ctrl_th["zone_indices"]
+                        if len(zi_th) > 0:
+                            n_cold_th = max(1.0, float(np.sum(cold_z[zi_th] > 0.5)))
+                            f_max_th[zi_th] = min(self._vav_max_flow, AHU_MAX_FLOW / n_cold_th)
+                    q_air_max = AIR_RHO_CP * f_max_th * np.maximum(2.0, VAV_MAX_DISCHARGE_K - t_mid_z)
+                else:
+                    q_air_max = AIR_RHO_CP * VAV_MAX_FLOW * np.maximum(2.0, VAV_MAX_DISCHARGE_K - t_mid_z)
                 q_coil_net = np.minimum(
                     q_hyd_max * np.maximum(0.15, (VAV_MAX_DISCHARGE_K - t_mid_z) / max(1.0, VAV_MAX_DISCHARGE_K - t_mix_ref)),
                     q_air_max,
@@ -1426,6 +2022,9 @@ class TransferPolicy:
                 if (cold_def > 16.0) and (150.0 < mins_to_thaw_m <= thaw_win):
                     ahu_modes_th: list[str] = []
                     miss_h_th = np.zeros(self.num_zones, dtype=bool)
+                    eco_lo = float(self.eco_window[0])
+                    t_th = np.full(self.num_zones, eco_lo, dtype=np.float64)
+                    max_urg_th = 0.0
                     for ctrl in self.ahu_controllers:
                         zi = ctrl["zone_indices"]
                         if len(zi) > 0:
@@ -1433,7 +2032,9 @@ class TransferPolicy:
                             ahu_cmax = float(cold_z[zi].max())
                             if (ahu_tau > thaw_tau) and (ahu_cmax > 16.0) and (ahu_tau >= 0.65 * mins_to_thaw_m):
                                 ahu_modes_th.append("PRE_ACTIVE")
+                                max_urg_th = max(max_urg_th, ahu_tau / max(mins_to_thaw_m, 1.0))
                                 miss_h_th[zi] = (tau_rec_min[zi] > 150.0) & (cold_z[zi] > thaw_zone)
+                                t_th[zi] = np.where(miss_h_th[zi], c_lo_w, eco_lo)
                             else:
                                 ahu_modes_th.append("PRE_WAIT")
                         else:
@@ -1442,10 +2043,12 @@ class TransferPolicy:
                     if any(am == "PRE_ACTIVE" for am in ahu_modes_th) and bool(miss_h_th.any()):
                         steps_to_6am = max(1, int(math.ceil(mins_to_thaw_m / 5.0)))
                         ow_base = 0.6 / max(1, self.num_zones)
-                        eco_lo = float(self.eco_window[0])
-                        t_th = np.where(miss_h_th, c_lo_w, eco_lo)
                         oat_th = self._forecast_oat_seq(oat_k, 1, max_delta=4.0)
                         we_th, wh_th = self._future_tariff_seq(hour_f, day_i, oat_th)
+                        low_p_th = float(_TUNE["thaw_p"])
+                        if int(_TUNE["thaw_ramp_v9"]):
+                            urg_f = float(np.clip((max_urg_th - 0.85) / 0.55, 0.0, 1.0))
+                            low_p_th = low_p_th + urg_f * (900.0 - low_p_th)
                         return {
                             "mode": "PRE_ACTIVE",
                             "ahu_modes": ahu_modes_th,
@@ -1470,7 +2073,7 @@ class TransferPolicy:
                             "oat_seq": oat_th,
                             "we_seq": we_th,
                             "wh_seq": wh_th,
-                            "low_p_cap": float(_TUNE["thaw_p"]),
+                            "low_p_cap": low_p_th,
                         }
 
         if (not comfort_end and not in_pre_morning_window) or empty_holiday or early_departed:
@@ -1505,7 +2108,14 @@ class TransferPolicy:
             day_occ_steps = max(1, int(round((self.evening_start_hour - self.morning_start_hour) * 12.0)))
             rem_day_heat_steps = unocc_steps + day_occ_steps
             c_lo, c_hi = self.comfort_window
-            pre_margin = np.clip(1.25 * self.err_ema, 0.08, float(_TUNE["margin_max"]))
+            if int(_TUNE["newsvendor_v9"]):
+                pre_margin = np.clip(
+                    np.maximum(1.25 * self.err_ema, 1.55 * self._err_neg_ema),
+                    0.10,
+                    float(_TUNE["margin_max"]),
+                )
+            else:
+                pre_margin = np.clip(1.25 * self.err_ema, 0.08, float(_TUNE["margin_max"]))
 
             n_pre_tot = max(unocc_steps, unocc_cold) + PRE_POST_HORIZON_STEPS
             oat_pre_seq = self._forecast_oat_seq(oat_k, n_pre_tot, max_delta=8.0)
@@ -1514,13 +2124,24 @@ class TransferPolicy:
             ta_coast_traj = np.empty((coast_steps + 1, self.num_zones), dtype=np.float64)
             ta_c = self.t_air_est.copy()
             tm_c = self.t_mass_est.copy()
+            te_c = self.te_est.copy()
             ta_coast_traj[0] = ta_c
             q_int_off = self.zone_area * 2.0
+            q_int_on06 = self.zone_area * 10.0 + 35.0
             zeros_z = np.zeros(self.num_zones, dtype=np.float64)
+            use_3r_pre = bool(int(_TUNE["obs_3r3c"]))
+            use_qint10 = bool(int(_TUNE["qint_exact_v10"]))
             for s in range(coast_steps):
-                ta_c, tm_c = self._step_2state_implicit(
-                    ta_c, tm_c, float(oat_pre_seq[min(s, len(oat_pre_seq) - 1)]), q_int_off, zeros_z, ta_c, zeros_z
-                )
+                oat_cs = float(oat_pre_seq[min(s, len(oat_pre_seq) - 1)])
+                q_cs = q_int_on06 if (use_qint10 and s == coast_steps - 1) else q_int_off
+                if use_3r_pre:
+                    ta_c, tm_c, te_c = self._step_3state_implicit(
+                        ta_c, tm_c, te_c, oat_cs, q_cs, zeros_z, ta_c, zeros_z
+                    )
+                else:
+                    ta_c, tm_c = self._step_2state_implicit(
+                        ta_c, tm_c, oat_cs, q_cs, zeros_z, ta_c, zeros_z
+                    )
                 ta_coast_traj[s + 1] = ta_c
 
             heat_mask = ta_c < (c_lo + pre_margin)
@@ -1532,10 +2153,17 @@ class TransferPolicy:
             t_mix_6 = MAX_RECIRCULATION * c_lo + (1.0 - MAX_RECIRCULATION) * float(oat_pre_seq[min(coast_steps - 1, len(oat_pre_seq) - 1)])
             t_sup_6 = min(self.sup_air_max, t_mix_6)
             q_6am = np.where(heat_mask, k_base * def_k, 0.0)
+            if int(_TUNE["boiler_arr_v10"]):
+                q_6am = q_6am + np.where(heat_mask, self.u_ext * np.maximum(0.0, c_lo - oat_k) * 0.15, 0.0)
             tw_6_zones = t_sup_6 + q_6am / (0.90 * HYDRAULIC_CAP_COEFF)
+            if int(_TUNE["preheat_edge_v10"]):
+                f_min_6 = VAV_MIN_DAMPER * self._vav_max_flow * math.sqrt(MIN_STATIC_PRESSURE_PA / MAX_STATIC_PRESSURE_PA)
+                g_est_6 = np.maximum(AIR_RHO_CP * f_min_6, q_6am / np.maximum(2.0, VAV_MAX_DISCHARGE_K - c_lo))
+                q_coil_6 = np.where(heat_mask, q_6am + g_est_6 * np.maximum(0.0, c_lo - t_sup_6), 0.0)
+                tw_6_zones = t_sup_6 + q_coil_6 / (0.90 * HYDRAULIC_CAP_COEFF)
             target_tw_6am = float(
                 np.clip(
-                    float(tw_6_zones.max()) if need_heat else self.water_min,
+                    float(tw_6_zones.max()) if (need_heat or (int(_TUNE["boiler_arr_v10"]) and float(cold_z.max()) > 1.0)) else self.water_min,
                     self.water_min,
                     self.water_max,
                 )
@@ -1564,8 +2192,15 @@ class TransferPolicy:
                 (mins_to_morning <= 60.0 and comfort_soon)
                 or (cold_def > 12.0 and mins_to_morning <= dyn_w)
             )
+            if int(_TUNE["coil_tau_preheat_v10"]) and max_tau_coil > 65.0 and mins_to_morning <= dyn_w:
+                use_cold_mw = True
 
+            ahu_p_caps_pre: list[float | None] = [None] * self.num_ahus
+            eco_lo_pre = float(self.eco_window[0])
+            t_mix_r_pre = MAX_RECIRCULATION * 290.0 + (1.0 - MAX_RECIRCULATION) * oat_k
+            q_hyd_pre = HYDRAULIC_CAP_COEFF * max(10.0, self.water_max - t_mix_r_pre)
             for ctrl in self.ahu_controllers:
+                ai = ctrl["ahu_idx"]
                 zi = ctrl["zone_indices"]
                 if len(zi) == 0:
                     ahu_modes.append("PRE_WAIT")
@@ -1573,7 +2208,14 @@ class TransferPolicy:
 
                 ahu_m = "PRE_WAIT"
                 ahu_has_heat = bool(heat_mask[zi].any())
-                if (mins_to_morning <= eff_max_win) and (ahu_has_heat or cool_mask[zi].any()):
+                ahu_early_skip = bool(
+                    int(_TUNE["coil_tau_preheat_v10"])
+                    and tau_coil_z is not None
+                    and mins_to_morning > PRE_MAX_WINDOW_MIN
+                    and cold_def <= 12.0
+                    and float(tau_coil_z[zi].max()) < 0.72 * mins_to_morning
+                )
+                if (not ahu_early_skip) and (mins_to_morning <= eff_max_win) and (ahu_has_heat or cool_mask[zi].any()):
                     if ahu_has_heat:
                         if use_cold_mw:
                             w_cands = [w for w in (1, 2, 3, 5, 8) if w <= unocc_cold]
@@ -1629,11 +2271,56 @@ class TransferPolicy:
                             pre_t_lo[zi] = goal_lo[zi]
                             pre_t_hi[zi] = goal_hi[zi]
                         else:
-                            frac = 1.0 if (steps_to_6am <= 1 and ahu_has_heat) else min(1.0, 1.0 / max(1, steps_to_6am))
+                            eff_pre_steps = max(1, steps_to_6am - 1) if int(_TUNE["preheat_edge_v10"]) else steps_to_6am
+                            frac = 1.0 if (eff_pre_steps <= 1 and ahu_has_heat) else min(1.0, 1.0 / max(1, eff_pre_steps))
                             pre_t_lo[zi] = self.t_air_est[zi] + frac * np.maximum(0.0, goal_lo[zi] - self.t_air_est[zi])
                             pre_t_hi[zi] = self.t_air_est[zi] - frac * np.maximum(0.0, self.t_air_est[zi] - goal_hi[zi])
-                        if ahu_has_heat and steps_to_6am == 1:
+                        if ahu_has_heat and ((steps_to_6am - 1 <= 1) if int(_TUNE["preheat_edge_v10"]) else (steps_to_6am == 1)):
                             pre_t_lo[zi] = np.maximum(pre_t_lo[zi], goal_lo[zi])
+
+                        if int(_TUNE["coil_tau_preheat_v10"]) and tau_coil_z is not None and ahu_has_heat:
+                            bn_ct = heat_mask[zi] & (tau_coil_z[zi] >= 0.75 * max(mins_to_morning, 5.0))
+                            if bool(bn_ct.any()):
+                                pre_t_lo[zi] = np.where(bn_ct, np.maximum(pre_t_lo[zi], goal_lo[zi]), pre_t_lo[zi])
+                                if mins_to_morning > PRE_MAX_WINDOW_MIN and cold_def <= 12.0:
+                                    miss_h[zi] = bn_ct
+                                    pre_t_lo[zi] = np.where(bn_ct, pre_t_lo[zi], eco_lo_pre)
+
+                        if (
+                            (int(_TUNE["pre_tau_gate"]) or int(_TUNE["staggered_preheat"]))
+                            and ahu_has_heat
+                            and steps_to_6am > 2
+                            and mins_to_morning > 10.0
+                            and oat_k >= 263.0
+                        ):
+                            ta_z_s = self.t_air_est[zi]
+                            tm_z_s = self.t_mass_est[zi]
+                            cold_zz_s = np.maximum(0.0, c_lo - ta_z_s)
+                            if float(cold_zz_s.max()) > 0.2:
+                                t_mid_zs = 0.5 * (np.minimum(ta_z_s, c_lo) + c_lo)
+                                if int(_TUNE["preheat_edge_v10"]):
+                                    n_cold_s = max(1.0, float(np.sum(cold_zz_s > 0.2)))
+                                    f_share_s = min(self._vav_max_flow, AHU_MAX_FLOW / n_cold_s)
+                                    q_air_zs = AIR_RHO_CP * f_share_s * np.maximum(2.0, VAV_MAX_DISCHARGE_K - t_mid_zs)
+                                else:
+                                    q_air_zs = AIR_RHO_CP * VAV_MAX_FLOW * np.maximum(2.0, VAV_MAX_DISCHARGE_K - t_mid_zs)
+                                q_coil_zs = np.minimum(
+                                    q_hyd_pre * np.maximum(0.15, (VAV_MAX_DISCHARGE_K - t_mid_zs) / max(1.0, VAV_MAX_DISCHARGE_K - t_mix_r_pre)),
+                                    q_air_zs,
+                                )
+                                q_net_zs = np.maximum(2500.0, 0.85 * q_coil_zs - self.u_ext[zi] * np.maximum(0.0, t_mid_zs - oat_k))
+                                e_need_zs = self.c_air[zi] * cold_zz_s + 0.35 * self.c_mass[zi] * np.maximum(0.0, (c_lo - 2.0) - tm_z_s)
+                                tau_zs = (e_need_zs / q_net_zs) / 60.0
+                                eff_mins_s = max(mins_to_morning - 5.0, 5.0)
+                                keep_stag = heat_mask[zi] & ((tau_zs >= 0.70 * eff_mins_s) | (cold_zz_s > 6.0))
+                                if int(_TUNE["coil_tau_preheat_v10"]) and tau_coil_z is not None:
+                                    keep_stag = keep_stag | (heat_mask[zi] & (tau_coil_z[zi] >= 0.75 * max(mins_to_morning, 5.0)))
+                                if not bool(keep_stag.any()):
+                                    ahu_m = "PRE_WAIT"
+                                    miss_h[zi] = False
+                                else:
+                                    miss_h[zi] = keep_stag
+                                    pre_t_lo[zi] = np.where(keep_stag, pre_t_lo[zi], eco_lo_pre)
 
                 if ahu_m == "PRE_WAIT" and (not need_heat) and oat_k < float(self.t_air_est[zi].mean()) - 1.5:
                     ta_z = self.t_air_est[zi]
@@ -1652,7 +2339,12 @@ class TransferPolicy:
                         f_act = f_unr * min(1.0, AHU_MAX_FLOW / max(float(f_unr.sum()), 1e-6))
                         g_act = AIR_RHO_CP * f_act
                         q_inter_z = self.adj_g[zi] @ self.t_air_est
-                        n_vec = ca_dt[zi] * ta_z + g_m_eff[zi] * tm_z + self.u_ext[zi] * oat_k + q_inter_z + q_int_off[zi] + self.q_bias[zi]
+                        if int(_TUNE["obs_3r3c"]):
+                            _, c_e_te_nf, c_e_oat_nf, _, _, _, _ = self._ext_coeffs()
+                            q_ext_nf = c_e_te_nf[zi] * self.te_est[zi] + c_e_oat_nf[zi] * oat_k
+                        else:
+                            q_ext_nf = self.u_ext[zi] * oat_k
+                        n_vec = ca_dt[zi] * ta_z + g_m_eff[zi] * tm_z + q_ext_nf + q_inter_z + q_int_off[zi] + self.q_bias[zi]
                         ta_fl = (n_vec + g_act * oat_k) / (k_base[zi] + g_act)
                         tm_fl = (1.0 - gamma_m_all[zi]) * tm_z + gamma_m_all[zi] * ta_fl
                         ta_no = n_vec / k_base[zi]
@@ -1669,18 +2361,65 @@ class TransferPolicy:
                         if val_saved > fan_cost and np.all(ta_fl >= c_lo + pre_margin[zi]):
                             ahu_m = "NIGHT_FLUSH"
 
+                if (
+                    int(_TUNE["tou_precool"])
+                    and ahu_m == "PRE_WAIT"
+                    and (not need_heat)
+                    and oat_day_max > (c_hi + 2.0)
+                    and oat_k >= float(self.t_air_est[zi].mean()) - 1.5
+                    and mins_to_morning <= 90.0
+                ):
+                    # Tier 2: Active TOU + carbon-aware chiller night pre-cooling into slab T_mass
+                    ta_z = self.t_air_est[zi]
+                    tau_m_z = self.c_mass[zi] / np.maximum(self.g_am[zi], 1.0)
+                    ret_f = float(np.mean(frac_keep[zi] * np.exp(-(7.0 * 3600.0) / np.maximum(tau_m_z, 3600.0))))
+                    t_mix_now = MAX_RECIRCULATION * float(ta_z.mean()) + (1.0 - MAX_RECIRCULATION) * oat_k
+                    t_mix_pk = MAX_RECIRCULATION * c_hi + (1.0 - MAX_RECIRCULATION) * oat_day_max
+                    vent_adv = max(1.0, (t_mix_pk - 286.0) / max(2.0, t_mix_now - 286.0))
+                    if (we_peak_13 * ret_f * min(1.35, vent_adv) > w_elec * 1.12) and float(ta_z.min()) > (c_lo + 0.65):
+                        ahu_m = "TOU_PRECOOL"
+
                 ahu_modes.append(ahu_m)
 
             active_pre = miss_h | miss_c
             any_pre_active = any(m == "PRE_ACTIVE" for m in ahu_modes)
-            any_flush = any(m == "NIGHT_FLUSH" for m in ahu_modes)
+            any_flush = any(m in ("NIGHT_FLUSH", "TOU_PRECOOL") for m in ahu_modes)
 
-            need_boiler_prewarm = (need_heat and (not self.is_ashp) and (
-                any_pre_active or (steps_to_6am <= int(math.ceil(steps_boiler_warm)) + 2)
-            )) or blr_early
+            if int(_TUNE["boiler_arr_v10"]):
+                steps_b_chk = max(1, steps_to_6am - 1) if int(_TUNE["preheat_edge_v10"]) else steps_to_6am
+                need_boiler_prewarm = ((need_heat or float(cold_z.max()) > 1.0) and (not self.is_ashp) and (
+                    any_pre_active or (steps_b_chk <= int(math.ceil(steps_boiler_warm)) + (1 if int(_TUNE["preheat_edge_v10"]) else 4))
+                )) or blr_early
+            elif int(_TUNE["preheat_edge_v10"]):
+                steps_b_chk = max(1, steps_to_6am - 1)
+                need_boiler_prewarm = (need_heat and (not self.is_ashp) and (
+                    any_pre_active or (steps_b_chk <= int(math.ceil(steps_boiler_warm)) + 1)
+                )) or blr_early
+            else:
+                need_boiler_prewarm = (need_heat and (not self.is_ashp) and (
+                    any_pre_active or (steps_to_6am <= int(math.ceil(steps_boiler_warm)) + 2)
+                )) or blr_early
+            if int(_TUNE["coil_tau_preheat_v10"]) and need_heat and (not self.is_ashp) and max_tau_coil > 55.0:
+                if steps_to_6am <= int(math.ceil(max_tau_coil / 5.0)) + int(math.ceil(steps_boiler_warm)):
+                    need_boiler_prewarm = True
+                    if max_tau_coil > 65.0:
+                        target_tw_6am = self.water_max
             pre_tw_sp = self.water_max if blr_early else (target_tw_6am if need_boiler_prewarm else self.water_min)
 
-            occ_w = np.where(active_pre, ow_base * (2.2 if steps_to_6am <= 2 else (1.5 if steps_to_6am <= 5 else 1.2)), 0.0)
+            if int(_TUNE["preheat_lowp_v10"]) and steps_to_6am >= 3:
+                occ_w = np.where(active_pre, ow_base * 0.45, 0.0)
+                t_mid_p = 0.5 * (np.minimum(self.t_air_est, c_lo) + c_lo)
+                q_air_p = AIR_RHO_CP * self._vav_max_flow * np.maximum(2.0, VAV_MAX_DISCHARGE_K - t_mid_p)
+                q_hyd_p = HYDRAULIC_CAP_COEFF * max(10.0, self.water_max - t_mix_r_pre)
+                q_coil_p = np.minimum(q_hyd_p * np.maximum(0.15, (VAV_MAX_DISCHARGE_K - t_mid_p) / max(1.0, VAV_MAX_DISCHARGE_K - t_mix_r_pre)), q_air_p)
+                q_net_p = np.maximum(2500.0, 0.85 * q_coil_p - self.u_ext * np.maximum(0.0, t_mid_p - oat_k))
+                e_need_p = self.c_air * cold_z + 0.35 * self.c_mass * np.maximum(0.0, (c_lo - 2.0) - self.t_mass_est)
+                tau_rec_p = float((e_need_p / q_net_p).max()) / 60.0
+                urg_p = tau_rec_p / max(mins_to_morning, 5.0)
+                pre_p_cap = float(np.clip(280.0 + max(0.0, (urg_p - 0.65) / 0.35) * (2000.0 - 280.0), 260.0, 2000.0))
+            else:
+                occ_w = np.where(active_pre, ow_base * (2.2 if steps_to_6am <= 2 else (1.5 if steps_to_6am <= 5 else 1.2)), 0.0)
+                pre_p_cap = None
             pre_h_steps = min(3, steps_to_6am) if any_pre_active else 1
             pre_h_roll = max(0, pre_h_steps - 1)
             oat_pre_c = oat_pre_seq[:pre_h_roll] if len(oat_pre_seq) >= pre_h_roll else self._forecast_oat_seq(oat_k, pre_h_roll, max_delta=4.0)
@@ -1711,6 +2450,7 @@ class TransferPolicy:
                 "oat_seq": oat_pre_c,
                 "we_seq": we_pre_c,
                 "wh_seq": wh_pre_c,
+                "low_p_cap": pre_p_cap,
             }
 
         # Occupied COMFORT period: Chance-Constrained Newsvendor Adaptive Safety Margin
@@ -1722,7 +2462,11 @@ class TransferPolicy:
 
         lam_c = 0.12 / max(1, self.num_zones)
         ca_dt = self.c_air / DT_SEC
-        g_eff_term = self.u_ext + 0.12 * self.g_am + 0.15 * ca_dt
+        if int(_TUNE["newsvendor_v9"]):
+            h_amort = float(min(max(rem_occ_steps, 1), 6))
+            g_eff_term = self.u_ext + (0.12 * self.g_am + 0.15 * ca_dt) / h_amort
+        else:
+            g_eff_term = self.u_ext + 0.12 * self.g_am + 0.15 * ca_dt
         if oat_k < np.mean(band_lo):
             c_e_z = w_heat * g_eff_term * (1.0 + 0.04 * np.maximum(0.0, band_lo - oat_k))
         elif oat_k > np.mean(band_hi):
@@ -1732,15 +2476,18 @@ class TransferPolicy:
 
         rho = np.clip(c_e_z / max(lam_c, 1e-6), 0.02, 0.46)
         z_q = np.clip(self._norm_ppf(1.0 - rho), 0.15, 1.80)
-        margin = np.clip(z_q * self.err_ema, float(_TUNE["margin_min"]), float(_TUNE["margin_max"]))
+        margin_lo = np.clip(z_q * self.err_ema, float(_TUNE["margin_min"]), float(_TUNE["margin_max"]))
+        margin_hi = margin_lo
 
         if rem_occ_steps <= 4:
             taper = max(0.20, float(rem_occ_steps) / 4.0)
-            margin = np.minimum(margin * taper, 0.06 if rem_occ_steps > 2 else 0.02)
-            margin = np.maximum(margin, float(_TUNE["margin_min"]))
+            margin_lo = np.minimum(margin_lo * taper, 0.06 if rem_occ_steps > 2 else 0.02)
+            margin_lo = np.maximum(margin_lo, float(_TUNE["margin_min"]))
+            margin_hi = np.minimum(margin_hi * taper, 0.06 if rem_occ_steps > 2 else 0.02)
+            margin_hi = np.maximum(margin_hi, float(_TUNE["margin_min"]))
 
-        target_lo = band_lo + margin
-        target_hi = band_hi - margin
+        target_lo = band_lo + margin_lo
+        target_hi = band_hi - margin_hi
         if (not int(_TUNE["no_mfloor"])) and oat_k < float(band_lo.mean()) - 2.0:
             m_floor = (
                 np.clip(1.30 * self.err_ema, 0.085, 0.28)
@@ -1750,13 +2497,53 @@ class TransferPolicy:
             target_lo = np.minimum(band_hi - 0.10, np.maximum(target_lo, band_lo + m_floor))
 
         w_occ = 0.6 / max(1, self.num_zones)
-        if int(_TUNE["ood_v9"]) and (not self.workday_seen_occ) and p_hol_now > 0.0:
+        hol_hedge_active = False
+        hol_low_p_cap = None
+        if int(_TUNE["fast_holiday_bayes"]) and (not self.workday_seen_occ) and p_hol_now > 0.0:
+            w_occ *= max(0.05, 1.0 - p_hol_now)
+        elif int(_TUNE["ood_v9"]) and (not self.workday_seen_occ) and p_hol_now > 0.0:
             w_occ *= max(0.15, 1.0 - 0.85 * p_hol_now)
+        if int(_TUNE["hol_fast_v10"]) and int(_TUNE["fast_holiday_bayes"]) and comfort_now and (not self.workday_seen_occ) and p_hol_now >= 0.25:
+            p_next_arr = 1.0 - (1.0 - OCC_ARRIVAL_PROB_PER_STEP) ** max(12, self.observed_peak_occ if self.observed_peak_occ > 0 else 2 * self.num_zones)
+            w_occ = (0.6 / max(1, self.num_zones)) * max(0.03, (1.0 - p_hol_now) * p_next_arr)
+            hol_hedge_active = True
+            if p_hol_now >= 0.40:
+                hol_low_p_cap = 360.0
+        elif int(_TUNE["holiday_hedge_v10"]) and comfort_now and (not self.workday_seen_occ) and p_hol_now >= 0.20:
+            hol_hedge_active = True
+            hol_low_p_cap = 260.0
+            target_lo = np.minimum(target_lo, band_lo + 0.025)
         occ_weight = np.full(self.num_zones, w_occ, dtype=np.float64)
         h_steps = min(int(_TUNE["horizon"]), rem_occ_steps)
         h_roll = max(0, h_steps - 1)
         oat_seq = self._forecast_oat_seq(oat_k, h_roll, max_delta=4.0)
         we_seq, wh_seq = self._future_tariff_seq(hour_f, day_i, oat_seq)
+
+        if int(_TUNE["use_l2_bias"]) and oat_k < float(band_lo.mean()):
+            ta_l2 = self.t_air_est
+            c_lo_l2 = self.comfort_window[0]
+            m_cur_l2 = np.maximum(0.0, target_lo - band_lo)
+            cold_push = np.where(ta_l2 < c_lo_l2 + 0.35, 1.35 * self._err_neg_ema, 0.90 * self._err_neg_ema)
+            if int(_TUNE["newsvendor_v9"]):
+                m_keep = np.where((self._cold_miss_streak >= 1) | self.is_ashp, m_cur_l2, m_cur_l2 * 0.92)
+                m_new_l2 = np.clip(np.maximum(m_keep, cold_push), 0.015, 0.34)
+            else:
+                m_new_l2 = np.clip(np.maximum(m_cur_l2 * 0.92, cold_push), 0.015, 0.34)
+            if hour_f >= 9.0 and np.all(ta_l2 > c_lo_l2 + 0.15):
+                m_new_l2 = np.clip(np.minimum(m_cur_l2, np.maximum(0.015, 1.15 * self._err_neg_ema)), 0.015, 0.24)
+            target_lo = np.minimum(band_hi - 0.20, band_lo + m_new_l2)
+
+        if int(_TUNE["htc_plan"]):
+            htc_shifts = self._run_htc_dp_planner(oat_k, hour_f, day_i, True, oat_day_max)
+            for ctrl in self.ahu_controllers:
+                ai = ctrl["ahu_idx"]
+                sh = float(htc_shifts.get(ai, 0.0))
+                if abs(sh) > 1e-4:
+                    zi = ctrl["zone_indices"]
+                    if sh > 0.0:
+                        target_lo[zi] = np.minimum(target_hi[zi] - 0.15, target_lo[zi] + sh)
+                    else:
+                        target_hi[zi] = np.maximum(target_lo[zi] + 0.15, target_hi[zi] + sh)
 
         return {
             "mode": "COMFORT",
@@ -1782,6 +2569,10 @@ class TransferPolicy:
             "oat_seq": oat_seq,
             "we_seq": we_seq,
             "wh_seq": wh_seq,
+            "comfort_now": comfort_now,
+            "has_people": has_people,
+            "hol_hedge": hol_hedge_active,
+            "low_p_cap": hol_low_p_cap,
         }
 
     @staticmethod
@@ -1823,12 +2614,17 @@ class TransferPolicy:
         is_cold_all_day: bool = True,
         oat_day_max: float = 290.0,
         te_z: np.ndarray | None = None,
+        ext_area_z: np.ndarray | None = None,
+        p_roll_cap: np.ndarray | None = None,
+        ta_free0: np.ndarray | None = None,
+        wh_0: float = 0.0,
     ) -> tuple[np.ndarray, np.ndarray]:
         """Vectorized time-varying H-step closed-loop rollout over M candidates (shape (M, Z))."""
         m_cnt = ta_start.shape[0]
         if n_roll <= 0:
             return np.zeros(m_cnt, dtype=np.float64), np.full(m_cnt, self.water_min, dtype=np.float64)
 
+        use_3r = bool(int(_TUNE["obs_3r3c"])) and (te_z is not None) and (ext_area_z is not None)
         ta = ta_start.copy()
         tm = tm_start.copy()
         total_fut = np.zeros(m_cnt, dtype=np.float64)
@@ -1881,7 +2677,23 @@ class TransferPolicy:
             )
             t_mix_cool_f = r_cool_f * t_ret_row + (1.0 - r_cool_f) * oat_s
             t_sup_heat_f = np.minimum(self.sup_air_max, t_mix_cap_f)
-            env_const = u_ext_2d * oat_s + (ta @ adj_sub_t) + q_fix_2d
+            if use_3r:
+                if _step == 0:
+                    c_ext_f = np.maximum(1.0, ext_area_z * 1.65e5)
+                    ce_dt_f = c_ext_f / DT_SEC
+                    g_ae_f = 2.0 * u_ext_z
+                    g_eo_f = 2.0 * u_ext_z
+                    den_ef = np.maximum(ce_dt_f + g_ae_f + g_eo_f, 1e-9)
+                    has_ext_f = (ext_area_z > 0.1)[None, :]
+                    alpha_ef = np.where(has_ext_f, (g_ae_f / den_ef)[None, :], 0.0)
+                    beta_ef = np.where(has_ext_f, (ce_dt_f / den_ef)[None, :], 0.0)
+                    gamma_eof = np.where(has_ext_f, (g_eo_f / den_ef)[None, :], 0.0)
+                    c_ete_f = np.where(has_ext_f, (g_ae_f * ce_dt_f / den_ef)[None, :], 0.0)
+                    c_eoat_f = np.where(has_ext_f, (g_ae_f * g_eo_f / den_ef)[None, :], u_ext_2d)
+                    te_roll = np.broadcast_to(te_z[None, :], (m_cnt, n_z)).copy()
+                env_const = c_ete_f * te_roll + c_eoat_f * oat_s + (ta @ adj_sub_t) + q_fix_2d
+            else:
+                env_const = u_ext_2d * oat_s + (ta @ adj_sub_t) + q_fix_2d
 
             q_hyd_f = HYDRAULIC_CAP_COEFF * np.maximum(0.0, t_w_f - t_sup_heat_f)[:, None]
             ta_f = (ca_dt_2d * ta + g_m_2d * tm + env_const) * inv_k_base_2d
@@ -1931,6 +2743,8 @@ class TransferPolicy:
 
             max_z_f = f_act.max(1)
             p_f = (MAX_STATIC_PRESSURE_PA * (max_z_f * inv_f_vav) ** 2).clip(MIN_STATIC_PRESSURE_PA, MAX_STATIC_PRESSURE_PA)
+            if p_roll_cap is not None and _step < 2:
+                p_f = np.minimum(p_f, p_roll_cap)
             p_fan = f_ahu * p_f * (2.0 - r_row) / FAN_EFFICIENCY
             p_chill = f_ahu * AIR_RHO_CP * np.maximum(0.0, t_mix_row - t_sup_row[:, 0]) / COOLING_COP
             q_gas = q_rh.sum(1)
@@ -1949,6 +2763,8 @@ class TransferPolicy:
                 tw_k = (t_sup_row + q_rh * tw_cap_div).max(1)
                 tw_peak = np.maximum(tw_peak, np.where(q_gas > 20.0, tw_k, self.water_min))
 
+            if use_3r:
+                te_roll = np.where(has_ext_f, alpha_ef * ta_next + beta_ef * te_roll + gamma_eof * oat_s, ta_next)
             ta = ta_next
             tm = tm_next
             if not self.is_ashp:
@@ -1961,7 +2777,10 @@ class TransferPolicy:
             oat_end = float(oat_seq[-1])
             we_end = float(we_seq[-1])
             wh_end = float(wh_seq[-1])
-            env_end = u_ext_2d * oat_end + (ta @ adj_sub_t) + q_fix_2d
+            if use_3r:
+                env_end = c_ete_f * te_roll + c_eoat_f * oat_end + (ta @ adj_sub_t) + q_fix_2d
+            else:
+                env_end = u_ext_2d * oat_end + (ta @ adj_sub_t) + q_fix_2d
             ta_drift_end = (ca_dt_2d * ta + g_m_2d * tm + env_end) * inv_k_base_2d - ta
 
             band_span = np.maximum(0.0, t_hi_2d - t_lo_2d)
@@ -1981,78 +2800,68 @@ class TransferPolicy:
             t_mix_end = MAX_RECIRCULATION * t_ret_end + (1.0 - MAX_RECIRCULATION) * oat_end
             cool_free = (t_ret_end - oat_end) > (MIN_STATIC_PRESSURE_PA * ECON_K_PER_PA) and (t_mix_end <= 286.15)
 
-            if is_cold_all_day:
-                eta_air_h = eta_air
-                eta_mass_h = eta_air * frac_keep * u_rem
-                wh_bank = wh_end
-                eta_air_c = eta_air
-                eta_mass_c = eta_mass_h
-                c_cool_fut = 0.0 if cool_free else (we_end / COOLING_COP)
-            else:
-                eta_air_h = 0.85 * eta_air
-                eta_mass_h = eta_air_h * frac_keep * (0.65 * u_rem)
-                wh_bank = 0.85 * wh_end
+            if int(_TUNE["sym_bank_v9"]):
+                cold_str = float(np.clip((float(np.mean(lo)) - oat_day_max) / 8.0, 0.0, 1.0))
+                d_tm_h = np.where(
+                    ta_drift_end < -0.005,
+                    np.where(tm >= tm_ref_2d, tm - tm_ref_2d, 0.45 * (tm - tm_ref_2d)).clip(-0.8, 2.5),
+                    0.0,
+                )
+                d_tm_c = np.where(
+                    ta_drift_end > 0.005,
+                    np.where(tm_ref_2d >= tm, tm_ref_2d - tm, 0.45 * (tm_ref_2d - tm)).clip(-0.6, 2.5),
+                    0.0,
+                )
+                eta_air_h = (0.85 + 0.15 * cold_str) * eta_air
+                eta_mass_h = eta_air_h * frac_keep * (0.65 + 0.35 * cold_str) * u_rem
+                wh_bank = (0.85 + 0.15 * cold_str) * wh_end
                 eta_air_c = eta_air_h
                 eta_mass_c = eta_mass_h
-                c_cool_fut = (
-                    ((0.18 if oat_day_max > float(hi.mean()) - 2.0 else 0.05) * (we_end / COOLING_COP))
-                    if cool_free
-                    else 0.85 * (we_end / COOLING_COP)
+                if is_cold_all_day:
+                    c_cool_fut = 0.0 if cool_free else (we_end / COOLING_COP)
+                else:
+                    c_cool_fut = (
+                        ((0.18 if oat_day_max > float(hi.mean()) - 2.0 else 0.05) * (we_end / COOLING_COP))
+                        if cool_free
+                        else 0.85 * (we_end / COOLING_COP)
+                    )
+                val_bank = (
+                    wh_bank * ((eta_air_h * ca_dt)[None, :] * bank_h + (eta_mass_h * cm_dt_z)[None, :] * d_tm_h).sum(1)
+                    + c_cool_fut * ((eta_air_c * ca_dt)[None, :] * bank_c + (eta_mass_c * cm_dt_z)[None, :] * d_tm_c).sum(1)
                 )
+            else:
+                if is_cold_all_day:
+                    eta_air_h = eta_air
+                    eta_mass_h = eta_air * frac_keep * u_rem
+                    wh_bank = wh_end
+                    eta_air_c = eta_air
+                    eta_mass_c = eta_mass_h
+                    c_cool_fut = 0.0 if cool_free else (we_end / COOLING_COP)
+                else:
+                    eta_air_h = 0.85 * eta_air
+                    eta_mass_h = eta_air_h * frac_keep * (0.65 * u_rem)
+                    wh_bank = 0.85 * wh_end
+                    eta_air_c = eta_air_h
+                    eta_mass_c = eta_mass_h
+                    c_cool_fut = (
+                        ((0.18 if oat_day_max > float(hi.mean()) - 2.0 else 0.05) * (we_end / COOLING_COP))
+                        if cool_free
+                        else 0.85 * (we_end / COOLING_COP)
+                    )
 
-            val_bank = (
-                wh_bank * ((eta_air_h * ca_dt)[None, :] * bank_h + (eta_mass_h * cm_dt_z)[None, :] * bank_tm_h).sum(1)
-                + c_cool_fut * ((eta_air_c * ca_dt)[None, :] * bank_c + (eta_mass_c * cm_dt_z)[None, :] * bank_tm_c).sum(1)
-            )
+                val_bank = (
+                    wh_bank * ((eta_air_h * ca_dt)[None, :] * bank_h + (eta_mass_h * cm_dt_z)[None, :] * bank_tm_h).sum(1)
+                    + c_cool_fut * ((eta_air_c * ca_dt)[None, :] * bank_c + (eta_mass_c * cm_dt_z)[None, :] * bank_tm_c).sum(1)
+                )
+            if int(_TUNE["vent_p_reset_v10"]) and ta_free0 is not None and oat_end < float(lo.mean()) - 2.0:
+                df_drag = np.maximum(0.0, ta_free0[None, :] - ta_start[1:, :])
+                if np.any(df_drag > 1e-4):
+                    mu_vent_r = 1.0 + 0.30 * max(0.0, float(lo.mean()) - oat_end) / max(3.0, VAV_MAX_DISCHARGE_K - float(lo.mean()))
+                    drag_pen = (wh_0 if wh_0 > 0.0 else wh_end) * min(1.8, mu_vent_r) * (
+                        (eta_air * frac_keep * ca_dt)[None, :] * df_drag
+                    ).sum(1)
+                    total_fut[1:] += drag_pen
             total_fut -= val_bank
-
-            val_m = _ML_MODELS.get("value")
-            if (
-                int(_TUNE["use_ml_val"])
-                and float(_TUNE["val_alpha"]) > 0.0
-                and m_cnt > 1
-                and val_m is not None
-                and val_m.get("kind", "none") != "none"
-            ):
-                c_lo_m = float(lo.mean())
-                c_hi_m = float(hi.mean())
-                ta_mean_z = ta.mean(0)
-                te_m = float(te_z.mean()) if te_z is not None else float(ta_mean_z.mean())
-                oat_fc_long = self._forecast_oat_seq(oat_end, 72, max_delta=12.0)
-                ua_tau_m = float(np.mean(u_ext_z / np.maximum(ca_dt, 1.0)))
-                e_bk_h = float(np.sum(ca_dt * np.clip(ta_mean_z - c_lo_m, 0.0, 2.5)))
-                e_bk_c = float(np.sum(ca_dt * np.clip(c_hi_m - ta_mean_z, 0.0, 2.5)))
-                tm_means = tm.mean(1)
-                tm_ref_m = float(tm_ref_z.mean())
-                base_feat = np.array(
-                    [
-                        float(np.mean(ta_mean_z - c_lo_m)) / 5.0,
-                        float(np.min(ta_mean_z - c_lo_m)) / 5.0,
-                        float(np.max(ta_mean_z - c_hi_m)) / 5.0,
-                        (tm_ref_m - c_lo_m) / 5.0,
-                        (te_m - c_lo_m) / 10.0,
-                        (oat_end - c_lo_m) / 20.0,
-                        (float(oat_fc_long[23]) - oat_end) / 10.0,
-                        (float(oat_fc_long[71]) - oat_end) / 10.0,
-                        (oat_day_max - c_lo_m) / 20.0,
-                        float(rem_occ_steps - n_roll) / 156.0,
-                        0.0,
-                        0.0,
-                        we_end * 1e6,
-                        wh_end * 1e6,
-                        ua_tau_m,
-                        e_bk_h * wh_end,
-                        e_bk_c * (we_end / 3.5),
-                        float(self._k_ahus),
-                    ],
-                    dtype=np.float64,
-                )
-                X_cand = np.broadcast_to(base_feat, (m_cnt, 18)).copy()
-                X_cand[:, 3] = (tm_means - c_lo_m) / 5.0
-                v_ref = float(_ml_predict(base_feat, val_m, clip_min=0.0))
-                v_cand = _ml_predict(X_cand, val_m, clip_min=0.0)
-                dv_slab = np.clip(v_cand - v_ref, -0.06, 0.06)
-                total_fut += float(_TUNE["val_alpha"]) * dv_slab
 
         tail_min_rem = (n_roll + 1) if int(_TUNE["ctrl_v9"]) else n_roll
         if is_comfort and rem_occ_steps > tail_min_rem:
@@ -2084,15 +2893,83 @@ class TransferPolicy:
 
         ahu_mode = ctx["ahu_modes"][a_idx] if a_idx < len(ctx["ahu_modes"]) else ctx["mode"]
         p_cap_ov = ctx.get("low_p_cap")
-        if p_cap_ov is not None and float(p_cap_ov) < self._p_max_eff:
+        if (
+            int(_TUNE["heat_pcap_v10"])
+            and (not ctx.get("_p_cap_applied", False))
+            and n_z > 0
+            and ahu_mode in ("COMFORT", "PRE_ACTIVE")
+            and oat_k < self.comfort_window[0] - 8.0
+            and (not bool(np.any(ta > ctx["target_hi"][z_idx])))
+        ):
+            lo_hp = ctx["band_lo"][z_idx]
+            max_def_hp = float(np.maximum(0.0, lo_hp - ta).max())
+            if ahu_mode == "PRE_ACTIVE":
+                hp_cap = 350.0 if max_def_hp <= 12.0 else 500.0
+            else:
+                hp_cap = 350.0 if max_def_hp <= 0.60 else (350.0 + min(1.0, (max_def_hp - 0.60) / 1.40) * 450.0)
+            p_cap_ov = hp_cap if p_cap_ov is None else min(float(p_cap_ov), hp_cap)
+        if (not ctx.get("_p_cap_applied", False)) and p_cap_ov is not None and float(p_cap_ov) < self._p_max_eff:
             old_pmax_eff, old_p_anc = self._p_max_eff, self._p_anchors
             self._p_max_eff = max(self._p_min_eff, float(p_cap_ov))
             self._p_anchors = np.clip(old_p_anc, self._p_min_eff, self._p_max_eff)
             try:
-                sub_ctx = {**ctx, "low_p_cap": None}
+                sub_ctx = {**ctx, "low_p_cap": None, "_p_cap_applied": True}
                 return self._optimize_ahu(ctrl, oat_k, water_temp_now, sub_ctx, w_elec, w_heat)
             finally:
                 self._p_max_eff, self._p_anchors = old_pmax_eff, old_p_anc
+        if (
+            int(_TUNE["use_l4_shoulder"])
+            and (not ctx.get("_shoulder_done", False))
+            and n_z > 0
+            and ahu_mode == "COMFORT"
+            and oat_k < self.comfort_window[1]
+        ):
+            lo_sh = ctx["band_lo"][z_idx]
+            t_hi_sh = ctx["target_hi"][z_idx]
+            if bool(np.any(ta < lo_sh + 0.80)) and bool(np.any(ta > t_hi_sh - 0.25)):
+                old_sh = int(_TUNE["use_shoulder_opt"])
+                old_tbase = self._t_cmd_base
+                old_pmax_s, old_panc_s = self._p_max_eff, self._p_anchors
+                _TUNE["use_shoulder_opt"] = 1
+                try:
+                    extra_t = np.array([291.5, 293.0, 294.5], dtype=np.float64)
+                    self._t_cmd_base = np.unique(
+                        np.clip(np.concatenate([old_tbase, extra_t]), self.sup_air_min, self.sup_air_max)
+                    )
+                    if int(_TUNE["shoulder_cold_uncap_v10"]) and (
+                        oat_k < self.comfort_window[0] - 6.0 or bool(np.any(ta < lo_sh + 0.10))
+                    ):
+                        self._p_anchors = np.unique(
+                            np.clip(
+                                np.concatenate([old_panc_s, np.array([300.0, 450.0], dtype=np.float64)]),
+                                self._p_min_eff,
+                                self._p_max_eff,
+                            )
+                        )
+                    elif int(_TUNE["shoulder_p_uncap_v10"]):
+                        self._p_anchors = np.unique(
+                            np.clip(
+                                np.concatenate([old_panc_s, np.array([300.0, 450.0], dtype=np.float64)]),
+                                self._p_min_eff,
+                                self._p_max_eff,
+                            )
+                        )
+                    elif int(_TUNE["scale_geom_v10"]):
+                        ca_sh = self.c_air[z_idx] / DT_SEC
+                        q_sh_cool = np.maximum(0.0, ca_sh * (ta - t_hi_sh) + self.zone_area[z_idx] * 10.0)
+                        f_sh_req = q_sh_cool / (AIR_RHO_CP * np.maximum(2.0, ta - max(self.sup_air_min, 286.0)))
+                        p_sh_req = float(MAX_STATIC_PRESSURE_PA * (float(np.max(f_sh_req)) / max(self._vav_max_flow, 0.5)) ** 2)
+                        self._p_max_eff = max(self._p_min_eff, min(self.static_p_max, max(450.0, p_sh_req)))
+                        self._p_anchors = np.clip(old_panc_s, self._p_min_eff, self._p_max_eff)
+                    else:
+                        self._p_max_eff = max(self._p_min_eff, min(self._p_max_eff, 450.0))
+                        self._p_anchors = np.clip(old_panc_s, self._p_min_eff, self._p_max_eff)
+                    sub_sh = {**ctx, "_shoulder_done": True}
+                    return self._optimize_ahu(ctrl, oat_k, water_temp_now, sub_sh, w_elec, w_heat)
+                finally:
+                    _TUNE["use_shoulder_opt"] = old_sh
+                    self._t_cmd_base = old_tbase
+                    self._p_max_eff, self._p_anchors = old_pmax_s, old_panc_s
         if n_z == 0 or ahu_mode in ("IDLE", "PRE_WAIT"):
             return {
                 "run": 0,
@@ -2152,6 +3029,52 @@ class TransferPolicy:
                 "tw_future_need": self.water_min,
             }
 
+        if ahu_mode == "TOU_PRECOOL":
+            t_floor_pc = ctx["target_lo"][z_idx] + 0.35
+            warm_pc = ta > t_floor_pc + 0.20
+            if not np.any(warm_pc):
+                return {
+                    "run": 0,
+                    "recirc": MAX_RECIRCULATION,
+                    "t_sup_cmd": self.sup_air_max,
+                    "t_sup_actual": t_ret_init,
+                    "p_static": MIN_STATIC_PRESSURE_PA,
+                    "dampers": np.full(n_z, VAV_MIN_DAMPER, dtype=np.float64),
+                    "g_air": np.zeros(n_z, dtype=np.float64),
+                    "f_act": np.zeros(n_z, dtype=np.float64),
+                    "reheat_w": np.zeros(n_z, dtype=np.float64),
+                    "t_ret": t_ret_init,
+                    "tw_future_need": self.water_min,
+                }
+            p_pc = MIN_STATIC_PRESSURE_PA
+            fmax_pc = VAV_MAX_FLOW * math.sqrt(p_pc / MAX_STATIC_PRESSURE_PA)
+            t_sup_pc = float(np.clip(286.0, self.sup_air_min, self.sup_air_max))
+            ca_dt_pc = self.c_air[z_idx] / DT_SEC
+            g_want_pc = np.where(
+                warm_pc,
+                ca_dt_pc * np.maximum(0.0, ta - t_floor_pc) / np.maximum(1.5, ta - t_sup_pc),
+                0.0,
+            )
+            d_pc = np.clip((g_want_pc / AIR_RHO_CP) / max(fmax_pc, 1e-4), VAV_MIN_DAMPER, 0.85)
+            f_unr_pc = d_pc * fmax_pc
+            f_act_pc = f_unr_pc * min(1.0, AHU_MAX_FLOW / max(float(np.sum(f_unr_pc)), 1e-6))
+            f_sum_pc = float(np.sum(f_act_pc))
+            t_ret_pc = float(np.sum(f_act_pc * ta) / f_sum_pc) if f_sum_pc > 1e-6 else t_ret_init
+            t_mix_pc = MAX_RECIRCULATION * t_ret_pc + (1.0 - MAX_RECIRCULATION) * oat_k
+            return {
+                "run": 1,
+                "recirc": MAX_RECIRCULATION,
+                "t_sup_cmd": t_sup_pc,
+                "t_sup_actual": min(t_mix_pc, t_sup_pc),
+                "p_static": p_pc,
+                "dampers": d_pc,
+                "g_air": AIR_RHO_CP * f_act_pc,
+                "f_act": f_act_pc,
+                "reheat_w": np.zeros(n_z, dtype=np.float64),
+                "t_ret": t_ret_pc,
+                "tw_future_need": self.water_min,
+            }
+
         lo = ctx["band_lo"][z_idx]
         hi = ctx["band_hi"][z_idx]
         t_lo = ctx["target_lo"][z_idx]
@@ -2172,27 +3095,40 @@ class TransferPolicy:
         q_inter_ext_z = q_inter_z - (adj_sub @ ta)
         q_bias_z = self.q_bias[z_idx]
 
-        gain_w_m2 = 10.0 if comfort_end else 2.0
-        occ_w_zone = 100.0 if comfort_end else 0.0
-        q_int_z = self.zone_area[z_idx] * gain_w_m2 + occ_w_zone
+        if int(_TUNE["qint_exact_v10"]):
+            comfort_now_0 = bool(ctx.get("comfort_now", comfort_end))
+            gain_w_m2 = 10.0 if comfort_now_0 else 2.0
+            occ_w_zone = 100.0 if comfort_now_0 else 0.0
+            q_int_z = self.zone_area[z_idx] * gain_w_m2 + occ_w_zone
+            q_int_roll_z = self.zone_area[z_idx] * (10.0 if comfort_end else 2.0) + (100.0 if comfort_end else 0.0)
+        else:
+            gain_w_m2 = 10.0 if comfort_end else 2.0
+            occ_w_zone = 100.0 if comfort_end else 0.0
+            q_int_z = self.zone_area[z_idx] * gain_w_m2 + occ_w_zone
+            q_int_roll_z = q_int_z
 
-        q_ml_res_z = np.zeros(n_z, dtype=np.float64)
-        if int(_TUNE["use_ml_res"]):
-            d_ta_z = ta - self.prev_ta_res[z_idx]
-            dt_res_z = self._predict_ml_res(
-                z_idx, ta, tm, self.te_est[z_idx], oat_k, self.t_air_est,
-                self.prev_zone_f_act[z_idx] * AIR_RHO_CP, np.zeros(n_z, dtype=np.float64),
-                k_base_z, comfort_end, ctx["hour_f"], d_ta_z,
-                np.full(n_z, self.off_steps_ahu[a_idx]), self.err_ema[z_idx],
-            )
-            q_ml_res_z = k_base_z * dt_res_z
-        n_z_vec = ca_dt * ta + g_m_eff_z * tm + u_ext_z * oat_k + q_inter_z + q_int_z + q_bias_z + q_ml_res_z
+        use_3r_opt = bool(int(_TUNE["obs_3r3c"]))
+        if use_3r_opt:
+            _, c_e_te_o, c_e_oat_o, alpha_e_o, beta_e_o, gamma_eo_o, has_ext_o = self._ext_coeffs()
+            q_ext_o0 = c_e_te_o[z_idx] * self.te_est[z_idx] + c_e_oat_o[z_idx] * oat_k
+        else:
+            q_ext_o0 = u_ext_z * oat_k
+        n_z_vec = ca_dt * ta + g_m_eff_z * tm + q_ext_o0 + q_inter_z + q_int_z + q_bias_z
         ta_free = n_z_vec / k_base_z
         tm_free = (1.0 - gamma_m_z) * tm + gamma_m_z * ta_free
+        if use_3r_opt:
+            te_free = np.where(
+                has_ext_o[z_idx],
+                alpha_e_o[z_idx] * ta_free + beta_e_o[z_idx] * self.te_est[z_idx] + gamma_eo_o[z_idx] * oat_k,
+                ta_free,
+            )
+            q_ext_o1 = c_e_te_o[z_idx] * te_free + c_e_oat_o[z_idx] * oat_k
+        else:
+            q_ext_o1 = u_ext_z * oat_k
 
         # Fast cut if all zones stay cleanly inside [t_lo, t_hi] now and next step
         q_inter_1 = adj_sub @ ta_free + q_inter_ext_z
-        n_z_1_off = ca_dt * ta_free + g_m_eff_z * tm_free + u_ext_z * oat_k + q_inter_1 + q_int_z + q_bias_z
+        n_z_1_off = ca_dt * ta_free + g_m_eff_z * tm_free + q_ext_o1 + q_inter_1 + q_int_roll_z + q_bias_z
         ta_free_1 = n_z_1_off / k_base_z
         if np.all((ta_free >= t_lo) & (ta_free <= t_hi)) and np.all((ta_free_1 >= t_lo) & (ta_free_1 <= t_hi)):
             return {
@@ -2233,6 +3169,34 @@ class TransferPolicy:
         need_heat = ta_free < t_lo
         any_cool = bool(np.any(need_cool))
         any_heat = bool(np.any(need_heat))
+        pl_active = (
+            bool(int(_TUNE["partload_duty"]))
+            and ahu_mode == "COMFORT"
+            and int(ctx["rem_occ_steps"]) >= 4
+            and n_z > 0
+            and float(np.mean(need_heat | need_cool)) <= 0.50
+            and (any_heat ^ any_cool)
+        )
+        pwm_active = (
+            bool(int(_TUNE["pwm_duty_v10"]))
+            and ahu_mode == "COMFORT"
+            and int(ctx["rem_occ_steps"]) >= 4
+            and n_z > 0
+            and (any_heat ^ any_cool)
+            and (
+                (float(np.mean(need_heat | need_cool)) <= 0.65)
+                or (any_heat and oat_k < float(lo.mean()) - 2.0 and float(np.mean(ta_free < lo + 0.35)) <= 0.85)
+            )
+        )
+        if pl_active or pwm_active:
+            h_roll = max(h_roll, min(8 if pl_active else 7, int(ctx["rem_occ_steps"]) - 1))
+            if len(oat_seq) < h_roll:
+                oat_seq = self._forecast_oat_seq(oat_k, h_roll, max_delta=4.0)
+                we_seq, wh_seq = self._future_tariff_seq(ctx["hour_f"], ctx["day_i"], oat_seq)
+            else:
+                oat_seq = oat_seq[:h_roll]
+                we_seq = we_seq[:h_roll]
+                wh_seq = wh_seq[:h_roll]
 
         t_cands_list: list[tuple[float, float]] = []
         if not any_cool:
@@ -2310,16 +3274,28 @@ class TransferPolicy:
         f_sorted = np.sort(f_req_tc, axis=1)
         f1 = f_sorted[:, -1]
         f2 = f_sorted[:, -2] if n_z >= 2 else f1
-        p1 = np.clip(MAX_STATIC_PRESSURE_PA * (f1 / VAV_MAX_FLOW) ** 2, self._p_min_eff, self._p_max_eff)
-        p2 = np.clip(MAX_STATIC_PRESSURE_PA * (f2 / VAV_MAX_FLOW) ** 2, self._p_min_eff, self._p_max_eff)
+        vav_max_f = self._vav_max_flow
+        p1 = np.clip(MAX_STATIC_PRESSURE_PA * (f1 / vav_max_f) ** 2, self._p_min_eff, self._p_max_eff)
+        p2 = np.clip(MAX_STATIC_PRESSURE_PA * (f2 / vav_max_f) ** 2, self._p_min_eff, self._p_max_eff)
         p_mid = 0.5 * (self._p_min_eff + p1)
 
-        anchors = np.broadcast_to(self._p_anchors[None, :], (n_tc, len(self._p_anchors)))
-        if int(_TUNE["use_fine_p"]):
+        if int(_TUNE["pgrid_v9"]):
+            f3 = f_sorted[:, -3] if n_z >= 3 else f2
+            p3 = np.clip(MAX_STATIC_PRESSURE_PA * (f3 / vav_max_f) ** 2, self._p_min_eff, self._p_max_eff)
             p_q25 = 0.75 * self._p_min_eff + 0.25 * p1
-            p_q75 = 0.25 * self._p_min_eff + 0.75 * p1
-            p_mat = np.column_stack([p1, p2, p_mid, p_q25, p_q75, anchors])
+            anc_v9 = np.clip(
+                np.array([200.0, 260.0, 330.0, 500.0, 900.0, 1500.0, 2000.0], dtype=np.float64),
+                self._p_min_eff,
+                self._p_max_eff,
+            )
+            anchors = np.broadcast_to(anc_v9[None, :], (n_tc, len(anc_v9)))
+            if int(_TUNE["vent_p_reset_v10"]):
+                p_trim = np.clip(0.82 * p1, self._p_min_eff, self._p_max_eff)
+                p_mat = np.column_stack([p1, p2, p3, p_trim, p_q25, p_mid, anchors])
+            else:
+                p_mat = np.column_stack([p1, p2, p3, p_q25, p_mid, anchors])
         else:
+            anchors = np.broadcast_to(self._p_anchors[None, :], (n_tc, len(self._p_anchors)))
             p_mat = np.column_stack([p1, p2, p_mid, anchors])
         n_p = p_mat.shape[1]
 
@@ -2333,7 +3309,7 @@ class TransferPolicy:
         free_air_heat = np.repeat(free_air_heat_tc, n_p, axis=0)
         need_h_2d = np.broadcast_to(need_h_tc, (n_tc, n_z)).repeat(n_p, axis=0)
 
-        fmax_g = VAV_MAX_FLOW * np.sqrt(p_g / MAX_STATIC_PRESSURE_PA)
+        fmax_g = vav_max_f * np.sqrt(p_g / MAX_STATIC_PRESSURE_PA)
         dampers = np.clip(f_req_g / np.maximum(fmax_g, 1e-4), VAV_MIN_DAMPER, 1.0)
 
         f_unres = dampers * fmax_g
@@ -2354,7 +3330,21 @@ class TransferPolicy:
             0.0,
         )
         t_next_no_rh = (n_z_vec[None, :] + g_act * t_sup_g) / (k_base_z[None, :] + g_act)
-        t_temper_lim = lo[None, :] + 0.05
+        if int(_TUNE["tight_temper"]) or int(_TUNE["staggered_preheat"]):
+            t_temper_lim = (
+                (lo[None, :] + 0.015)
+                if comfort_end
+                else np.where(need_h_2d, lo[None, :] + 0.015, float(self.eco_window[0]) + 0.02)
+            )
+        elif int(_TUNE["temper_v9"]):
+            temper_buf = np.clip(0.015 + 0.30 * self._err_neg_ema[z_idx], 0.02, 0.08)
+            t_temper_lim = (
+                (lo[None, :] + temper_buf[None, :])
+                if comfort_end
+                else np.where(need_h_2d, lo[None, :] + temper_buf[None, :], float(self.eco_window[0]) + 0.02)
+            )
+        else:
+            t_temper_lim = lo[None, :] + 0.05
         q_rh_temper = np.where(
             (~need_h_2d) & (t_next_no_rh < t_temper_lim),
             np.maximum(0.0, (k_base_z[None, :] + g_act) * t_temper_lim - n_z_vec[None, :] - g_act * t_sup_g),
@@ -2384,6 +3374,227 @@ class TransferPolicy:
 
         imm_cost = regret_0 + energy_0
         m_all = ta_next.shape[0]
+        n_main_pl = m_all
+        if pl_active:
+            if any_heat:
+                pl_pairs = np.array(t_cands_list[:1], dtype=np.float64)
+            else:
+                ts_vals = [min(p[1] * t_ret + (1.0 - p[1]) * oat_k, p[0]) for p in t_cands_list]
+                idx_cool_b = int(np.argmin(ts_vals))
+                sel_b = [t_cands_list[idx_cool_b]]
+                econ_idx = [i_p for i_p, p in enumerate(t_cands_list) if p[1] < MAX_RECIRCULATION - 0.05]
+                if econ_idx:
+                    idx_ec_b = min(econ_idx, key=lambda i_p: ts_vals[i_p])
+                    if idx_ec_b != idx_cool_b:
+                        sel_b.append(t_cands_list[idx_ec_b])
+                pl_pairs = np.asarray(sel_b, dtype=np.float64)
+            n_ptc = len(pl_pairs)
+            tcmd_ptc = pl_pairs[:, 0:1]
+            r_ptc = pl_pairs[:, 1:2]
+            tmix_ptc = r_ptc * t_ret + (1.0 - r_ptc) * oat_k
+            tsup_ptc = np.minimum(tmix_ptc, tcmd_ptc)
+            qhyd_ptc = HYDRAULIC_CAP_COEFF * np.maximum(0.0, t_w_avail - tsup_ptc)
+            b_blocks = []
+            for b_k in (0.35, 0.70):
+                if any_heat:
+                    tgb = np.minimum(t_hi[None, :] - 0.10, t_lo[None, :] + b_k)
+                    free_hb = need_heat[None, :] & (tsup_ptc > tgb + 0.12)
+                    g_fhb = np.where(free_hb, k_base_z[None, :] * (tgb - ta_free[None, :]) / np.maximum(0.15, tsup_ptc - tgb), 0.0)
+                    q_dhb = np.maximum(0.0, k_base_z[None, :] * (tgb - ta_free[None, :]))
+                    g_chb = np.where(need_heat[None, :] & (~free_hb), q_dhb / np.maximum(0.5, VAV_MAX_DISCHARGE_K - tgb), 0.0)
+                    g_cap_b = np.maximum(60.0, qhyd_ptc / np.maximum(1.5, VAV_MAX_DISCHARGE_K - tsup_ptc))
+                    freq_b = np.where(need_heat[None, :], np.maximum(g_fhb, np.minimum(g_chb, g_cap_b)), 0.0) / AIR_RHO_CP
+                else:
+                    tgb = np.maximum(t_lo[None, :] + 0.10, t_hi[None, :] - b_k)
+                    can_cb = tsup_ptc < (tgb - 0.12)
+                    freq_b = np.where(need_cool[None, :] & can_cb, k_base_z[None, :] * (ta_free[None, :] - tgb) / np.maximum(0.15, tgb - tsup_ptc), 0.0) / AIR_RHO_CP
+                f1_b = np.sort(freq_b, axis=1)[:, -1]
+                p1_b = np.clip(MAX_STATIC_PRESSURE_PA * (f1_b / VAV_MAX_FLOW) ** 2, self._p_min_eff, self._p_max_eff)
+                p_mb = np.column_stack([np.full(n_ptc, self._p_min_eff, dtype=np.float64), p1_b])
+                pg_b = p_mb.reshape(-1, 1)
+                tcmd_gb = np.repeat(tcmd_ptc, 2, axis=0)
+                r_gb = np.repeat(r_ptc, 2, axis=0)
+                tsup_gb = np.repeat(tsup_ptc, 2, axis=0)
+                tmix_gb = np.repeat(tmix_ptc, 2, axis=0)
+                qhyd_gb = np.repeat(qhyd_ptc, 2, axis=0)
+                freq_gb = np.repeat(freq_b, 2, axis=0)
+                fmax_gb = VAV_MAX_FLOW * np.sqrt(pg_b / MAX_STATIC_PRESSURE_PA)
+                damp_gb = np.clip(freq_gb / np.maximum(fmax_gb, 1e-4), VAV_MIN_DAMPER, 1.0)
+                funr_gb = damp_gb * fmax_gb
+                fact_gb = funr_gb * np.minimum(1.0, AHU_MAX_FLOW / np.maximum(np.sum(funr_gb, axis=1, keepdims=True), 1e-6))
+                fahu_gb = np.sum(fact_gb, axis=1)
+                gact_gb = AIR_RHO_CP * fact_gb
+                if int(_TUNE["exact_tret"]):
+                    tret_gb = (fact_gb @ ta)[:, None] / np.maximum(fahu_gb[:, None], 1e-6)
+                    tmix_gb = r_gb * tret_gb + (1.0 - r_gb) * oat_k
+                    tsup_gb = np.minimum(tmix_gb, tcmd_gb)
+                    qhyd_gb = HYDRAULIC_CAP_COEFF * np.maximum(0.0, t_w_avail - tsup_gb)
+                if any_heat:
+                    nh_gb = np.broadcast_to(need_heat[None, :], (n_ptc, n_z)).repeat(2, axis=0)
+                    fh_gb = np.repeat(free_hb, 2, axis=0)
+                    qrh_h_gb = np.where(nh_gb & (~fh_gb), np.maximum(0.0, (k_base_z[None, :] + gact_gb) * tgb - n_z_vec[None, :] - gact_gb * tsup_gb), 0.0)
+                else:
+                    nh_gb = np.zeros((2 * n_ptc, n_z), dtype=bool)
+                    qrh_h_gb = np.zeros((2 * n_ptc, n_z), dtype=np.float64)
+                tnrh_gb = (n_z_vec[None, :] + gact_gb * tsup_gb) / (k_base_z[None, :] + gact_gb)
+                qrh_t_gb = np.where((~nh_gb) & (tnrh_gb < t_temper_lim), np.maximum(0.0, (k_base_z[None, :] + gact_gb) * t_temper_lim - n_z_vec[None, :] - gact_gb * tsup_gb), 0.0)
+                qrh_gb = np.clip(qrh_h_gb + qrh_t_gb, 0.0, np.minimum(gact_gb * np.maximum(0.0, VAV_MAX_DISCHARGE_K - tsup_gb), qhyd_gb))
+                ta_nb = (n_z_vec[None, :] + qrh_gb + gact_gb * tsup_gb) / (k_base_z[None, :] + gact_gb)
+                tm_nb = (1.0 - gamma_m_z[None, :]) * tm[None, :] + gamma_m_z[None, :] * ta_nb
+                dev_b = np.maximum(0.0, np.maximum(lo[None, :] - ta_nb, ta_nb - hi[None, :]))
+                reg_b_m = dev_b * 0.2 if dev_b.max() <= 5.0 else np.where(dev_b <= 5.0, dev_b * 0.2, 1.0 + ((dev_b - 5.0) * 0.2) ** 2)
+                reg0_b = (ow[None, :] * reg_b_m).sum(1)
+                pfan_b = fahu_gb * pg_b[:, 0] * (2.0 - r_gb[:, 0]) / FAN_EFFICIENCY
+                pchill_b = fahu_gb * AIR_RHO_CP * np.maximum(0.0, tmix_gb[:, 0] - tsup_gb[:, 0]) / COOLING_COP
+                qgas_b = qrh_gb.sum(1)
+                fw_b = qrh_gb / (WATER_RHO_CP * np.maximum(2.0, t_w_avail - tsup_gb))
+                dp_b = np.where(qgas_b > 20.0, ((fw_b.max(1) * 3600.0 / (0.99 * VAV_REHEAT_KV)) ** 2).clip(0.005, self.dp_max), 0.0)
+                ppump_b = fw_b.sum(1) * dp_b * PASCALS_PER_BAR / PUMP_EFFICIENCY
+                imm_b = reg0_b + w_elec * (pfan_b + pchill_b + ppump_b) + w_heat * qgas_b
+                b_blocks.append((pg_b, tcmd_gb, r_gb, tsup_gb, damp_gb, gact_gb, fact_gb, qrh_gb, ta_nb, tm_nb, reg0_b, imm_b))
+            if b_blocks:
+                p_g = np.vstack([p_g] + [x[0] for x in b_blocks])
+                t_cmd_g = np.vstack([t_cmd_g] + [x[1] for x in b_blocks])
+                r_g = np.vstack([r_g] + [x[2] for x in b_blocks])
+                t_sup_g = np.vstack([t_sup_g] + [x[3] for x in b_blocks])
+                dampers = np.vstack([dampers] + [x[4] for x in b_blocks])
+                g_act = np.vstack([g_act] + [x[5] for x in b_blocks])
+                f_act = np.vstack([f_act] + [x[6] for x in b_blocks])
+                q_rh = np.vstack([q_rh] + [x[7] for x in b_blocks])
+                ta_next = np.vstack([ta_next] + [x[8] for x in b_blocks])
+                tm_next = np.vstack([tm_next] + [x[9] for x in b_blocks])
+                regret_0 = np.concatenate([regret_0] + [x[10] for x in b_blocks])
+                imm_cost = np.concatenate([imm_cost] + [x[11] for x in b_blocks])
+                m_all = ta_next.shape[0]
+        if pwm_active:
+            rem_occ_pwm = int(ctx["rem_occ_steps"])
+            vav_max_pwm = self._vav_max_flow
+            k_pwm_max = min(3, rem_occ_pwm - 1)
+            ta_off_c = ta_free.copy()
+            tm_off_c = tm_free.copy()
+            te_off_c = (te_free.copy() if use_3r_opt else self.te_est[z_idx].copy())
+            dta_s = np.ones(n_z, dtype=np.float64)
+            dtm_s = gamma_m_z.copy()
+            dte_s = (alpha_e_o[z_idx].copy() if use_3r_opt else np.zeros(n_z, dtype=np.float64))
+            ta_off_list: list[np.ndarray] = []
+            s_list: list[np.ndarray] = []
+            for _kp in range(1, k_pwm_max + 1):
+                oat_kj = float(oat_seq[min(_kp - 1, len(oat_seq) - 1)]) if len(oat_seq) > 0 else oat_k
+                if use_3r_opt:
+                    q_ex_kp = c_e_te_o[z_idx] * te_off_c + c_e_oat_o[z_idx] * oat_kj
+                    q_ex_ds = c_e_te_o[z_idx] * dte_s
+                else:
+                    q_ex_kp = u_ext_z * oat_kj
+                    q_ex_ds = 0.0
+                ta_off_c = (ca_dt * ta_off_c + g_m_eff_z * tm_off_c + q_ex_kp + (adj_sub @ ta_off_c + q_inter_ext_z) + q_int_roll_z + q_bias_z) / k_base_z
+                tm_off_c = (1.0 - gamma_m_z) * tm_off_c + gamma_m_z * ta_off_c
+                dta_s = (ca_dt * dta_s + g_m_eff_z * dtm_s + q_ex_ds + (adj_sub @ dta_s)) / k_base_z
+                dtm_s = (1.0 - gamma_m_z) * dtm_s + gamma_m_z * dta_s
+                if use_3r_opt:
+                    te_off_c = np.where(has_ext_o[z_idx], alpha_e_o[z_idx] * ta_off_c + beta_e_o[z_idx] * te_off_c + gamma_eo_o[z_idx] * oat_kj, ta_off_c)
+                    dte_s = np.where(has_ext_o[z_idx], alpha_e_o[z_idx] * dta_s + beta_e_o[z_idx] * dte_s, dta_s)
+                ta_off_list.append(ta_off_c.copy())
+                s_list.append(np.maximum(dta_s, 0.15))
+
+            if any_heat:
+                pwm_pairs = np.array(t_cands_list[:1], dtype=np.float64)
+            else:
+                ts_vals_p = [min(p[1] * t_ret + (1.0 - p[1]) * oat_k, p[0]) for p in t_cands_list]
+                idx_cp = int(np.argmin(ts_vals_p))
+                sel_p = [t_cands_list[idx_cp]]
+                econ_idx_p = [i_p for i_p, p in enumerate(t_cands_list) if p[1] < MAX_RECIRCULATION - 0.05]
+                if econ_idx_p:
+                    idx_ep = min(econ_idx_p, key=lambda i_p: ts_vals_p[i_p])
+                    if idx_ep != idx_cp:
+                        sel_p.append(t_cands_list[idx_ep])
+                pwm_pairs = np.asarray(sel_p, dtype=np.float64)
+            n_ptc_p = len(pwm_pairs)
+            tcmd_ptc_p = pwm_pairs[:, 0:1]
+            r_ptc_p = pwm_pairs[:, 1:2]
+            tmix_ptc_p = r_ptc_p * t_ret + (1.0 - r_ptc_p) * oat_k
+            tsup_ptc_p = np.minimum(tmix_ptc_p, tcmd_ptc_p)
+            qhyd_ptc_p = HYDRAULIC_CAP_COEFF * np.maximum(0.0, t_w_avail - tsup_ptc_p)
+
+            pwm_blocks = []
+            for _kb in range(1, k_pwm_max + 1):
+                if any_heat:
+                    req_d = np.max([(t_lo + 0.025 - ta_off_list[j]) / s_list[j] for j in range(_kb)], axis=0)
+                    viol_p = (req_d > 0.0) | need_heat
+                    if not np.any(viol_p):
+                        continue
+                    tgb_p = np.clip(ta_free + np.maximum(0.0, req_d), t_lo + 0.02, t_hi - 0.10)[None, :]
+                    free_hp = viol_p[None, :] & (tsup_ptc_p > tgb_p + 0.12)
+                    g_fhp = np.where(free_hp, k_base_z[None, :] * (tgb_p - ta_free[None, :]) / np.maximum(0.15, tsup_ptc_p - tgb_p), 0.0)
+                    q_dhp = np.maximum(0.0, k_base_z[None, :] * (tgb_p - ta_free[None, :]))
+                    g_chp = np.where(viol_p[None, :] & (~free_hp), q_dhp / np.maximum(0.5, VAV_MAX_DISCHARGE_K - tgb_p), 0.0)
+                    g_capp = np.maximum(60.0, qhyd_ptc_p / np.maximum(1.5, VAV_MAX_DISCHARGE_K - tsup_ptc_p))
+                    freq_p = np.where(viol_p[None, :], np.maximum(g_fhp, np.minimum(g_chp, g_capp)), 0.0) / AIR_RHO_CP
+                else:
+                    req_d = np.max([(ta_off_list[j] - (t_hi - 0.025)) / s_list[j] for j in range(_kb)], axis=0)
+                    viol_p = (req_d > 0.0) | need_cool
+                    if not np.any(viol_p):
+                        continue
+                    tgb_p = np.clip(ta_free - np.maximum(0.0, req_d), t_lo + 0.10, t_hi - 0.02)[None, :]
+                    can_cp = tsup_ptc_p < (tgb_p - 0.12)
+                    freq_p = np.where(viol_p[None, :] & can_cp, k_base_z[None, :] * (ta_free[None, :] - tgb_p) / np.maximum(0.15, tgb_p - tsup_ptc_p), 0.0) / AIR_RHO_CP
+
+                f1_p = np.sort(freq_p, axis=1)[:, -1]
+                p1_p = np.clip(MAX_STATIC_PRESSURE_PA * (f1_p / vav_max_pwm) ** 2, self._p_min_eff, min(self._p_max_eff, 650.0))
+                p_mp = np.column_stack([np.full(n_ptc_p, self._p_min_eff, dtype=np.float64), p1_p])
+                pg_p = p_mp.reshape(-1, 1)
+                tcmd_gp = np.repeat(tcmd_ptc_p, 2, axis=0)
+                r_gp = np.repeat(r_ptc_p, 2, axis=0)
+                tsup_gp = np.repeat(tsup_ptc_p, 2, axis=0)
+                tmix_gp = np.repeat(tmix_ptc_p, 2, axis=0)
+                qhyd_gp = np.repeat(qhyd_ptc_p, 2, axis=0)
+                freq_gp = np.repeat(freq_p, 2, axis=0)
+                fmax_gp = vav_max_pwm * np.sqrt(pg_p / MAX_STATIC_PRESSURE_PA)
+                damp_gp = np.clip(freq_gp / np.maximum(fmax_gp, 1e-4), VAV_MIN_DAMPER, 1.0)
+                funr_gp = damp_gp * fmax_gp
+                fact_gp = funr_gp * np.minimum(1.0, AHU_MAX_FLOW / np.maximum(np.sum(funr_gp, axis=1, keepdims=True), 1e-6))
+                fahu_gp = np.sum(fact_gp, axis=1)
+                gact_gp = AIR_RHO_CP * fact_gp
+                if int(_TUNE["exact_tret"]):
+                    tret_gp = (fact_gp @ ta)[:, None] / np.maximum(fahu_gp[:, None], 1e-6)
+                    tmix_gp = r_gp * tret_gp + (1.0 - r_gp) * oat_k
+                    tsup_gp = np.minimum(tmix_gp, tcmd_gp)
+                    qhyd_gp = HYDRAULIC_CAP_COEFF * np.maximum(0.0, t_w_avail - tsup_gp)
+                nh_gp = np.broadcast_to(viol_p[None, :], (2 * n_ptc_p, n_z))
+                if any_heat:
+                    fhp_gp = np.repeat(free_hp, 2, axis=0)
+                    qrh_h_gp = np.where(nh_gp & (~fhp_gp), np.maximum(0.0, (k_base_z[None, :] + gact_gp) * tgb_p - n_z_vec[None, :] - gact_gp * tsup_gp), 0.0)
+                else:
+                    qrh_h_gp = np.zeros((2 * n_ptc_p, n_z), dtype=np.float64)
+                tnrh_gp = (n_z_vec[None, :] + gact_gp * tsup_gp) / (k_base_z[None, :] + gact_gp)
+                qrh_t_gp = np.where((~nh_gp) & (tnrh_gp < t_temper_lim), np.maximum(0.0, (k_base_z[None, :] + gact_gp) * t_temper_lim - n_z_vec[None, :] - gact_gp * tsup_gp), 0.0)
+                qrh_gp = np.clip(qrh_h_gp + qrh_t_gp, 0.0, np.minimum(gact_gp * np.maximum(0.0, VAV_MAX_DISCHARGE_K - tsup_gp), qhyd_gp))
+                ta_np = (n_z_vec[None, :] + qrh_gp + gact_gp * tsup_gp) / (k_base_z[None, :] + gact_gp)
+                tm_np = (1.0 - gamma_m_z[None, :]) * tm[None, :] + gamma_m_z[None, :] * ta_np
+                dev_p = np.maximum(0.0, np.maximum(lo[None, :] - ta_np, ta_np - hi[None, :]))
+                reg_pm = dev_p * 0.2 if dev_p.max() <= 5.0 else np.where(dev_p <= 5.0, dev_p * 0.2, 1.0 + ((dev_p - 5.0) * 0.2) ** 2)
+                reg0_p = (ow[None, :] * reg_pm).sum(1)
+                pfan_p = fahu_gp * pg_p[:, 0] * (2.0 - r_gp[:, 0]) / FAN_EFFICIENCY
+                pchill_p = fahu_gp * AIR_RHO_CP * np.maximum(0.0, tmix_gp[:, 0] - tsup_gp[:, 0]) / COOLING_COP
+                qgas_p = qrh_gp.sum(1)
+                fw_p = qrh_gp / (WATER_RHO_CP * np.maximum(2.0, t_w_avail - tsup_gp))
+                dp_p = np.where(qgas_p > 20.0, ((fw_p.max(1) * 3600.0 / (0.99 * VAV_REHEAT_KV)) ** 2).clip(0.005, self.dp_max), 0.0)
+                ppump_p = fw_p.sum(1) * dp_p * PASCALS_PER_BAR / PUMP_EFFICIENCY
+                imm_p = reg0_p + w_elec * (pfan_p + pchill_p + ppump_p) + w_heat * qgas_p
+                pwm_blocks.append((pg_p, tcmd_gp, r_gp, tsup_gp, damp_gp, gact_gp, fact_gp, qrh_gp, ta_np, tm_np, reg0_p, imm_p))
+            if pwm_blocks:
+                p_g = np.vstack([p_g] + [x[0] for x in pwm_blocks])
+                t_cmd_g = np.vstack([t_cmd_g] + [x[1] for x in pwm_blocks])
+                r_g = np.vstack([r_g] + [x[2] for x in pwm_blocks])
+                t_sup_g = np.vstack([t_sup_g] + [x[3] for x in pwm_blocks])
+                dampers = np.vstack([dampers] + [x[4] for x in pwm_blocks])
+                g_act = np.vstack([g_act] + [x[5] for x in pwm_blocks])
+                f_act = np.vstack([f_act] + [x[6] for x in pwm_blocks])
+                q_rh = np.vstack([q_rh] + [x[7] for x in pwm_blocks])
+                ta_next = np.vstack([ta_next] + [x[8] for x in pwm_blocks])
+                tm_next = np.vstack([tm_next] + [x[9] for x in pwm_blocks])
+                regret_0 = np.concatenate([regret_0] + [x[10] for x in pwm_blocks])
+                imm_cost = np.concatenate([imm_cost] + [x[11] for x in pwm_blocks])
+                m_all = ta_next.shape[0]
         if h_roll > 0 and m_all > 1:
             # 1) Lossless quantized state deduplication keeping lowest immediate-cost row per (ta_next, tm_next)
             order = np.argsort(imm_cost, kind="mergesort")
@@ -2407,10 +3618,17 @@ class TransferPolicy:
                 c_cool_p = (w_elec / COOLING_COP) * (0.25 if oat_k < float(hi.mean()) else 0.85)
                 proxy_c = c_cool_p * (eta_air_u * ca_dt[None, :] * np.maximum(0.0, t_hi[None, :] - ta_u).clip(0.0, 2.0)).sum(1)
                 rank_score = imm_cost[u_arr] - proxy_h - proxy_c
-                top_local = np.argpartition(rank_score, 14)[:14]
-                keep_set = {int(u_arr[k]) for k in top_local}
-                keep_set.add(int(u_arr[0]))  # min immediate total cost
-                keep_set.add(int(u_arr[int(np.argmin(regret_0[u_arr]))]))  # min immediate comfort regret
+                keep_set = {int(u_arr[0]), int(u_arr[int(np.argmin(regret_0[u_arr]))])}
+                if pl_active or pwm_active:
+                    burst_u = [k for k, iv in enumerate(u_arr) if int(iv) >= n_main_pl]
+                    if burst_u:
+                        n_keep_b = 4 if pwm_active else 2
+                        for kb in sorted(burst_u, key=lambda k: float(rank_score[k]))[:n_keep_b]:
+                            keep_set.add(int(u_arr[kb]))
+                for kl in np.argsort(rank_score, kind="mergesort"):
+                    if len(keep_set) >= 16:
+                        break
+                    keep_set.add(int(u_arr[int(kl)]))
                 cand_idx = np.asarray(sorted(keep_set), dtype=np.intp)
             else:
                 cand_idx = np.asarray(uniq_idx_list, dtype=np.intp)
@@ -2419,15 +3637,24 @@ class TransferPolicy:
 
         ta_roll = np.vstack([ta_free[None, :], ta_next[cand_idx]])
         tm_roll = np.vstack([tm_free[None, :], tm_next[cand_idx]])
+        p_rcap_arg = (
+            np.concatenate([[self._p_max_eff], np.where(p_g[cand_idx, 0] <= 380.0, np.maximum(p_g[cand_idx, 0], 260.0), self._p_max_eff)])
+            if int(_TUNE["vent_p_reset_v10"])
+            else None
+        )
         roll_fut, roll_tw = self._rollout_future_closed_loop(
             ta_roll, tm_roll, h_roll,
             oat_seq, we_seq, wh_seq,
             water_temp_now, t_ret,
             ca_dt, cm_dt_z, tm_free, g_am_z, g_m_eff_z, gamma_m_z, k_base_z, u_ext_z,
-            adj_sub, q_inter_ext_z, q_int_z, q_bias_z + q_ml_res_z,
+            adj_sub, q_inter_ext_z, q_int_roll_z, q_bias_z,
             lo, hi, t_lo, t_hi, ow, ctx["rem_occ_steps"], comfort_end,
             is_cold_all_day=is_cold_all_day, oat_day_max=oat_day_max,
-            te_z=self.te_est[z_idx],
+            te_z=(te_free if use_3r_opt else self.te_est[z_idx]),
+            ext_area_z=(self.zone_ext_area[z_idx] if use_3r_opt else None),
+            p_roll_cap=p_rcap_arg,
+            ta_free0=ta_free,
+            wh_0=w_heat,
         )
         cost_off = off_regret_0 + float(roll_fut[0])
         off_tw_fut = roll_tw[:1]
@@ -2438,13 +3665,97 @@ class TransferPolicy:
         cost_on = float(total_cost_cand[best_pos])
         best_tw_fut = float(roll_tw[1 + best_pos])
 
-        switch_pen = 5e-5
+        burst_sol: dict[str, Any] | None = None
+        if (
+            int(_TUNE["burst_coast_v10"])
+            and ahu_mode == "COMFORT"
+            and int(ctx["rem_occ_steps"]) >= 4
+            and n_z > 0
+            and float(np.mean(need_heat | need_cool)) <= 0.50
+            and (any_heat ^ any_cool)
+            and float(p_g[best_m, 0]) <= 260.0
+        ):
+            f_min_200_z = self._vav_max_flow * math.sqrt(self._p_min_eff / MAX_STATIC_PRESSURE_PA)
+            k_max_bc = min(4, int(ctx["rem_occ_steps"]))
+            ta_c_k = ta.copy()
+            tm_c_k = tm.copy()
+            te_c_k = self.te_est[z_idx].copy()
+            ta_coast_list = []
+            for _kb in range(k_max_bc):
+                if use_3r_opt:
+                    q_ex_kb = c_e_te_o[z_idx] * te_c_k + c_e_oat_o[z_idx] * oat_k
+                else:
+                    q_ex_kb = u_ext_z * oat_k
+                n_kb = ca_dt * ta_c_k + g_m_eff_z * tm_c_k + q_ex_kb + (adj_sub @ ta_c_k + q_inter_ext_z) + q_int_roll_z + q_bias_z
+                ta_c_k = n_kb / k_base_z
+                tm_c_k = (1.0 - gamma_m_z) * tm_c_k + gamma_m_z * ta_c_k
+                if use_3r_opt:
+                    te_c_k = np.where(has_ext_o[z_idx], alpha_e_o[z_idx] * ta_c_k + beta_e_o[z_idx] * te_c_k + gamma_eo_o[z_idx] * oat_k, ta_c_k)
+                ta_coast_list.append(ta_c_k.copy())
+            margin_bc = np.clip(1.35 * self.err_ema[z_idx], 0.04, 0.25)
+            # Evaluate K=3 (1 burst + 2 coast) at P=200Pa when feasible
+            if k_max_bc >= 3:
+                ta_k3 = np.minimum(ta_coast_list[0], np.minimum(ta_coast_list[1], ta_coast_list[2])) if any_heat else np.maximum(ta_coast_list[0], np.maximum(ta_coast_list[1], ta_coast_list[2]))
+                if any_heat:
+                    viol_bc = ta_k3 < (lo + margin_bc)
+                    if np.any(viol_bc) and float(np.mean(viol_bc)) <= 0.65:
+                        t_b_tgt = np.minimum(hi - 0.15, lo + margin_bc + 2.4 * np.maximum(0.0, (lo + margin_bc) - ta_k3))
+                        t_sup_bc = float(np.clip(max(self.sup_air_max, t_mix_cap), self.sup_air_min, self.sup_air_max))
+                        q_hyd_bc = HYDRAULIC_CAP_COEFF * max(0.0, t_w_avail - t_sup_bc)
+                        q_def_bc = np.where(viol_bc, np.maximum(0.0, k_base_z * (t_b_tgt - ta_free)), 0.0)
+                        g_bc_raw = q_def_bc / np.maximum(0.5, VAV_MAX_DISCHARGE_K - t_b_tgt)
+                        f_bc_raw = g_bc_raw / AIR_RHO_CP
+                        if float(f_bc_raw.max()) <= 0.95 * f_min_200_z:
+                            d_bc = np.clip(f_bc_raw / max(f_min_200_z, 1e-4), VAV_MIN_DAMPER, 1.0)
+                            f_bc = d_bc * f_min_200_z * min(1.0, AHU_MAX_FLOW / max(float(np.sum(d_bc * f_min_200_z)), 1e-6))
+                            g_bc = AIR_RHO_CP * f_bc
+                            t_ret_bc = float(np.sum(f_bc * ta) / max(float(np.sum(f_bc)), 1e-6)) if int(_TUNE["exact_tret"]) else t_ret
+                            t_mix_bc = MAX_RECIRCULATION * t_ret_bc + (1.0 - MAX_RECIRCULATION) * oat_k
+                            t_sup_bc = min(t_mix_bc, t_sup_bc)
+                            q_rh_bc = np.where(viol_bc | ((n_z_vec + g_bc * t_sup_bc) < (k_base_z + g_bc) * (lo + 0.02)),
+                                               np.maximum(0.0, (k_base_z + g_bc) * np.where(viol_bc, t_b_tgt, lo + 0.02) - n_z_vec - g_bc * t_sup_bc), 0.0)
+                            q_rh_bc = np.clip(q_rh_bc, 0.0, np.minimum(g_bc * max(0.0, VAV_MAX_DISCHARGE_K - t_sup_bc), q_hyd_bc))
+                            ta_b0 = (n_z_vec + q_rh_bc + g_bc * t_sup_bc) / (k_base_z + g_bc)
+                            tm_b0 = (1.0 - gamma_m_z) * tm + gamma_m_z * ta_b0
+                            f_ahu_bc = float(np.sum(f_bc))
+                            p_fan_bc = f_ahu_bc * self._p_min_eff * (2.0 - MAX_RECIRCULATION) / FAN_EFFICIENCY
+                            q_gas_bc = float(np.sum(q_rh_bc))
+                            fw_bc = q_rh_bc / (WATER_RHO_CP * max(2.0, t_w_avail - t_sup_bc))
+                            dp_bc = float(np.clip((float(fw_bc.max()) * 3600.0 / (0.99 * VAV_REHEAT_KV)) ** 2, 0.005, self.dp_max)) if q_gas_bc > 20.0 else 0.0
+                            p_pump_bc = float(np.sum(fw_bc)) * dp_bc * PASCALS_PER_BAR / PUMP_EFFICIENCY
+                            imm_bc = float((ow * self._comfort_regret(ta_b0, lo, hi)).sum()) + w_elec * (p_fan_bc + p_pump_bc) + w_heat * q_gas_bc
+                            # Coast 2 steps off
+                            ta_b = ta_b0.copy()
+                            tm_b = tm_b0.copy()
+                            te_b = (np.where(has_ext_o[z_idx], alpha_e_o[z_idx] * ta_b + beta_e_o[z_idx] * self.te_est[z_idx] + gamma_eo_o[z_idx] * oat_k, ta_b) if use_3r_opt else self.te_est[z_idx].copy())
+                            coast_reg = 0.0
+                            for _kc in range(2):
+                                q_ex_kc = (c_e_te_o[z_idx] * te_b + c_e_oat_o[z_idx] * oat_k) if use_3r_opt else (u_ext_z * oat_k)
+                                n_kc = ca_dt * ta_b + g_m_eff_z * tm_b + q_ex_kc + (adj_sub @ ta_b + q_inter_ext_z) + q_int_roll_z + q_bias_z
+                                ta_b = n_kc / k_base_z
+                                tm_b = (1.0 - gamma_m_z) * tm_b + gamma_m_z * ta_b
+                                if use_3r_opt:
+                                    te_b = np.where(has_ext_o[z_idx], alpha_e_o[z_idx] * ta_b + beta_e_o[z_idx] * te_b + gamma_eo_o[z_idx] * oat_k, ta_b)
+                                coast_reg += float((ow * self._comfort_regret(ta_b, lo, hi)).sum())
+                            if coast_reg < 1e-6 and np.all(ta_b >= lo + 0.015):
+                                # Compare 3-step burst+2*off vs 3-step continuous baseline proxy (3 * imm_cost[best_m] * 0.98)
+                                if imm_bc < 2.85 * float(imm_cost[best_m]) - 1e-4:
+                                    burst_sol = {
+                                        "run": 1, "recirc": MAX_RECIRCULATION, "t_sup_cmd": self.sup_air_max,
+                                        "t_sup_actual": t_sup_bc, "p_static": self._p_min_eff, "dampers": d_bc,
+                                        "g_air": g_bc, "f_act": f_bc, "reheat_w": q_rh_bc, "t_ret": t_ret_bc,
+                                        "tw_future_need": best_tw_fut,
+                                    }
+
+        switch_pen = 1e-5 if (int(_TUNE["pwm_duty_v10"]) and ahu_mode == "COMFORT") else 5e-5
         if int(_TUNE["thaw_v9"]) and ahu_mode == "PRE_ACTIVE" and self.prev_ahu_on[a_idx] == 1 and np.any(ta < t_lo - 0.5):
             switch_pen = 5e-4
         if self.prev_ahu_on[a_idx] == 1:
             choose_on = cost_on <= cost_off + switch_pen
         else:
             choose_on = cost_on + switch_pen < cost_off
+        if burst_sol is not None and choose_on:
+            return burst_sol
 
         if not choose_on:
             return {
@@ -2588,19 +3899,31 @@ class TransferPolicy:
             loss_next = BOILER_TANK_UA_W_PER_K * np.maximum(0.0, tw_next - oat_next)
             stored_useful_j = np.maximum(0.0, tw_next - self.water_min) * BOILER_TANK_CAP_J_PER_K
             charge_j = np.maximum(0.0, tw_next - max(water_temp_now, tw_req_next)) * BOILER_TANK_CAP_J_PER_K
-            if is_cold_all_day:
-                unabsorbable_j = np.maximum(0.0, stored_useful_j - e_rem_j) + (
-                    np.where(stored_useful_j > 0.35 * e_rem_j, charge_j, 0.0) if ctx["mode"] == "COMFORT" else 0.0
+            if int(_TUNE["global_pump_v10"]) and is_cold_all_day and ctx["mode"] == "COMFORT" and int(ctx["rem_occ_steps"]) > 4:
+                n_pump_eff = float(min(int(ctx["rem_occ_steps"]), 6))
+                unabsorbable_j = np.maximum(0.0, stored_useful_j - e_rem_j) + np.where(
+                    stored_useful_j > 0.65 * e_rem_j, charge_j, 0.0
+                )
+            elif int(_TUNE["plant_coopt"]) and is_cold_all_day and ctx["mode"] == "COMFORT" and int(ctx["rem_occ_steps"]) > 4:
+                n_pump_eff = float(min(int(ctx["rem_occ_steps"]), 8))
+                unabsorbable_j = np.maximum(0.0, stored_useful_j - e_rem_j) + np.where(
+                    stored_useful_j > 0.70 * e_rem_j, charge_j, 0.0
                 )
             else:
-                unabsorbable_j = np.maximum(0.0, stored_useful_j - e_rem_j) + (
-                    charge_j if ctx["mode"] == "COMFORT" else 0.0
-                )
+                n_pump_eff = 1.0
+                if is_cold_all_day:
+                    unabsorbable_j = np.maximum(0.0, stored_useful_j - e_rem_j) + (
+                        np.where(stored_useful_j > 0.35 * e_rem_j, charge_j, 0.0) if ctx["mode"] == "COMFORT" else 0.0
+                    )
+                else:
+                    unabsorbable_j = np.maximum(0.0, stored_useful_j - e_rem_j) + (
+                        charge_j if ctx["mode"] == "COMFORT" else 0.0
+                    )
             starve_k = np.maximum(0.0, tw_req_next - tw_next)
 
             costs = (
-                we_n * f_duty * p_pump_next
-                + wh_n * loss_next
+                we_n * f_duty * n_pump_eff * p_pump_next
+                + wh_n * n_pump_eff * loss_next
                 + wh_n * (unabsorbable_j / DT_SEC)
                 + wh_n * 12.0 * HYDRAULIC_CAP_COEFF * starve_k
             )
@@ -2621,7 +3944,8 @@ class TransferPolicy:
                         water_sp = float(self.water_min)
                 elif int(_TUNE["use_tank_drain"]):
                     rem_occ_s = int(ctx["rem_occ_steps"])
-                    if rem_occ_s <= 14:
+                    skip_drain_tou = bool(int(_TUNE["tou_tank_v10"]) and int(ctx.get("day_i", 4)) in (0, 1, 2, 3))
+                    if (not skip_drain_tou) and rem_occ_s <= 14:
                         e_rem_step_w = 0.80 * total_reheat + 0.20 * self.reheat_avg_w
                         e_rem_needed = e_rem_step_w * DT_SEC * max(0, rem_occ_s - 1)
                         t_floor_d = max(self.water_min, t_w_need + 0.5)
@@ -2630,12 +3954,47 @@ class TransferPolicy:
                             water_sp = min(water_sp, t_floor_d)
                         if rem_occ_s <= 3 and water_temp_now >= t_w_need + 1.5:
                             water_sp = float(self.water_min)
+                if (int(_TUNE["holiday_hedge_v10"]) or int(_TUNE["hol_fast_v10"])) and bool(ctx.get("hol_hedge", False)):
+                    water_sp = min(water_sp, max(t_w_need + 0.4, water_temp_now))
 
         dt_coil = np.maximum(2.0, t_w_eff - zone_t_sup)
         fw_req = zone_reheat_w / (WATER_RHO_CP * dt_coil)
         max_fw = float(np.max(fw_req))
         dp_needed = (max_fw * 3600.0 / (0.99 * VAV_REHEAT_KV)) ** 2
-        dp_bar = float(np.clip(dp_needed, max(0.005, self.dp_min), self.dp_max))
+        dp_min_eff = max(0.005, self.dp_min)
+        dp_bar = float(np.clip(dp_needed, dp_min_eff, self.dp_max))
+        if int(_TUNE["plant_coopt"]) and len(fw_req) >= 2 and ctx["mode"] == "COMFORT" and dp_bar > 0.5:
+            idx_max_fw = int(np.argmax(fw_req))
+            sec_fw = float(np.partition(fw_req, -2)[-2])
+            if max_fw > 1.5 * max(sec_fw, 1e-9):
+                _, _, k_b_all = self._implicit_coeffs()
+                dp_sec = (sec_fw * 3600.0 / (0.99 * VAV_REHEAT_KV)) ** 2
+                dp_cands = [
+                    dp_bar,
+                    float(np.clip(0.75 * dp_bar, dp_min_eff, self.dp_max)),
+                    float(np.clip(max(0.05, dp_sec), dp_min_eff, self.dp_max)),
+                ]
+                best_dp = dp_bar
+                best_obj = float("inf")
+                for dp_c in dp_cands:
+                    den_c = VAV_REHEAT_KV * math.sqrt(dp_c) / 3600.0
+                    fw_c = np.clip(fw_req / max(den_c, 1e-9), 0.0, 1.0) * den_c
+                    p_pump_c = float(np.sum(fw_c)) * dp_c * PASCALS_PER_BAR / PUMP_EFFICIENCY
+                    rh_c_out = min(
+                        float(zone_reheat_w[idx_max_fw]),
+                        float(WATER_RHO_CP * fw_c[idx_max_fw] * dt_coil[idx_max_fw]),
+                    )
+                    q_loss_out = max(0.0, float(zone_reheat_w[idx_max_fw]) - rh_c_out)
+                    dT_loss = q_loss_out / max(float(k_b_all[idx_max_fw]), 1.0)
+                    t_full_out = float(ctx["target_lo"][idx_max_fw])
+                    reg_out = float(ctx["occ_weight"][idx_max_fw]) * 0.2 * max(
+                        0.0, float(ctx["band_lo"][idx_max_fw]) - (t_full_out - dT_loss)
+                    )
+                    obj_c = w_elec * p_pump_c + 2.0 * reg_out
+                    if obj_c < best_obj:
+                        best_obj = obj_c
+                        best_dp = dp_c
+                dp_bar = best_dp
 
         denom_v = VAV_REHEAT_KV * math.sqrt(dp_bar) / 3600.0
         valves = np.clip(fw_req / max(denom_v, 1e-9), 0.0, 1.0)
@@ -2656,13 +4015,31 @@ class TransferPolicy:
         return -1.0 if v < -1.0 else (1.0 if v > 1.0 else v)
 
     def get_action(self, obs: np.ndarray) -> dict[str, np.ndarray]:
-        obs_arr = np.asarray(obs, dtype=np.float64)
-
         continuous = np.full(self.n_continuous, -1.0, dtype=np.float32)
         discrete = np.zeros(self.n_discrete, dtype=np.int32)
 
         if self.num_zones == 0 or self.num_ahus == 0:
             return {"continuous_action": continuous, "discrete_action": discrete}
+
+        try:
+            obs_arr = np.asarray(obs, dtype=np.float64)
+            bad_obs = not np.all(np.isfinite(obs_arr))
+            if bad_obs:
+                obs_arr = np.nan_to_num(obs_arr, nan=0.0, posinf=1.0, neginf=-1.0)
+            return self._get_action_core(obs_arr, continuous, discrete)
+        except Exception:
+            continuous = np.nan_to_num(continuous, nan=-1.0, posinf=1.0, neginf=-1.0)
+            return {
+                "continuous_action": np.clip(continuous, -1.0, 1.0).astype(np.float32),
+                "discrete_action": np.clip(discrete, 0, 1).astype(np.int32),
+            }
+
+    def _get_action_core(
+        self,
+        obs_arr: np.ndarray,
+        continuous: np.ndarray,
+        discrete: np.ndarray,
+    ) -> dict[str, np.ndarray]:
 
         hour_f, day_i = self._decode_time(obs_arr)
         is_weekday = day_i < 5
@@ -2746,8 +4123,41 @@ class TransferPolicy:
             ):
                 self.is_ashp = True
 
-        self._hour_f = hour_f
-        self._observer_step(t_meas)
+        if int(_TUNE["night_id_v10"]):
+            if day_i != self._night_id_last_day:
+                self._night_id_last_day = day_i
+                self._night_fd_ta.clear()
+                self._night_fd_oat.clear()
+            all_off_now = (not np.any(self.prev_ahu_on > 0)) and (
+                self.hist_km1 is None or float(np.sum(self.hist_km1["q_rh"])) <= 20.0
+            )
+            if (not comfort_now) and all_off_now:
+                self._night_fd_ta.append(t_meas.copy())
+                self._night_fd_oat.append(float(oat_k))
+                if len(self._night_fd_ta) == 48 or (is_weekday and 3.9 <= hour_f <= 4.15 and len(self._night_fd_ta) >= 36):
+                    self._run_overnight_2d_id()
+            elif comfort_now:
+                self._night_fd_ta.clear()
+                self._night_fd_oat.clear()
+
+        if int(_TUNE["uext_id_v9"]) and (not self._fd_done) and (not self._fd_aborted):
+            hvac_ran = bool(np.any(self.prev_ahu_on > 0)) or (
+                self.hist_km1 is not None and float(np.sum(self.hist_km1["q_rh"])) > 20.0
+            )
+            if hvac_ran:
+                if len(self._fd_ta) >= 6:
+                    self._run_uext_free_drift_id()
+                else:
+                    self._fd_aborted = True
+                self._fd_done = True
+            else:
+                self._fd_ta.append(t_meas.copy())
+                self._fd_oat.append(float(oat_k))
+                if len(self._fd_ta) >= 13:
+                    self._run_uext_free_drift_id()
+                    self._fd_done = True
+
+        self._observer_step(t_meas, oat_k)
 
         w_elec, w_heat = self._energy_weights(hour_f, is_weekday, oat_k)
         ctx = self._compute_step_context(
@@ -2839,9 +4249,6 @@ class TransferPolicy:
         occ_gain = 100.0 if (comfort_now and has_people) else 0.0
         q_int_cur = self.zone_area * gain_w_m2 + occ_gain
 
-        d_ta_cur = self.t_air_est - self.prev_ta_res
-        off_z_cur = self.off_steps_ahu[self._z_ahu_idx].copy()
-
         self.hist_km2 = self.hist_km1
         self.hist_km1 = {
             "oat": oat_k,
@@ -2849,28 +4256,21 @@ class TransferPolicy:
             "g_air": zone_g_air,
             "t_sup": zone_t_sup,
             "q_rh": actual_reheat,
-            "te_est": self.te_est.copy(),
-            "is_comf": comfort_now,
-            "hour_f": hour_f,
-            "d_ta_prev": d_ta_cur,
-            "off_z": off_z_cur,
         }
 
-        if self.step_count == 0:
-            self.te_est = t_meas.copy()
-        else:
-            c_ext = np.maximum(1.0, self.zone_ext_area * 1.65e5)
-            ce_dt = c_ext / DT_SEC
-            g_ae = self.u_ext * 2.2
-            g_eo = self.u_ext * (2.2 / 1.2)
-            self.te_est = np.where(
-                self.zone_ext_area > 0.1,
-                (ce_dt * self.te_est + g_ae * t_meas + g_eo * oat_k) / np.maximum(ce_dt + g_ae + g_eo, 1e-6),
-                t_meas,
-            )
-        self.prev_ta_res = self.t_air_est.copy()
-        ahu_on_vec = discrete[: self.num_ahus]
-        self.off_steps_ahu = np.where(ahu_on_vec == 0, self.off_steps_ahu + 1.0, 0.0)
+        if not int(_TUNE["obs_3r3c"]):
+            if self.step_count == 0:
+                self.te_est = t_meas.copy()
+            else:
+                c_ext = np.maximum(1.0, self.zone_ext_area * 1.65e5)
+                ce_dt = c_ext / DT_SEC
+                g_ae = self.u_ext * 2.2
+                g_eo = self.u_ext * (2.2 / 1.2)
+                self.te_est = np.where(
+                    self.zone_ext_area > 0.1,
+                    (ce_dt * self.te_est + g_ae * t_meas + g_eo * oat_k) / np.maximum(ce_dt + g_ae + g_eo, 1e-6),
+                    t_meas,
+                )
         self.prev_zone_f_act = zone_f_act
         self.prev_oat = oat_k
         self.prev_water_temp = water_temp_now

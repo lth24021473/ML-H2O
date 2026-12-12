@@ -1,4 +1,4 @@
-"""Out-of-sample holdout ablation & OOD integrity runner for v_8, v_9, v_10."""
+"""Out-of-sample holdout ablation & OOD integrity runner for Offline ML + Physics EMPC."""
 from __future__ import annotations
 
 import argparse
@@ -7,6 +7,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import time
 
@@ -36,7 +37,7 @@ HOLDOUT_SCENARIOS = [
     "building_train_8/atlanta_1",
 ]
 
-V9_ABLATION_SCENARIOS = HOLDOUT_SCENARIOS + ["building_train_1/fairbanks_1"]
+BENCH7D_SCENARIOS = HOLDOUT_SCENARIOS + ["building_train_1/fairbanks_1"]
 
 FULL_8640_SCENARIOS = [
     "building_train_7/fairbanks_7",
@@ -44,6 +45,48 @@ FULL_8640_SCENARIOS = [
     "building_train_8/fairbanks_8",
     "building_train_8/denver_6",
 ]
+
+HEAVY7D_SCENARIOS = [
+    "building_train_1/fairbanks_1",
+    "building_train_8/fairbanks_8",
+    "building_train_2/fairbanks_2",
+    "building_train_8/phoenix_4",
+    "building_train_1/phoenix_5",
+    "building_train_2/phoenix_6",
+]
+
+GEN7D_SCENARIOS = [
+    "gen:building_0500/fairbanks_2",
+    "gen:building_0501/phoenix_1",
+    "gen:building_0502/denver_2",
+    "gen:building_0504/atlanta_2",
+    "gen:building_0505/singapore_1",
+    "gen:building_0506/fairbanks_5",
+]
+
+
+def _all30_scenarios() -> list[str]:
+    train_dir = PROJECT_ROOT / "smart_buildings" / "training_scenarios"
+    out = []
+    for b in sorted(train_dir.iterdir()):
+        if b.is_dir():
+            for w in sorted(b.iterdir()):
+                if (w / "config.gin").exists():
+                    out.append(f"{b.name}/{w.name}")
+    if len(out) != 30:
+        raise RuntimeError(f"Expected 30 shipped scenarios under {train_dir}, found {len(out)}")
+    return out
+
+
+def _resolve_scenario_dir(sc: str) -> Path:
+    if sc.startswith("gen:"):
+        return PROJECT_ROOT / "ml" / "gen_scenarios" / sc[4:]
+    return PROJECT_ROOT / "smart_buildings" / "training_scenarios" / sc
+
+
+def _station_from_sc(sc: str) -> str:
+    w = sc.split("/")[-1]
+    return w.split("_")[0].capitalize()
 
 
 def _load_policy(path_str: str, tag: str):
@@ -55,19 +98,13 @@ def _load_policy(path_str: str, tag: str):
 
 
 def _set_tune_env(pol_path: str, tune: dict) -> None:
-    for var in ("V7_TUNE", "V8_TUNE", "V9_TUNE", "V10_TUNE", "V11_TUNE"):
-        os.environ.pop(var, None)
-    name = Path(pol_path).name
-    if name == "v_7.py":
-        os.environ["V7_TUNE"] = json.dumps(tune)
-    elif name == "v_8.py":
-        os.environ["V8_TUNE"] = json.dumps(tune)
-    elif name == "v_9.py":
-        os.environ["V9_TUNE"] = json.dumps(tune)
-    elif name == "v_10.py":
-        os.environ["V10_TUNE"] = json.dumps(tune)
-    elif name == "v_11.py":
-        os.environ["V11_TUNE"] = json.dumps(tune)
+    for k in list(os.environ):
+        if re.fullmatch(r"V\d+(?:_RL)?_TUNE", k):
+            os.environ.pop(k, None)
+    m = re.match(r"v_(\d+)(_RL)?\.py$", Path(pol_path).name)
+    if m:
+        suffix = "_RL" if m.group(2) else ""
+        os.environ[f"V{m.group(1)}{suffix}_TUNE"] = json.dumps(tune)
 
 
 def _eval_one(task: tuple[str, str, dict, str, int]) -> dict:
@@ -87,8 +124,13 @@ def _eval_one(task: tuple[str, str, dict, str, int]) -> dict:
     )
 
     cls = _load_policy(pol_path, cfg_name)
-    sc_dir = PROJECT_ROOT / "smart_buildings" / "training_scenarios" / sc
-    env = load_hybrid_environment(sc_dir / "config.gin")
+    sc_dir = _resolve_scenario_dir(sc)
+    cwd = os.getcwd()
+    os.chdir(PROJECT_ROOT)
+    try:
+        env = load_hybrid_environment(sc_dir / "config.gin")
+    finally:
+        os.chdir(cwd)
     env.metrics_path = None
     env._occupancy_normalization_constant = 125.0
     meta = create_building_meta_data(env, sc_dir)
@@ -98,11 +140,14 @@ def _eval_one(task: tuple[str, str, dict, str, int]) -> dict:
 
     tot = c_tot = e_tot = g_tot = 0.0
     t_pol = 0.0
+    t_steps: list[float] = []
     steps = 0
     for _ in range(n_steps):
         t0 = time.perf_counter()
         raw = pol.get_action(obs)
-        t_pol += time.perf_counter() - t0
+        dt = time.perf_counter() - t0
+        t_pol += dt
+        t_steps.append(dt)
         c_act = raw["continuous_action"]
         d_act = raw["discrete_action"]
         assert np.all(np.isfinite(c_act)) and np.all(np.isfinite(d_act)), (
@@ -128,6 +173,7 @@ def _eval_one(task: tuple[str, str, dict, str, int]) -> dict:
         "E": e_tot / steps,
         "G": g_tot / steps,
         "ms_step": 1000.0 * t_pol / max(1, steps),
+        "ms_p95": 1000.0 * float(np.percentile(t_steps, 95)) if t_steps else 0.0,
     }
 
 
@@ -196,8 +242,6 @@ def _run_ood_one(pol_path: Path, label: str, tune: dict, n_steps: int) -> dict:
 
 _CACHE_NAME_MAP = {
     "v8_base": "v_8",
-    "v9_final": "v_9",
-    "v10_final": "v_10",
 }
 
 
@@ -231,30 +275,86 @@ def _cached_cfg_rows(
     return out
 
 
+def _paired_report(new_rows: dict[str, dict], ref_rows: dict[str, dict], label_new: str, label_ref: str) -> tuple[dict, str]:
+    pairs = [(sc, new_rows[sc], ref_rows[sc]) for sc in new_rows if sc in ref_rows and new_rows[sc]["steps"] == ref_rows[sc]["steps"]]
+    if not pairs:
+        return {}, "[PAIRED] No matching scenarios with equal steps found."
+    deltas = []
+    for sc, a, b in pairs:
+        pct = 100.0 * (a["score"] - b["score"]) / max(b["score"], 1e-15)
+        deltas.append({
+            "sc": sc,
+            "steps": a["steps"],
+            "new": a["score"],
+            "ref": b["score"],
+            "d_score": a["score"] - b["score"],
+            "pct": pct,
+            "dC": a["C"] - b["C"],
+            "dE": a["E"] - b["E"],
+            "dG": a["G"] - b["G"],
+        })
+    mean_new = float(np.mean([d["new"] for d in deltas]))
+    mean_ref = float(np.mean([d["ref"] for d in deltas]))
+    pct_means = 100.0 * (mean_new - mean_ref) / max(mean_ref, 1e-15)
+    wins = sum(d["d_score"] < -1e-12 for d in deltas)
+    losses = sum(d["d_score"] > 1e-12 for d in deltas)
+    worst = max(deltas, key=lambda d: d["pct"])
+    mean_dc = float(np.mean([d["dC"] for d in deltas]))
+    mean_de = float(np.mean([d["dE"] for d in deltas]))
+    mean_dg = float(np.mean([d["dG"] for d in deltas]))
+
+    lines = [
+        f"=== PAIRED COMPARISON: {label_new} vs {label_ref} (n={len(deltas)}, steps={deltas[0]['steps']}) ===",
+        f"  Mean: {mean_ref:.6f} -> {mean_new:.6f} ({pct_means:+.2f}%) | wins={wins} losses={losses} | worst={worst['sc']} ({worst['pct']:+.2f}%)",
+        f"  Components delta: dC={mean_dc:+.6f} dE={mean_de:+.6f} dG={mean_dg:+.6f}",
+    ]
+    for d in deltas:
+        lines.append(
+            f"    {d['sc']:34s} {d['ref']:.6f} -> {d['new']:.6f} ({d['pct']:+.2f}%) "
+            f"[dC={d['dC']:+.5f} dE={d['dE']:+.5f} dG={d['dG']:+.5f}]"
+        )
+    return {
+        "ref_label": label_ref,
+        "n_pairs": len(deltas),
+        "mean_new": mean_new,
+        "mean_ref": mean_ref,
+        "pct_of_means": pct_means,
+        "wins": wins,
+        "losses": losses,
+        "worst_regression": worst,
+        "dC": mean_dc,
+        "dE": mean_de,
+        "dG": mean_dg,
+        "per_scenario": deltas,
+    }, "\n".join(lines)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run unseen-holdout ML ablation & benchmark comparisons.")
-    parser.add_argument("--mode", choices=("v8", "v9", "v10", "full8640", "single"), default="v8")
-    parser.add_argument("--steps", type=int, default=2016)
+    parser.add_argument("--mode", choices=("v8", "single"), default="single")
+    parser.add_argument("--steps", type=int, default=None)
     parser.add_argument("--ood-steps", type=int, default=500)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--ood-check", action="store_true")
     parser.add_argument("--v7", type=Path, default=DEFAULT_POLICY_PATH)
     parser.add_argument("--v8", type=Path, default=ML_SUBMISSIONS_DIR / "v_8.py")
-    parser.add_argument("--v9", type=Path, default=ML_SUBMISSIONS_DIR / "v_9.py")
-    parser.add_argument("--v10", type=Path, default=ML_SUBMISSIONS_DIR / "v_10.py")
     parser.add_argument("--policy", type=Path, default=None, help="Target policy path for --mode single.")
     parser.add_argument("--name", type=str, default=None, help="Version name for --mode single (default: stem).")
-    parser.add_argument("--suite", choices=("7d", "30d"), default="30d", help="Scenario suite for --mode single.")
+    parser.add_argument("--suite", choices=("7d", "30d", "heavy7d", "gen7d", "proxy30"), default="30d", help="Scenario suite for --mode single.")
     parser.add_argument("--tune", type=str, default="{}", help="JSON tune dict for --mode single.")
+    parser.add_argument("--ref", type=Path, default=None, help="Optional reference JSON artifact from eval_ablation for paired comparison.")
     parser.add_argument("--record", action="store_true", help="Record result into docs/BENCHMARKS.md.")
     parser.add_argument("--note", type=str, default="", help="Optional note when --record is used.")
     parser.add_argument("--benchmarks-md", type=Path, default=BENCHMARKS_MD)
     parser.add_argument("--no-cache-baselines", action="store_true", help="Force re-running old baselines.")
     parser.add_argument("--scenarios", type=str, default="", help="Comma-separated scenario IDs for --mode single.")
+    parser.add_argument("--resume", action="store_true", help="Resume from <out>.ckpt.json if present.")
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args()
 
     if args.mode == "v8":
+        if args.steps is None:
+            args.steps = 2016
         scenarios = HOLDOUT_SCENARIOS
         configs = [
             (str(args.v7), "v7_base", {}),
@@ -266,61 +366,43 @@ def main() -> None:
         ]
         suite_name: str | None = None
         default_out = ARTIFACTS_DIR / "v8_ablation.json"
-    elif args.mode == "v9":
-        scenarios = V9_ABLATION_SCENARIOS
-        configs = [
-            (str(args.v8), "v8_base", {}),
-            (str(args.v9), "v9_core", {}),
-            (str(args.v9), "v9_mfloor_on", {"no_mfloor": 0}),
-            (str(args.v9), "v9_no_drain", {"use_tank_drain": 0}),
-            (str(args.v9), "v9_no_ood", {"ood_v9": 0}),
-            (str(args.v9), "v9_fine_sh", {"use_fine_p": 1, "use_shoulder_opt": 1}),
-        ]
-        suite_name = "7d" if args.steps == 2016 else None
-        default_out = ARTIFACTS_DIR / "v9_ablation.json"
-    elif args.mode == "v10":
-        scenarios = V9_ABLATION_SCENARIOS
-        configs = [
-            (str(args.v8), "v8_base", {}),
-            (str(args.v9), "v9_final", {}),
-            (str(args.v10), "v10_all", {}),
-            (str(args.v10), "v10_res05", {"res_alpha": 0.5}),
-            (str(args.v10), "v10_no_val", {"use_ml_val": 0}),
-            (str(args.v10), "v10_no_prior", {"use_ml_prior": 0}),
-        ]
-        suite_name = "7d" if args.steps == 2016 else None
-        default_out = ARTIFACTS_DIR / "v10_ablation.json"
-    elif args.mode == "single":
+    else:  # single
         if args.policy is None:
             parser.error("--policy is required when --mode single")
         ver_name = args.name or args.policy.stem
         tune_dict = json.loads(args.tune)
-        scenarios = V9_ABLATION_SCENARIOS if args.suite == "7d" else FULL_8640_SCENARIOS
+        suite_defaults = {
+            "7d": (BENCH7D_SCENARIOS, 2016),
+            "30d": (FULL_8640_SCENARIOS, 8640),
+            "heavy7d": (HEAVY7D_SCENARIOS, 2016),
+            "gen7d": (GEN7D_SCENARIOS, 2016),
+            "proxy30": (_all30_scenarios() if args.suite == "proxy30" else [], 8640),
+        }
+        scenarios, canon_steps = suite_defaults[args.suite]
+        if args.steps is None:
+            args.steps = canon_steps
         if args.scenarios.strip():
             scenarios = [s.strip().replace("\\", "/") for s in args.scenarios.split(",") if s.strip()]
-        if args.suite == "30d" and args.steps == 2016:
-            args.steps = 8640
         configs = [(str(args.policy), ver_name, tune_dict)]
-        suite_name = args.suite if args.steps in (2016, 8640) else None
+        suite_name = args.suite if args.steps == canon_steps else None
         default_out = ARTIFACTS_DIR / f"{ver_name}_{args.suite}.json"
         if args.scenarios.strip():
-            # Custom selections are not comparable to the stored four/five-scenario suite means.
+            # Custom selections are not comparable to the stored suite means.
             suite_name = None
             default_out = ARTIFACTS_DIR / f"{ver_name}_{args.suite}_custom.json"
-    else:  # full8640
-        scenarios = FULL_8640_SCENARIOS
-        configs = [
-            (str(args.v8), "v8_base", {}),
-            (str(args.v9), "v9_final", {}),
-            (str(args.v10), "v10_final", {}),
-        ]
-        if args.steps == 2016:
-            args.steps = 8640
-        suite_name = "30d" if args.steps == 8640 else None
-        default_out = ARTIFACTS_DIR / "full8640_comparison.json"
 
     out_path = args.out or default_out
+    ckpt_path = out_path.with_suffix(".ckpt.json")
     per_cfg: dict[str, dict[str, dict]] = {}
+    if args.resume and ckpt_path.exists():
+        try:
+            ckpt = json.loads(ckpt_path.read_text(encoding="utf-8"))
+            per_cfg = ckpt.get("per_scenario", {})
+            loaded_n = sum(len(v) for v in per_cfg.values())
+            print(f"[RESUME] Loaded {loaded_n} completed scenarios from {ckpt_path}", flush=True)
+        except Exception as exc:
+            print(f"[RESUME] Ignoring unreadable checkpoint {ckpt_path}: {exc}", flush=True)
+
     tasks: list[tuple[str, str, dict, str, int]] = []
     for p, cname, tune in configs:
         cached = (
@@ -337,16 +419,25 @@ def main() -> None:
                 flush=True,
             )
         else:
-            tasks.extend((p, cname, tune, sc, args.steps) for sc in scenarios)
+            done_scs = per_cfg.get(cname, {})
+            for sc in scenarios:
+                if sc in done_scs and done_scs[sc].get("steps") == args.steps:
+                    continue
+                tasks.append((p, cname, tune, sc, args.steps))
 
     t_start = time.perf_counter()
     if tasks:
+        ckpt_path.parent.mkdir(parents=True, exist_ok=True)
         with concurrent.futures.ProcessPoolExecutor(max_workers=max(1, args.workers)) as ex:
-            for res in ex.map(_eval_one, tasks):
+            futs = [ex.submit(_eval_one, t) for t in tasks]
+            for fut in concurrent.futures.as_completed(futs):
+                res = fut.result()
                 per_cfg.setdefault(res["cfg"], {})[res["sc"]] = res
+                ckpt_path.write_text(json.dumps({"per_scenario": per_cfg}, indent=2), encoding="utf-8")
                 print(
-                    f"[{res['cfg']:13s}] {res['sc']:28s} | score={res['score']:.6f} "
-                    f"C={res['C']:.5f} E={res['E']:.5f} G={res['G']:.5f} | {res['ms_step']:.2f}ms",
+                    f"[{res['cfg']:13s}] {res['sc']:30s} | score={res['score']:.6f} "
+                    f"C={res['C']:.5f} E={res['E']:.5f} G={res['G']:.5f} | "
+                    f"{res['ms_step']:.2f}ms (p95={res['ms_p95']:.2f}ms)",
                     flush=True,
                 )
 
@@ -354,7 +445,8 @@ def main() -> None:
     base_mean = None
     if args.mode == "single" and suite_name:
         cached_rows = load_benchmark_table(suite_name, md_path=args.benchmarks_md)
-        base_mean = (cached_rows.get("v_8") or {}).get("mean")
+        base_ver = "v_11" if suite_name in ("heavy7d", "gen7d", "proxy30") else "v_8"
+        base_mean = (cached_rows.get(base_ver) or {}).get("mean")
 
     print(
         f"\n=== {args.mode.upper()} SUMMARY ({len(scenarios)} scenarios, {args.steps} steps, "
@@ -368,6 +460,7 @@ def main() -> None:
         m_e = float(np.mean([r["E"] for r in rows]))
         m_g = float(np.mean([r["G"] for r in rows]))
         m_ms = float(np.mean([r["ms_step"] for r in rows]))
+        m_p95 = float(np.max([r.get("ms_p95", r["ms_step"]) for r in rows]))
         if base_mean is None:
             base_mean = m_score
         pct = 100.0 * (m_score - base_mean) / base_mean
@@ -380,16 +473,32 @@ def main() -> None:
             "mean_E": m_e,
             "mean_G": m_g,
             "mean_ms_step": m_ms,
+            "max_ms_p95": m_p95,
         })
         print(
             f"{cname:13s}: mean={m_score:.6f} ({pct:+6.2f}%) | "
-            f"C={m_c:.5f} E={m_e:.5f} G={m_g:.5f} | {m_ms:.2f}ms/st",
+            f"C={m_c:.5f} E={m_e:.5f} G={m_g:.5f} | {m_ms:.2f}ms/st (p95max={m_p95:.2f}ms)",
             flush=True,
         )
 
+    paired_info: dict = {}
+    if args.mode == "single" and args.ref and args.ref.exists():
+        ref_blob = json.loads(args.ref.read_text(encoding="utf-8"))
+        ref_per_cfg = ref_blob.get("per_scenario", {})
+        if ref_per_cfg:
+            ref_lbl, ref_rows = next(iter(ref_per_cfg.items()))
+            paired_info, paired_txt = _paired_report(per_cfg[configs[0][1]], ref_rows, configs[0][1], ref_lbl)
+            print("\n" + paired_txt, flush=True)
+
     if args.mode == "single" and suite_name:
         target_row = summary[0]
-        sc_map = {sc: r["score"] for sc, r in per_cfg[target_row["cfg"]].items()}
+        if suite_name == "proxy30":
+            by_st: dict[str, list[float]] = {}
+            for sc, r in per_cfg[target_row["cfg"]].items():
+                by_st.setdefault(_station_from_sc(sc), []).append(float(r["score"]))
+            sc_map = {st: float(np.mean(vals)) for st, vals in by_st.items()}
+        else:
+            sc_map = {sc: r["score"] for sc, r in per_cfg[target_row["cfg"]].items()}
         print(
             "\n"
             + compare_against_md(
@@ -462,6 +571,13 @@ def main() -> None:
         if args.mode == "single":
             rec_row = summary[0]
             ver = rec_row["cfg"]
+            if suite_name == "proxy30":
+                by_st_rec: dict[str, list[float]] = {}
+                for sc, r in per_cfg[ver].items():
+                    by_st_rec.setdefault(_station_from_sc(sc), []).append(float(r["score"]))
+                rec_scenarios = {st: float(np.mean(vals)) for st, vals in by_st_rec.items()}
+            else:
+                rec_scenarios = {sc: r["score"] for sc, r in per_cfg[ver].items()}
             upsert_benchmark_row(
                 suite_name,
                 ver,
@@ -471,7 +587,7 @@ def main() -> None:
                     "E": rec_row["mean_E"],
                     "G": rec_row["mean_G"],
                     "ms_step": rec_row["mean_ms_step"],
-                    "scenarios": {sc: r["score"] for sc, r in per_cfg[ver].items()},
+                    "scenarios": rec_scenarios,
                     "note": args.note or f"Recorded from {args.policy.name}",
                 },
                 md_path=args.benchmarks_md,
@@ -496,9 +612,11 @@ def main() -> None:
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(
-        json.dumps({"summary": summary, "per_scenario": per_cfg, "ood": ood_results}, indent=2),
+        json.dumps({"summary": summary, "per_scenario": per_cfg, "paired": paired_info, "ood": ood_results}, indent=2),
         encoding="utf-8",
     )
+    if ckpt_path.exists():
+        ckpt_path.unlink()
     print(f"Saved ablation -> {out_path}", flush=True)
 
 

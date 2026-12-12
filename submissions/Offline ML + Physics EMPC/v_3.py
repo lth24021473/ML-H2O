@@ -176,18 +176,27 @@ _TUNE_DEFAULTS = {
     "use_tank_drain": 1,    # All-climate EOD boiler tank drain
     "ood_v9": 1,            # Step-1 instant ASHP detection + holiday comfort_soon guard & Bayesian posterior
     "use_fine_p": 0,        # Extra static-pressure grid points
-    "use_shoulder_opt": 0,  # Extra shoulder anti-fight T_sup grid points
+    "preheat_delay": 0,    # Keep v10 wake-up until delayed-start ablation wins broadly.
+    "occupancy_prob": 0,   # Candidate startup probability weighting; enable only after ablation.
+    "preheat_gate_530": 0, # Candidate hard AHU start floor at 05:30.
+    "occupancy_zero": 0,   # Candidate zero-occupancy comfort gate.
+
+    "use_shoulder_opt": 0,  # Candidate anti-fight search; enable only after ablation
+    "htc_plan": 0,         # Horizon-to-close thermal planner; opt in only after its gates pass.
+    "vent_aware": 0,       # Ventilation-aware marginal HVAC cost.
+    "pulse_heat": 0,       # Intermittent high-output heating.
+    "precool": 0,          # Night pre-cooling against future tariff and carbon.
 }
 try:
-    _TUNE = {**_TUNE_DEFAULTS, **json.loads(os.environ.get("V10_TUNE", "{}"))}
+    _TUNE = {**_TUNE_DEFAULTS, **json.loads(os.environ.get("V12_TUNE", "{}"))}
 except Exception:
     _TUNE = dict(_TUNE_DEFAULTS)
 
 
 class TransferPolicy:
-    """Offline ML (10-Building Scaled) + Dual-Timescale 2R2C + Deep-Freeze Thaw EMPC (v10)."""
+    """Offline ML (10-Building Scaled) + Dual-Timescale 2R2C + Deep-Freeze Thaw EMPC (v12)."""
 
-    name = "v_10"
+    name = "v_12"
 
     def __init__(
         self,
@@ -1433,7 +1442,11 @@ class TransferPolicy:
 
                 blr_early = bool((not self.is_ashp) and (cold_def > 16.0) and (max_tau_rec > thaw_tau))
 
-                if (cold_def > 16.0) and (150.0 < mins_to_thaw_m <= thaw_win):
+                if (
+                    (cold_def > 16.0)
+                    and (150.0 < mins_to_thaw_m <= thaw_win)
+                    and (not int(_TUNE["preheat_gate_530"]) or mins_to_thaw_m <= 30.0)
+                ):
                     ahu_modes_th: list[str] = []
                     miss_h_th = np.zeros(self.num_zones, dtype=bool)
                     for ctrl in self.ahu_controllers:
@@ -1509,7 +1522,7 @@ class TransferPolicy:
 
         if in_pre_morning_window:
             steps_to_6am = max(1, int(math.ceil(mins_to_morning / 5.0)))
-            unocc_steps = max(0, steps_to_6am - 2)
+            unocc_steps = max(0, steps_to_6am - (0 if int(_TUNE["preheat_delay"]) else 2))
             unocc_cold = max(0, steps_to_6am - 1)
             coast_steps = steps_to_6am
             day_occ_steps = max(1, int(round((self.evening_start_hour - self.morning_start_hour) * 12.0)))
@@ -1583,7 +1596,11 @@ class TransferPolicy:
 
                 ahu_m = "PRE_WAIT"
                 ahu_has_heat = bool(heat_mask[zi].any())
-                if (mins_to_morning <= eff_max_win) and (ahu_has_heat or cool_mask[zi].any()):
+                if (
+                    (mins_to_morning <= eff_max_win)
+                    and (ahu_has_heat or cool_mask[zi].any())
+                    and (not int(_TUNE["preheat_gate_530"]) or mins_to_morning <= 30.0)
+                ):
                     if ahu_has_heat:
                         if use_cold_mw:
                             w_cands = [w for w in (1, 2, 3, 5, 8) if w <= unocc_cold]
@@ -1598,7 +1615,7 @@ class TransferPolicy:
                             j_wait = float(jv[2:].min())
                             ahu_cold = float(np.maximum(0.0, c_lo - self.t_air_est[zi]).max())
                             pick_full = (steps_to_6am <= 1) or ((ahu_cold > 12.5) and (jv[1] <= jv[0]))
-                            force_cold = (cold_def > 7.0) and (
+                            force_cold = (not int(_TUNE["preheat_delay"])) and (cold_def > 7.0) and (
                                 steps_to_6am <= max(6, int(math.ceil(cold_def * 0.90)))
                             )
                             should_start = (j_start <= j_wait) or force_cold
@@ -1763,7 +1780,21 @@ class TransferPolicy:
         if int(_TUNE["ood_v9"]) and (not self.workday_seen_occ) and p_hol_now > 0.0:
             w_occ *= max(0.15, 1.0 - 0.85 * p_hol_now)
         occ_weight = np.full(self.num_zones, w_occ, dtype=np.float64)
+        if (
+            int(_TUNE["occupancy_prob"])
+            and not has_people
+            and not self.workday_seen_occ
+            and self.workday_zero_occ_steps <= 2
+            and hour_f < self.morning_start_hour + 0.25
+        ):
+            # Each estimated occupant independently transitions from away to work
+            # with the simulator's measured per-step arrival probability.
+            p_any = 1.0 - (1.0 - OCC_ARRIVAL_PROB_PER_STEP) ** max(1, self.est_total_occ)
+            occ_weight *= float(np.clip(p_any, 0.0, 1.0))
         h_steps = min(int(_TUNE["horizon"]), rem_occ_steps)
+        if int(_TUNE["occupancy_zero"]) and not has_people and not self.workday_seen_occ:
+            # No comfort regret is charged at this step when the occupancy observation is zero.
+            occ_weight.fill(0.0)
         h_roll = max(0, h_steps - 1)
         oat_seq = self._forecast_oat_seq(oat_k, h_roll, max_delta=4.0)
         we_seq, wh_seq = self._future_tariff_seq(hour_f, day_i, oat_seq)
