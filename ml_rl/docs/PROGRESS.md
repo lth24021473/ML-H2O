@@ -245,3 +245,4 @@ Người dùng xác nhận năm điểm Public ngày 12/12/2026. **Physics V13 c
 ## 22. Task 15 (Self-Consistent HVAC Inverse Model)
 
 - Đối chứng `de69286`. Truy vết SAT, lưu lượng, damper, reheat và bơm từ lệnh V13 đến thiết bị và công tơ simulator. Chốt bốn ca training Fairbanks, Phoenix, Denver và Singapore. Audit phân biệt sai lệch nghịch đảo SAT với sai số thiết bị và lệch thời điểm công tơ.
+- Audit hoàn tất `4×36` bước, một worker, seed `42/17321`. Không có bão hòa tổng lưu lượng ở `727` lượt AHU đang chạy. Fairbanks có `136/1404` damper mở hết, `52/1311` lượt gia nhiệt chạm giới hạn nhiệt độ xả và MAE tải reheat yêu cầu so với cấp thực tế `8,18 W` trên VAV có yêu cầu sưởi. Phoenix và Singapore luôn ở SAT tối thiểu và áp suất sàn trong các cửa sổ đo. Denver có `15/115` lượt lệch SAT seed trên `0,05 K`, lớn nhất `0,388 K`. Đây là cơ sở mở vòng ngắn A. Dừng B vì thiếu cơ hội từ giới hạn chung. [Evidence audit](../eval/evidence/task150_hvac_device_audit.json).

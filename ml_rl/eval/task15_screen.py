@@ -13,8 +13,8 @@ import time
 from ml_rl import DEFAULT_SPLITS_PATH, REPO_ROOT
 from ml_rl.eval import benchmark, splits, task10_runner as replay
 from ml_rl.eval import task15_audit, task15_trial
-from ml_rl.eval.physics_headroom import HeadroomObserver, meter_powers, meter_weights
-from ml_rl.experiments.logger import get_memory_stats_mb
+from ml_rl.eval.physics_headroom import meter_powers, meter_weights
+from ml_rl.experiments.logger import compute_simulator_fingerprint, get_memory_stats_mb
 from submissions.registry import compute_sha256
 
 import numpy as np
@@ -26,6 +26,27 @@ MIN_IMPROVEMENT = 0.01
 PER_CASE_TOLERANCE = 0.001
 ABSOLUTE_TOLERANCE = 1e-8
 OUTPUT = REPO_ROOT / "results/ml_rl_experiments/task15_inverse_short/checkpoint.json"
+
+
+def thermal_endpoint(env, obs, room_ids):
+    state = replay.observe_physics(env, room_ids)
+    sim = env.building.simulator
+    grid = sim.building.temp
+    solver = sim._solver
+    # The FD capacities already include boundary volumes. Exterior and
+    # prescribed-temperature cells are absent from the solver's state.
+    solved_grid = grid.ravel()[solver._solved]
+    scale = sim.time_step_sec / 3.6e6
+    mass_rate = np.divide(solver._mass_coupling, solver._mass_gained,
+                          out=np.zeros_like(solver._mass_gained), where=solver._mass_gained > 0)
+    return {
+        "timestamp": state["timestamp"],
+        "state_sha256": replay.array_hash(obs, grid, [state["tank_k"], state["oat_k"]]),
+        "tank_k": state["tank_k"],
+        "fd_solved_stock_kwh": float(scale * (solver._capacitance_rate @ (solved_grid - 273.15))),
+        "interior_mass_stock_kwh": float(scale * (mass_rate @ (solver._mass_temp - 273.15))),
+        "zone_air": state["zone_air"].tolist(),
+    }
 
 
 def run_arm(case, config, trial_class, reference=None):
@@ -54,9 +75,7 @@ def run_arm(case, config, trial_class, reference=None):
             raise RuntimeError(f"{case.identifier}: fallback before branching")
 
         room_ids = [zone["room_id"] for zone in policy.zones]
-        stock = HeadroomObserver()
-        stock.start(env)
-        branch = task15_audit.thermal_state(env, obs, room_ids, case.prefix, stock)
+        branch = thermal_endpoint(env, obs, room_ids)
         branch["prefix_sha256"] = digest.hexdigest()
         if reference is not None:
             if branch != reference["branch"]:
@@ -68,7 +87,7 @@ def run_arm(case, config, trial_class, reference=None):
             if step in (0, ACTIVE_STEPS, ACTIVE_STEPS + 36):
                 replay.require_ram()
             if step == ACTIVE_STEPS:
-                handback = task15_audit.thermal_state(env, obs, room_ids, case.prefix + step, stock)
+                handback = thermal_endpoint(env, obs, room_ids)
                 if policy is not v13:
                     policy._optimize_ahu = MethodType(default_search, policy)
             start_policy = time.perf_counter()
@@ -85,7 +104,7 @@ def run_arm(case, config, trial_class, reference=None):
             dt_seconds = (info.end_timestamp.ToNanoseconds() - info.start_timestamp.ToNanoseconds()) * 1e-9
             meters.append({name: power * dt_seconds / 3.6e6 for name, power in meter_powers(info).items()})
 
-        end = task15_audit.thermal_state(env, obs, room_ids, case.prefix + len(costs), stock)
+        end = thermal_endpoint(env, obs, room_ids)
         e_weight, g_weight = meter_weights(env.reward_function, info, response)
         end_cost_per_w = e_weight + g_weight
         return {
@@ -119,7 +138,7 @@ def compare(case, baseline, trial):
     def thermal_delta(phase):
         old, new = baseline[phase], trial[phase]
         return {
-            "building_stock_kwh": new["building_stock_kwh"] - old["building_stock_kwh"],
+            "fd_solved_stock_kwh": new["fd_solved_stock_kwh"] - old["fd_solved_stock_kwh"],
             "interior_mass_stock_kwh": new["interior_mass_stock_kwh"] - old["interior_mass_stock_kwh"],
             "tank_k": new["tank_k"] - old["tank_k"],
             "max_abs_zone_air_k": float(np.max(np.abs(np.subtract(new["zone_air"], old["zone_air"])))),
@@ -132,7 +151,7 @@ def compare(case, baseline, trial):
     cold = base_energy["boiler_gas"] + base_energy["heat_pump"] * 3.0 > base_energy["chiller"] * 3.5
     electric, gas = baseline["end_cost_per_w"]
     heat_rate = electric / 3.0 if baseline["is_ashp"] else gas
-    stock_change = endpoint["building_stock_kwh"] + endpoint["interior_mass_stock_kwh"]
+    stock_change = endpoint["fd_solved_stock_kwh"] + endpoint["interior_mass_stock_kwh"]
     building_debt = max(0.0, -stock_change if cold else stock_change)
     tank_debt = 0.0 if baseline["is_ashp"] else max(0.0, -endpoint["tank_k"]) * 6.27e6 / 3.6e6
     rate = heat_rate if cold else electric / 3.5
@@ -198,14 +217,26 @@ def main(argv=None):
         raise ValueError("Complete the V13 equipment audit before screening")
     configs = {case.identifier: splits.materialize_scenario(case.building, case.weather) for case in task15_audit.CASES}
     audit_cases = audit["completed_cases"]
-    if set(audit_cases) != set(configs) or audit["manifest"]["steps"] != ACTIVE_STEPS:
+    audit_manifest = audit["manifest"]
+    if set(audit_cases) != set(configs) or audit_manifest["steps"] != ACTIVE_STEPS:
         raise ValueError("Audit and screen windows must match")
+    if (
+        compute_simulator_fingerprint() != audit_manifest["simulator_fingerprint"]
+        or splits.splits_manifest_sha256(DEFAULT_SPLITS_PATH) != audit_manifest["split_sha256"]
+        or any(compute_sha256(Path(__file__).with_name(name)) != expected
+               for name, expected in audit_manifest["task15_sources"].items())
+        or any(compute_sha256(config / name, normalize_eol=False) != expected
+               for label, config in configs.items() for name, expected in audit_manifest["configs"][label].items())
+        or any(compute_sha256(REPO_ROOT / "smart_buildings/weather/csv" / f"{station}.csv") != expected
+               for station, expected in audit_manifest["weather_csv"].items())
+    ):
+        raise ValueError("Current simulator, data or audit sources differ from the completed audit")
     source = task15_trial.build_trial_source()
     namespace = {"__name__": "_task15_inverse_trial"}
     exec(compile(source, "<task15_inverse_trial>", "exec"), namespace)
     manifest = {
         "split": "training_set", "workers": 1,
-        "v13_audit_sha256": compute_sha256(audit_file), "v13_audit_manifest": audit["manifest"],
+        "v13_audit_sha256": compute_sha256(audit_file), "v13_audit_manifest": audit_manifest,
         "runner_sha256": compute_sha256(Path(__file__)),
         "trial_sha256": hashlib.sha256(source.encode("utf-8")).hexdigest(),
         "active_steps": ACTIVE_STEPS, "continuation_steps": CONTINUATION_STEPS,

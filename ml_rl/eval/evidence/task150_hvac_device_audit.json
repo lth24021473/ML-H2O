@@ -1,0 +1,1780 @@
+{
+  "task": 15,
+  "audit_source_commit": "7d1f8eb",
+  "checkpoint_sha256_raw_bytes": "566db3405366b986dfd1faa3c4bd80049696aa208a64f7367809865ed5a0ad04",
+  "decision": {
+    "A": "SCREEN_SHORT",
+    "B": "NO_OBSERVED_AHU_CAPACITY_EVENTS",
+    "note": "Twelve or more zones and individual damper limits do not imply a shared AHU cap. The observed SAT mismatch is an opportunity diagnostic, not metered savings."
+  },
+  "summary": {
+    "cases": 4,
+    "official_steps": 144,
+    "device_limits": {
+      "step_any_ahu_at_capacity": {
+        "at_limit": 0,
+        "eligible": 144
+      },
+      "ahu_pressure_at_minimum": {
+        "at_limit": 635,
+        "eligible": 727
+      },
+      "ahu_pressure_at_command_maximum": {
+        "at_limit": 0,
+        "eligible": 727
+      },
+      "ahu_return_fraction_at_maximum": {
+        "at_limit": 667,
+        "eligible": 727
+      },
+      "ahu_flow_at_capacity": {
+        "at_limit": 0,
+        "eligible": 727
+      },
+      "ahu_sat_command_at_minimum": {
+        "at_limit": 468,
+        "eligible": 727
+      },
+      "ahu_sat_command_at_maximum": {
+        "at_limit": 174,
+        "eligible": 727
+      },
+      "ahu_seed_sat_change_gt_0p05_k": {
+        "at_limit": 18,
+        "eligible": 727
+      },
+      "ahu_seed_sat_change_gt_0p20_k": {
+        "at_limit": 6,
+        "eligible": 727
+      },
+      "vav_damper_at_minimum": {
+        "at_limit": 1947,
+        "eligible": 6995
+      },
+      "vav_damper_at_maximum": {
+        "at_limit": 136,
+        "eligible": 6995
+      },
+      "vav_reheat_valve_at_maximum": {
+        "at_limit": 0,
+        "eligible": 6995
+      },
+      "vav_reheat_valve_closed": {
+        "at_limit": 5645,
+        "eligible": 6995
+      },
+      "vav_heating_discharge_at_maximum": {
+        "at_limit": 52,
+        "eligible": 1350
+      },
+      "water_pressure_at_command_maximum": {
+        "at_limit": 0,
+        "eligible": 62
+      },
+      "water_temperature_command_at_maximum": {
+        "at_limit": 36,
+        "eligible": 62
+      },
+      "boiler_temperature_rise_at_limit": {
+        "at_limit": 0,
+        "eligible": 144
+      },
+      "ahu_has_positive_flow_while_off": {
+        "at_limit": 0,
+        "eligible": 29
+      }
+    },
+    "invalid_actions": 0,
+    "fallback_actions": 0,
+    "summed_case_wall_seconds": 462.41087200003676,
+    "peak_process_rss_mib": 741.65
+  },
+  "manifest": {
+    "schema_version": 1,
+    "split": "training_set",
+    "workers": 1,
+    "split_sha256": "ef3398b049ecb55f50c80a7876a81a00221f34b72b462abe7e2f695a37cbb99b",
+    "simulator_fingerprint": "3efd0834e98e744293f927d8edeb8eda252e81f872b1ece4e7f269570639d40c",
+    "policy_id": "v_13_physics",
+    "policy_sha256": "3eabc07cac2f3ef11a4c66d16fa4aa7395db3dd1d7432f8a05883b5bc8f899e4",
+    "policy_config_sha256": "754534a83abdc52d51cc9d450ac62cb04e831f8f17e443acf9b332aa3821785c",
+    "random_seed": 42,
+    "occupancy_seed": 17321,
+    "min_ram_mib": 250,
+    "cases": [
+      {
+        "building": "building_train_1",
+        "weather": "fairbanks_1",
+        "prefix": 576,
+        "hour": 6,
+        "weekday": 1
+      },
+      {
+        "building": "building_train_2",
+        "weather": "phoenix_6",
+        "prefix": 396,
+        "hour": 15,
+        "weekday": 0
+      },
+      {
+        "building": "building_train_1",
+        "weather": "denver_7",
+        "prefix": 360,
+        "hour": 12,
+        "weekday": 0
+      },
+      {
+        "building": "building_train_1",
+        "weather": "singapore_8",
+        "prefix": 396,
+        "hour": 15,
+        "weekday": 0
+      }
+    ],
+    "steps": 36,
+    "horizons": [
+      1,
+      6,
+      12,
+      36
+    ],
+    "variants": [
+      "baseline",
+      "coupled",
+      "wall"
+    ],
+    "sources": {
+      "task10_runner.py": "597f405cb40b356b9eb2a6759751f9d4e8b54bd363aab493b89c5318321d9b33",
+      "task12_geometry.py": "d7c8accda9367e57c79a0c3e8f04975f936b099ed9872f36bc897d5e2deee64e",
+      "task12_thermal.py": "b6a76465e84e8c8667a15458ab253ac791751b52c61bc78c86ae7ad922e86dd8",
+      "task12_open_loop.py": "119ac8f29c7a7d3cca49bd62b51b82cc9add62e71fabc1e36c73b39e283d4375"
+    },
+    "task10_reference_sha256": "48d9deb5828c51118d0fd785a36c2017dd23dab301f1148db794b114ba9468a8",
+    "configs": {
+      "building_train_1/fairbanks_1": {
+        "config.gin": "81f3fbcd5657e7afe2eb098a340334c667a77c1aa188b158a64ec9fb9d36d9d3",
+        "config.yaml": "05b0ab818c48c25f6c55d3cd23513eb33a4c8b339847ce1550c53c111fae146f",
+        "floor_plan.npy": "ca7b71a758dc30e61f8034260106b0bb18965302427693249bde2bba376d01b3",
+        "zone_map.npy": "985efc96044283a32c80af32580d4c3f0669eb279a4c8250bfc30b57cd6ec7e3"
+      },
+      "building_train_2/phoenix_6": {
+        "config.gin": "589684fee670dc20f15a4faffe6bb9bd3de1f8337a615af87141d8521fe0af21",
+        "config.yaml": "8b950161037efa445894001f6c1a039faec9b76c8671fbec748386ba5c53c3df",
+        "floor_plan.npy": "c5ad1d2e5add3675587481a45533de0b46ef51cf50f0230b483baea377786d3e",
+        "zone_map.npy": "888a5cb6077bc048e1460565b33b25b7cc959aec30899930271845833b37f1c8"
+      },
+      "building_train_1/denver_7": {
+        "config.gin": "02a9604105e97cf9bdb35eaebb624f869a56910b6f917600a3a0f6a6a2fe56d6",
+        "config.yaml": "77c79831a235d184233c91038b89fd562c77413f844db29fa79f38ae1580b3d3",
+        "floor_plan.npy": "ca7b71a758dc30e61f8034260106b0bb18965302427693249bde2bba376d01b3",
+        "zone_map.npy": "985efc96044283a32c80af32580d4c3f0669eb279a4c8250bfc30b57cd6ec7e3"
+      },
+      "building_train_1/singapore_8": {
+        "config.gin": "b9b75cd591f33dc3450e2275b81be8bcdad505ebfae535b3d29ed937e3d1ff09",
+        "config.yaml": "bab90baa335a67930fcbc2c11ed803359b9738cea248fe4979b5c72673695b18",
+        "floor_plan.npy": "ca7b71a758dc30e61f8034260106b0bb18965302427693249bde2bba376d01b3",
+        "zone_map.npy": "985efc96044283a32c80af32580d4c3f0669eb279a4c8250bfc30b57cd6ec7e3"
+      }
+    },
+    "weather_csv": {
+      "denver": "e5034fc70e17fd1b246a3be9cd977fc97749c62513e33a745e93de8b88f3ddfe",
+      "fairbanks": "8d4d3ce00237a0fd4e74053b903941c04595f871bc1bb46cffe70a3377712f7b",
+      "phoenix": "85385aa7f05be8a73e32fbac19e755e7b13761062afe718aa6c74e1260d284ac",
+      "singapore": "d177b262b2e1d7c66f66dc0d707850880fdec8fdd3d014bb2b86baee59aadcf5"
+    },
+    "initialization": "same frozen causal V13 air, mass, exterior, and parameters for all forecasts",
+    "scope": "training-only baseline device audit with simulator state restricted to metrics",
+    "task12_evidence_sha256": "7507ca10d579e6886e6630290a47d6b07f916e4e715056009107659323b3302c",
+    "task15_sources": {
+      "task15_audit.py": "2b8f676763a718f6f5bb455ac3002f3744153bc7409f7977ea8f3af72bb98bc5",
+      "task10_equipment.py": "243966a5a006b702396769c3592e5752443c69f7b44007a640845f34dfdb89ed",
+      "task13_replay.py": "0a4a5a71e92e047a96663b46265ddf510fff3155fc2107383efb676e0936afea",
+      "physics_headroom.py": "def46deebcd5553675bce6928871918028ac0a8a92cd02b8032454c0d3c3ff9d",
+      "task10_runner.py": "597f405cb40b356b9eb2a6759751f9d4e8b54bd363aab493b89c5318321d9b33",
+      "task12_open_loop.py": "119ac8f29c7a7d3cca49bd62b51b82cc9add62e71fabc1e36c73b39e283d4375"
+    }
+  },
+  "completed_cases": {
+    "building_train_1/fairbanks_1": {
+      "scenario": "building_train_1/fairbanks_1",
+      "prefix_steps": 576,
+      "prefix_sha256": "e854e80de4752ab57e704330261f459cd43b9bc155675eb50712ac8cb15580a9",
+      "zones": 39,
+      "ahus": 4,
+      "matches_task12_reference": true,
+      "start_state": {
+        "timestamp": "2023-01-03 06:00:00",
+        "state_sha256": "f90522b02a5124600f98795d04947df6cd9ac1b5f09dcca7215cc38639392358",
+        "tank_k": 350.0,
+        "building_stock_kwh": 1282.140163627554,
+        "zone_air": [
+          293.3642295043303,
+          294.47084473904835,
+          294.4693391591926,
+          294.3366945455193,
+          294.17995753977,
+          294.24336468335434,
+          294.77390894100586,
+          294.6025333686459,
+          294.50355346778605,
+          294.40814498067846,
+          294.17550079947097,
+          293.5524747129111,
+          294.28360578875936,
+          294.08979758860653,
+          294.31595803871926,
+          294.48071089939674,
+          294.3251346766255,
+          294.20282496273353,
+          294.859952721883,
+          294.18977597909054,
+          294.60174723046316,
+          294.6587142146626,
+          294.5910819939674,
+          293.9472245765502,
+          294.22528057456293,
+          294.86162431723164,
+          294.25698514757676,
+          293.97391898190114,
+          294.46904179465804,
+          294.6593775498825,
+          294.4931156180031,
+          294.5261939750334,
+          294.4870476812801,
+          294.8669113981212,
+          293.2304311689128,
+          294.4696123279932,
+          294.62708370328016,
+          293.55901422492013,
+          293.6508815365465
+        ],
+        "interior_mass_stock_kwh": 2449.3748363053714
+      },
+      "end_state": {
+        "timestamp": "2023-01-03 09:00:00",
+        "state_sha256": "578003265ae2f5bd5feec30e85b9baf5fa1d173e475b8975455e2ffa655f088d",
+        "tank_k": 350.0,
+        "building_stock_kwh": 1422.6102560663824,
+        "zone_air": [
+          294.00186170333876,
+          294.00782927962297,
+          294.0066411278781,
+          294.012215131226,
+          294.0664929584261,
+          294.09870102018647,
+          294.1150130180273,
+          294.01484701630113,
+          295.3875694558222,
+          293.99093038366647,
+          293.9644571219161,
+          293.90549625757734,
+          294.0039626592058,
+          293.970389135633,
+          293.9936371486256,
+          293.9987892674984,
+          294.00517189387614,
+          294.01656864322047,
+          294.03580115201197,
+          294.0198322646898,
+          294.01356133905585,
+          294.01088120881417,
+          294.01153453430607,
+          293.9676247580621,
+          293.98190364834414,
+          294.034444748008,
+          293.99715300044124,
+          293.9593636679186,
+          294.00106194421204,
+          294.02433312588283,
+          294.0248482746272,
+          294.0645174672316,
+          294.0782729161473,
+          294.0287803384866,
+          293.9074206363074,
+          295.65542027008405,
+          294.54265267029575,
+          294.0152783861306,
+          294.041752716487
+        ],
+        "interior_mass_stock_kwh": 2764.5925249834836
+      },
+      "official_score": {
+        "steps": 36,
+        "score": 0.12290893485299824,
+        "C": 0.003571981964640994,
+        "E": 0.03381529467691588,
+        "G": 0.08552165821144136
+      },
+      "v13_context_steps": {
+        "COMFORT": 36
+      },
+      "device_energy": {
+        "device_kwh": {
+          "fan": 15.08466005452474,
+          "chiller": 0.0,
+          "pump": 3.776019434611002,
+          "heat_pump": 0.0,
+          "boiler_gas": 1254.9006562499999
+        },
+        "device_mean_energy_score": {
+          "fan": 0.0021851912798788345,
+          "chiller": 0.0,
+          "pump": 0.0005470010402183331,
+          "heat_pump": 0.0,
+          "boiler_gas": 0.03108310247872766
+        },
+        "device_mean_carbon_score": {
+          "fan": 0.0005255755223042088,
+          "chiller": 0.0,
+          "pump": 0.00013138903868783054,
+          "heat_pump": 0.0,
+          "boiler_gas": 0.08486469344816727
+        },
+        "thermal_kwh": {
+          "reheat": 1253.0939351417192,
+          "boiler_standing_loss": 1.8067259454436577,
+          "boiler_inventory_change": 0.0,
+          "boiler_balance_residual": -4.837162846854426e-06,
+          "outdoor_air_heating_burden": 590.3836767032415,
+          "outdoor_air_cooling_burden": 0.0,
+          "minimum_outdoor_air_heating_at_same_flow": 590.383653243503,
+          "minimum_outdoor_air_cooling_at_same_flow": 0.0,
+          "site_cooling_reheat_overlap": 0.0,
+          "building_inventory_change": 140.47009243882826
+        },
+        "conditional_proxy_mean_score": {
+          "all_tank_loss_removed": 0.00016681145065917862,
+          "all_fan_pressure_premium_removed": 0.0006106369358469705,
+          "all_pump_energy_removed": 0.0006783900789061637,
+          "perfect_same_kwh_chiller_price_shift": 0.0
+        }
+      },
+      "measurements": {
+        "seed_to_flow_corrected_sat_k": {
+          "samples": 144,
+          "mean": -0.0021939104713051766,
+          "abs_mean": 0.0023575945599172915,
+          "p95_abs": 0.002983569321665413,
+          "max_abs": 0.10352496236441766
+        },
+        "seed_to_flow_corrected_return_k": {
+          "samples": 144,
+          "mean": -0.0031341578161499704,
+          "abs_mean": 0.003367992228453668,
+          "p95_abs": 0.004262241888093854,
+          "max_abs": 0.147892803377772
+        },
+        "controller_to_flow_corrected_sat_k": {
+          "samples": 144,
+          "mean": -1.1842378929335002e-15,
+          "abs_mean": 1.697407646538017e-14,
+          "p95_abs": 5.684341886080802e-14,
+          "max_abs": 1.1368683772161603e-13
+        },
+        "selected_ahu_minus_actual_flow_m3_s": {
+          "samples": 144,
+          "mean": 2.481956799033686e-08,
+          "abs_mean": 7.316657906393982e-08,
+          "p95_abs": 2.0854388891322628e-07,
+          "max_abs": 2.74431256386265e-07
+        },
+        "tank_command_minus_delivered_k": {
+          "samples": 36,
+          "mean": 0.0,
+          "abs_mean": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "v13_predict_minus_actual_zone_flow_m3_s": {
+          "samples": 1404,
+          "mean": 2.5455967449920374e-09,
+          "abs_mean": 1.0105618781716548e-08,
+          "p95_abs": 3.5436736352174896e-08,
+          "max_abs": 6.85479544770593e-08
+        },
+        "v13_predict_minus_actual_zone_sat_k": {
+          "samples": 1404,
+          "mean": 0.045552706351183206,
+          "abs_mean": 0.047371290264322366,
+          "p95_abs": 0.08278914068137055,
+          "max_abs": 0.11473661800010859
+        },
+        "requested_minus_v13_predicted_reheat_w": {
+          "samples": 1311,
+          "mean": 4.1201180953277694e-13,
+          "abs_mean": 4.1201180953277694e-13,
+          "p95_abs": 3.637978807091713e-12,
+          "max_abs": 3.637978807091713e-12
+        },
+        "v13_predict_minus_actual_zone_reheat_w": {
+          "samples": 1404,
+          "mean": -6.5814278501505,
+          "abs_mean": 7.634602949205625,
+          "p95_abs": 17.474028704680855,
+          "max_abs": 68.05596291121765
+        },
+        "requested_minus_actual_reheat_w": {
+          "samples": 1311,
+          "mean": -7.0483025946687965,
+          "abs_mean": 8.176188055441761,
+          "p95_abs": 17.896441865172164,
+          "max_abs": 68.05596291121765
+        },
+        "v13_predict_minus_meter_fan_w": {
+          "samples": 36,
+          "mean": 8.441158292448058e-05,
+          "abs_mean": 0.00018210144847014616,
+          "p95_abs": 0.0005023867126965342,
+          "max_abs": 0.0006629489835177083
+        },
+        "v13_start_weather_chiller_minus_end_weather_meter_w": {
+          "samples": 36,
+          "mean": 0.0,
+          "abs_mean": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "exact_map_minus_actual_zone_flow_m3_s": {
+          "samples": 1404,
+          "mean": 1.8701406362097545e-17,
+          "abs_mean": 3.335018238145725e-17,
+          "p95_abs": 1.1102230246251565e-16,
+          "max_abs": 2.220446049250313e-16
+        },
+        "exact_map_minus_actual_zone_sat_k": {
+          "samples": 1404,
+          "mean": 3.724782432474599e-15,
+          "abs_mean": 2.842170943040401e-14,
+          "p95_abs": 1.1368683772161603e-13,
+          "max_abs": 1.1368683772161603e-13
+        },
+        "exact_map_minus_actual_zone_reheat_w": {
+          "samples": 1404,
+          "mean": 3.499777232817234e-13,
+          "abs_mean": 5.791378772557483e-12,
+          "p95_abs": 1.8189894035458565e-11,
+          "max_abs": 4.3655745685100555e-11
+        },
+        "exact_map_minus_actual_tank_next_k": {
+          "samples": 36,
+          "mean": 0.0,
+          "abs_mean": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "exact_map_minus_meter_fan_w": {
+          "samples": 36,
+          "mean": -1.2646285161584577e-05,
+          "abs_mean": 0.00010336082037712104,
+          "p95_abs": 0.00024121674641719437,
+          "max_abs": 0.0004035535548609914
+        },
+        "exact_map_minus_meter_pump_w": {
+          "samples": 36,
+          "mean": 3.062343226803124e-06,
+          "abs_mean": 2.481453284670149e-05,
+          "p95_abs": 5.9215705732640345e-05,
+          "max_abs": 6.077571538298798e-05
+        },
+        "exact_map_minus_meter_gas_w": {
+          "samples": 36,
+          "mean": 0.001612387623430954,
+          "abs_mean": 0.007777637190883979,
+          "p95_abs": 0.015316731747589074,
+          "max_abs": 0.030652781017124653
+        },
+        "exact_map_end_weather_chiller_minus_meter_w": {
+          "samples": 36,
+          "mean": 0.0,
+          "abs_mean": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        }
+      },
+      "limits": {
+        "step_any_ahu_at_capacity": {
+          "at_limit": 0,
+          "eligible": 36,
+          "fraction": 0.0
+        },
+        "ahu_pressure_at_minimum": {
+          "at_limit": 57,
+          "eligible": 144,
+          "fraction": 0.3958333333333333
+        },
+        "ahu_pressure_at_command_maximum": {
+          "at_limit": 0,
+          "eligible": 144,
+          "fraction": 0.0
+        },
+        "ahu_return_fraction_at_maximum": {
+          "at_limit": 144,
+          "eligible": 144,
+          "fraction": 1.0
+        },
+        "ahu_flow_at_capacity": {
+          "at_limit": 0,
+          "eligible": 144,
+          "fraction": 0.0
+        },
+        "ahu_sat_command_at_minimum": {
+          "at_limit": 0,
+          "eligible": 144,
+          "fraction": 0.0
+        },
+        "ahu_sat_command_at_maximum": {
+          "at_limit": 144,
+          "eligible": 144,
+          "fraction": 1.0
+        },
+        "ahu_seed_sat_change_gt_0p05_k": {
+          "at_limit": 3,
+          "eligible": 144,
+          "fraction": 0.020833333333333332
+        },
+        "ahu_seed_sat_change_gt_0p20_k": {
+          "at_limit": 0,
+          "eligible": 144,
+          "fraction": 0.0
+        },
+        "vav_damper_at_minimum": {
+          "at_limit": 195,
+          "eligible": 1404,
+          "fraction": 0.1388888888888889
+        },
+        "vav_damper_at_maximum": {
+          "at_limit": 136,
+          "eligible": 1404,
+          "fraction": 0.09686609686609686
+        },
+        "vav_reheat_valve_at_maximum": {
+          "at_limit": 0,
+          "eligible": 1404,
+          "fraction": 0.0
+        },
+        "vav_reheat_valve_closed": {
+          "at_limit": 93,
+          "eligible": 1404,
+          "fraction": 0.06623931623931624
+        },
+        "vav_heating_discharge_at_maximum": {
+          "at_limit": 52,
+          "eligible": 1311,
+          "fraction": 0.03966437833714721
+        },
+        "water_pressure_at_command_maximum": {
+          "at_limit": 0,
+          "eligible": 36,
+          "fraction": 0.0
+        },
+        "water_temperature_command_at_maximum": {
+          "at_limit": 36,
+          "eligible": 36,
+          "fraction": 1.0
+        },
+        "boiler_temperature_rise_at_limit": {
+          "at_limit": 0,
+          "eligible": 36,
+          "fraction": 0.0
+        }
+      },
+      "invalid_actions": 0,
+      "policy_fallback_actions": 0,
+      "wall_seconds": 136.99229340002057,
+      "peak_ram_mib": 561.6
+    },
+    "building_train_2/phoenix_6": {
+      "scenario": "building_train_2/phoenix_6",
+      "prefix_steps": 396,
+      "prefix_sha256": "a77df95b678b885258260fd1ae1ac71188de3110d7ec10d74717ddbc43d5fed1",
+      "zones": 85,
+      "ahus": 9,
+      "matches_task12_reference": true,
+      "start_state": {
+        "timestamp": "2023-08-28 15:00:00",
+        "state_sha256": "38d183f8c2e635603f38fab50fc4b55263b8c4870ad7e02c62e87994dc5f6876",
+        "tank_k": 336.4931512295773,
+        "building_stock_kwh": 2830.980845282377,
+        "zone_air": [
+          296.97928344605793,
+          296.9697436476079,
+          296.9986475260847,
+          296.9892430489942,
+          296.98025573271656,
+          296.98606044954863,
+          296.98095942893696,
+          296.9954996229632,
+          296.9705145568342,
+          296.95521419249087,
+          296.8909612910898,
+          296.89312808640204,
+          296.995141941677,
+          296.8443928548958,
+          296.9556739551145,
+          296.994986466181,
+          296.9607738901568,
+          296.959834489294,
+          296.98500285289987,
+          296.57055578380005,
+          296.70389267207935,
+          296.9608188910524,
+          296.9950355305918,
+          296.56205113549794,
+          296.95336082282705,
+          297.0022332811477,
+          296.9810308298917,
+          296.94907546630566,
+          296.9928933018802,
+          296.9427458097691,
+          296.984352683303,
+          296.9443616955752,
+          296.91850160759253,
+          296.3909122666199,
+          296.9266010007689,
+          296.99525424202704,
+          296.9844760670558,
+          297.00021832260626,
+          296.993620883263,
+          296.9765163030142,
+          296.94768556096216,
+          296.9856311977692,
+          296.9302643455486,
+          296.98483105676695,
+          296.9986213988217,
+          296.998049781584,
+          297.0001905314508,
+          296.9904647083289,
+          296.9905634248995,
+          296.9517826402069,
+          296.9942081530063,
+          296.9477962669829,
+          296.57786221331503,
+          296.98301733046367,
+          296.95545031779403,
+          296.9538154209587,
+          297.0028838837026,
+          296.94079846344954,
+          296.9666530006969,
+          296.8258788740034,
+          296.4579586793503,
+          296.9121767193505,
+          296.85135377898763,
+          296.14792325246935,
+          296.29669214892715,
+          296.9918944968938,
+          296.48229153613045,
+          296.94734532112346,
+          296.9512234237274,
+          296.9574745789746,
+          296.94764970414167,
+          296.9490695105458,
+          296.98930282249694,
+          296.48833466491413,
+          296.40334630506345,
+          296.761633044252,
+          296.9952367775799,
+          296.99632409484104,
+          296.9872278601575,
+          296.9966957939261,
+          296.99336017404767,
+          296.9231874840369,
+          296.99697268060265,
+          297.00066968432196,
+          296.98042722437606
+        ],
+        "interior_mass_stock_kwh": 2639.290402143613
+      },
+      "end_state": {
+        "timestamp": "2023-08-28 18:00:00",
+        "state_sha256": "3b1e09613f8e105d4cc55494d1fae67e513359ab58157f78866faff03ca9a6dc",
+        "tank_k": 336.2552425803965,
+        "building_stock_kwh": 2838.6132937392604,
+        "zone_air": [
+          296.96119216611856,
+          296.98422392812324,
+          296.9879034646533,
+          296.98001701488397,
+          296.9775908229598,
+          296.98835798572765,
+          296.9863456678646,
+          296.981155567235,
+          296.96253871270665,
+          296.940264852545,
+          296.6123859230747,
+          296.83175219069955,
+          296.98070676872055,
+          296.5275636268599,
+          296.9491418681529,
+          296.9748777152667,
+          296.95430863166337,
+          296.95210235152933,
+          296.9740964077738,
+          296.3658063286204,
+          296.4903678922428,
+          296.9594514040319,
+          296.9880517848016,
+          296.4227712190377,
+          296.9508896341028,
+          296.9963001830044,
+          296.9855473239952,
+          296.95006405588236,
+          296.9849993351498,
+          296.953058490161,
+          296.98837587167526,
+          296.937709194987,
+          296.9434540414945,
+          296.1703701380857,
+          296.8593799471261,
+          296.98453767476235,
+          296.9871655849908,
+          296.9858174674595,
+          296.98680854957723,
+          296.94041614237216,
+          296.988068110406,
+          296.97558429730026,
+          296.9867501373742,
+          296.9896282111378,
+          296.9856301762636,
+          296.9866282722269,
+          296.98560830145215,
+          296.9866795025358,
+          296.99085678999194,
+          296.94896500020405,
+          296.9864219479521,
+          296.9325102715498,
+          296.2743084858808,
+          296.98927240973364,
+          296.94803787176363,
+          296.9480468229724,
+          296.9951785768024,
+          296.8945500842207,
+          296.9585367102445,
+          296.67858122079485,
+          296.36988732456985,
+          296.9485615625684,
+          296.6741912840785,
+          295.92064915747,
+          296.0790752983004,
+          296.9873162232994,
+          296.3124779078908,
+          296.9108523641292,
+          296.9488857711904,
+          296.95482268188834,
+          296.94551875734857,
+          296.8737226703827,
+          296.98736164345075,
+          296.25337428856017,
+          296.05309847373934,
+          296.5104748552087,
+          296.9835083452256,
+          296.9819410992947,
+          296.9793471710937,
+          296.98664903836584,
+          296.97977099274004,
+          296.98709662968986,
+          296.98609205718145,
+          296.99528796570274,
+          296.986483467051
+        ],
+        "interior_mass_stock_kwh": 2629.7908298407474
+      },
+      "official_score": {
+        "steps": 36,
+        "score": 0.019100765098952505,
+        "C": 6.576962652936228e-07,
+        "E": 0.015510919424557476,
+        "G": 0.0035891879781297367
+      },
+      "v13_context_steps": {
+        "COMFORT": 36
+      },
+      "device_energy": {
+        "device_kwh": {
+          "fan": 10.118004964192709,
+          "chiller": 206.90718359375,
+          "pump": 0.0,
+          "heat_pump": 0.0,
+          "boiler_gas": 0.0
+        },
+        "device_mean_energy_score": {
+          "fan": 0.0007231398331363336,
+          "chiller": 0.014787779483030847,
+          "pump": 0.0,
+          "heat_pump": 0.0,
+          "boiler_gas": 0.0
+        },
+        "device_mean_carbon_score": {
+          "fan": 0.0001673147231768087,
+          "chiller": 0.0034218732105721203,
+          "pump": 0.0,
+          "heat_pump": 0.0,
+          "boiler_gas": 0.0
+        },
+        "thermal_kwh": {
+          "reheat": 0.0,
+          "boiler_standing_loss": 0.4143575639897671,
+          "boiler_inventory_change": -0.4143575639898606,
+          "boiler_balance_residual": 9.351026897252979e-14,
+          "burner_without_water_flow": 0.0,
+          "outdoor_air_heating_burden": 0.0,
+          "outdoor_air_cooling_burden": 219.72619809959755,
+          "minimum_outdoor_air_heating_at_same_flow": 0.0,
+          "minimum_outdoor_air_cooling_at_same_flow": 219.72618936846328,
+          "site_cooling_reheat_overlap": 0.0,
+          "building_inventory_change": 7.632448456883594
+        },
+        "conditional_proxy_mean_score": {
+          "all_tank_loss_removed": 1.571497419916188e-05,
+          "all_fan_pressure_premium_removed": 0.0,
+          "all_pump_energy_removed": 0.0,
+          "perfect_same_kwh_chiller_price_shift": 0.00020921192029506165
+        }
+      },
+      "measurements": {
+        "seed_to_flow_corrected_sat_k": {
+          "samples": 324,
+          "mean": 0.0,
+          "abs_mean": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "seed_to_flow_corrected_return_k": {
+          "samples": 324,
+          "mean": -1.4311141706950062e-05,
+          "abs_mean": 9.409829006512138e-05,
+          "p95_abs": 0.00039426606058441384,
+          "max_abs": 0.0011018705814649365
+        },
+        "controller_to_flow_corrected_sat_k": {
+          "samples": 324,
+          "mean": 0.0,
+          "abs_mean": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "selected_ahu_minus_actual_flow_m3_s": {
+          "samples": 324,
+          "mean": -2.0758781915652946e-09,
+          "abs_mean": 1.3451975703445051e-08,
+          "p95_abs": 3.468497070668866e-08,
+          "max_abs": 6.800801388706645e-08
+        },
+        "v13_predict_minus_actual_zone_flow_m3_s": {
+          "samples": 3060,
+          "mean": -2.1979886353884613e-10,
+          "abs_mean": 3.972510727141813e-09,
+          "p95_abs": 1.1558447846139726e-08,
+          "max_abs": 2.805825085857183e-08
+        },
+        "v13_predict_minus_actual_zone_sat_k": {
+          "samples": 3060,
+          "mean": 0.0,
+          "abs_mean": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "v13_predict_minus_actual_zone_reheat_w": {
+          "samples": 3060,
+          "mean": 2.1176959967752005e-15,
+          "abs_mean": 1.881034180995235e-13,
+          "p95_abs": 4.547473508864641e-13,
+          "max_abs": 1.3642420526593924e-12
+        },
+        "v13_predict_minus_meter_fan_w": {
+          "samples": 36,
+          "mean": -2.763167327025763e-05,
+          "abs_mean": 6.0945456753971586e-05,
+          "p95_abs": 0.0001330297712911488,
+          "max_abs": 0.00015217880172713194
+        },
+        "v13_start_weather_chiller_minus_end_weather_meter_w": {
+          "samples": 36,
+          "mean": -7.235662678040778,
+          "abs_mean": 22.088670096048897,
+          "p95_abs": 48.62645699528002,
+          "max_abs": 49.422393950342666
+        },
+        "exact_map_minus_actual_zone_flow_m3_s": {
+          "samples": 3060,
+          "mean": 1.0948032603942516e-17,
+          "abs_mean": 1.2607924871151696e-17,
+          "p95_abs": 5.551115123125783e-17,
+          "max_abs": 2.220446049250313e-16
+        },
+        "exact_map_minus_actual_zone_sat_k": {
+          "samples": 3060,
+          "mean": 0.0,
+          "abs_mean": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "exact_map_minus_actual_zone_reheat_w": {
+          "samples": 3060,
+          "mean": 2.1176959967752005e-15,
+          "abs_mean": 1.881034180995235e-13,
+          "p95_abs": 4.547473508864641e-13,
+          "max_abs": 1.3642420526593924e-12
+        },
+        "exact_map_minus_actual_tank_next_k": {
+          "samples": 36,
+          "mean": 0.0,
+          "abs_mean": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "exact_map_minus_meter_fan_w": {
+          "samples": 36,
+          "mean": 8.692794115935007e-06,
+          "abs_mean": 5.56802500568665e-05,
+          "p95_abs": 0.00010729523580721434,
+          "max_abs": 0.00012148153291491326
+        },
+        "exact_map_minus_meter_pump_w": {
+          "samples": 36,
+          "mean": 0.0,
+          "abs_mean": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "exact_map_minus_meter_gas_w": {
+          "samples": 36,
+          "mean": 0.0,
+          "abs_mean": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "exact_map_end_weather_chiller_minus_meter_w": {
+          "samples": 36,
+          "mean": 0.00014360806502130194,
+          "abs_mean": 0.0018531971852806034,
+          "p95_abs": 0.0037631535305990838,
+          "max_abs": 0.0038425590901169926
+        }
+      },
+      "limits": {
+        "step_any_ahu_at_capacity": {
+          "at_limit": 0,
+          "eligible": 36,
+          "fraction": 0.0
+        },
+        "ahu_pressure_at_minimum": {
+          "at_limit": 324,
+          "eligible": 324,
+          "fraction": 1.0
+        },
+        "ahu_pressure_at_command_maximum": {
+          "at_limit": 0,
+          "eligible": 324,
+          "fraction": 0.0
+        },
+        "ahu_return_fraction_at_maximum": {
+          "at_limit": 324,
+          "eligible": 324,
+          "fraction": 1.0
+        },
+        "ahu_flow_at_capacity": {
+          "at_limit": 0,
+          "eligible": 324,
+          "fraction": 0.0
+        },
+        "ahu_sat_command_at_minimum": {
+          "at_limit": 324,
+          "eligible": 324,
+          "fraction": 1.0
+        },
+        "ahu_sat_command_at_maximum": {
+          "at_limit": 0,
+          "eligible": 324,
+          "fraction": 0.0
+        },
+        "ahu_seed_sat_change_gt_0p05_k": {
+          "at_limit": 0,
+          "eligible": 324,
+          "fraction": 0.0
+        },
+        "ahu_seed_sat_change_gt_0p20_k": {
+          "at_limit": 0,
+          "eligible": 324,
+          "fraction": 0.0
+        },
+        "vav_damper_at_minimum": {
+          "at_limit": 758,
+          "eligible": 3060,
+          "fraction": 0.2477124183006536
+        },
+        "vav_damper_at_maximum": {
+          "at_limit": 0,
+          "eligible": 3060,
+          "fraction": 0.0
+        },
+        "vav_reheat_valve_at_maximum": {
+          "at_limit": 0,
+          "eligible": 3060,
+          "fraction": 0.0
+        },
+        "vav_reheat_valve_closed": {
+          "at_limit": 3060,
+          "eligible": 3060,
+          "fraction": 1.0
+        },
+        "boiler_temperature_rise_at_limit": {
+          "at_limit": 0,
+          "eligible": 36,
+          "fraction": 0.0
+        }
+      },
+      "invalid_actions": 0,
+      "policy_fallback_actions": 0,
+      "wall_seconds": 167.88060590001987,
+      "peak_ram_mib": 741.65
+    },
+    "building_train_1/denver_7": {
+      "scenario": "building_train_1/denver_7",
+      "prefix_steps": 360,
+      "prefix_sha256": "e9a2de686f965e842381fdb48b4d59b7df6678ffa8a6cd348de12d95a460dcf9",
+      "zones": 39,
+      "ahus": 4,
+      "matches_task12_reference": true,
+      "start_state": {
+        "timestamp": "2023-09-25 12:00:00",
+        "state_sha256": "5d8e168e710c3b4fd9820651fa5e1df5c3f89bd152092ba966442aab238b288c",
+        "tank_k": 321.28411845330584,
+        "building_stock_kwh": 4723.268649091417,
+        "zone_air": [
+          294.0245688713106,
+          295.5617166058497,
+          295.6109151793069,
+          295.60588858998346,
+          294.24784515270505,
+          294.4948259382797,
+          296.7407015969727,
+          296.55358424497797,
+          296.9286884818253,
+          295.37551247349234,
+          294.21101406971565,
+          294.026153049451,
+          295.7630364229747,
+          294.02070795894815,
+          295.8860912177882,
+          296.1179103236237,
+          295.8356565871463,
+          294.46742270932174,
+          296.6035951465886,
+          294.28209648761816,
+          296.42131512547945,
+          296.62106305506717,
+          295.78973310100434,
+          294.4932283869359,
+          294.02385896498595,
+          296.53552862992257,
+          294.08206011002045,
+          294.0362908570576,
+          295.2665084564225,
+          295.7797914278166,
+          295.3142931497863,
+          295.77860603980076,
+          294.3095829054533,
+          296.0849035322698,
+          294.9298575982112,
+          296.8965239274427,
+          296.8781954333796,
+          295.14357578417736,
+          295.80722068986347
+        ],
+        "interior_mass_stock_kwh": 3343.4759065010094
+      },
+      "end_state": {
+        "timestamp": "2023-09-25 15:00:00",
+        "state_sha256": "b1ae10977ef5886a27524f423bf48547e826ed86aed573ffcf494b7de80d0c58",
+        "tank_k": 320.6025652055845,
+        "building_stock_kwh": 4931.95799030063,
+        "zone_air": [
+          294.05518852031577,
+          296.02222828435896,
+          295.9769739199674,
+          295.9974958047348,
+          294.5567237509238,
+          294.81541891077035,
+          296.9281253415356,
+          296.92960428455723,
+          296.95554040418847,
+          295.73346589892867,
+          294.3824622979457,
+          294.1920389762637,
+          296.01337667623767,
+          294.1656228139998,
+          296.2041370491459,
+          296.36207631019244,
+          296.17242178257334,
+          294.61360501391056,
+          296.82862353000763,
+          294.395189741348,
+          296.895414465667,
+          296.88796080595523,
+          296.3194258555349,
+          294.84360661286735,
+          294.16157901595744,
+          296.87061794497663,
+          294.4608953301607,
+          294.3208852168868,
+          295.64689347730047,
+          295.92607510067256,
+          295.3995013682091,
+          295.86185913124615,
+          294.2670542011842,
+          296.2454089224676,
+          295.1510445619484,
+          296.9561177764722,
+          296.9402006756787,
+          295.3586466348431,
+          296.1329088222441
+        ],
+        "interior_mass_stock_kwh": 3391.4052852972954
+      },
+      "official_score": {
+        "steps": 36,
+        "score": 0.0005882844131434305,
+        "C": 8.24754838232142e-05,
+        "E": 0.0004085680407869109,
+        "G": 9.724088853330535e-05
+      },
+      "v13_context_steps": {
+        "COMFORT": 36
+      },
+      "device_energy": {
+        "device_kwh": {
+          "fan": 2.535136678059896,
+          "chiller": 0.025284410275518893,
+          "pump": 4.7254785561866205e-06,
+          "heat_pump": 0.0,
+          "boiler_gas": 0.0
+        },
+        "device_mean_energy_score": {
+          "fan": 0.0004045326456720165,
+          "chiller": 4.0346421838052544e-06,
+          "pump": 7.540462646232876e-10,
+          "heat_pump": 0.0,
+          "boiler_gas": 0.0
+        },
+        "device_mean_carbon_score": {
+          "fan": 9.628568801780364e-05,
+          "chiller": 9.550226155963622e-07,
+          "pump": 1.7847908365219534e-10,
+          "heat_pump": 0.0,
+          "boiler_gas": 0.0
+        },
+        "thermal_kwh": {
+          "reheat": 0.607963363082892,
+          "boiler_standing_loss": 0.5790752100317514,
+          "boiler_inventory_change": -1.187038573114691,
+          "boiler_balance_residual": 4.753836213566842e-14,
+          "outdoor_air_heating_burden": 24.52002847643707,
+          "outdoor_air_cooling_burden": 0.0,
+          "minimum_outdoor_air_heating_at_same_flow": 16.217871803011192,
+          "minimum_outdoor_air_cooling_at_same_flow": 0.0,
+          "site_cooling_reheat_overlap": 0.08849543555975131,
+          "burner_without_water_flow": 0.0,
+          "building_inventory_change": 208.68934120921313
+        },
+        "conditional_proxy_mean_score": {
+          "all_tank_loss_removed": 4.952360926763754e-05,
+          "all_fan_pressure_premium_removed": 1.0671264331394687e-05,
+          "all_pump_energy_removed": 9.325253482754823e-10,
+          "perfect_same_kwh_chiller_price_shift": 2.0040344801111522e-09
+        }
+      },
+      "measurements": {
+        "seed_to_flow_corrected_sat_k": {
+          "samples": 115,
+          "mean": 0.014929026526396643,
+          "abs_mean": 0.028041946086384342,
+          "p95_abs": 0.20573104930179478,
+          "max_abs": 0.3875878410653968
+        },
+        "seed_to_flow_corrected_return_k": {
+          "samples": 115,
+          "mean": 0.020975715082849802,
+          "abs_mean": 0.04899168302944635,
+          "p95_abs": 0.2939014990025664,
+          "max_abs": 0.5536969158077909
+        },
+        "controller_to_flow_corrected_sat_k": {
+          "samples": 115,
+          "mean": 1.4828717963689047e-15,
+          "abs_mean": 9.391521377003063e-15,
+          "p95_abs": 5.684341886080802e-14,
+          "max_abs": 1.1368683772161603e-13
+        },
+        "selected_ahu_minus_actual_flow_m3_s": {
+          "samples": 115,
+          "mean": 3.1761119724587446e-10,
+          "abs_mean": 5.421503667258282e-09,
+          "p95_abs": 1.5235529893242727e-08,
+          "max_abs": 3.756454280967603e-08
+        },
+        "tank_command_minus_delivered_k": {
+          "samples": 26,
+          "mean": -10.913816520077754,
+          "abs_mean": 10.913816520077754,
+          "p95_abs": 11.214025994731927,
+          "max_abs": 11.24581023891335
+        },
+        "v13_predict_minus_actual_zone_flow_m3_s": {
+          "samples": 1127,
+          "mean": 3.2409309161947103e-11,
+          "abs_mean": 8.257840484890768e-10,
+          "p95_abs": 6.114721534059876e-09,
+          "max_abs": 2.0329694096331025e-08
+        },
+        "v13_predict_minus_actual_zone_sat_k": {
+          "samples": 1127,
+          "mean": 0.006388725699075684,
+          "abs_mean": 0.0071692344553215505,
+          "p95_abs": 0.02471553033519179,
+          "max_abs": 0.03627098186052535
+        },
+        "requested_minus_v13_predicted_reheat_w": {
+          "samples": 44,
+          "mean": 1.255736635128667,
+          "abs_mean": 1.255736635128667,
+          "p95_abs": 9.996223045494482,
+          "max_abs": 16.337995632002276
+        },
+        "v13_predict_minus_actual_zone_reheat_w": {
+          "samples": 1127,
+          "mean": -0.0012942797443481473,
+          "abs_mean": 0.0020292760684857097,
+          "p95_abs": 9.094947017729282e-13,
+          "max_abs": 0.3181125296487153
+        },
+        "requested_minus_actual_reheat_w": {
+          "samples": 44,
+          "mean": 1.2225854244032683,
+          "abs_mean": 1.3077137744228238,
+          "p95_abs": 9.996223045494482,
+          "max_abs": 16.337995632002503
+        },
+        "v13_predict_minus_meter_fan_w": {
+          "samples": 36,
+          "mean": -5.595689246875837e-06,
+          "abs_mean": 2.5372346887782744e-05,
+          "p95_abs": 6.457112255020547e-05,
+          "max_abs": 8.19396868791955e-05
+        },
+        "v13_start_weather_chiller_minus_end_weather_meter_w": {
+          "samples": 36,
+          "mean": -6.095793227619528,
+          "abs_mean": 7.384172410599815,
+          "p95_abs": 33.316359417372084,
+          "max_abs": 37.37384967992199
+        },
+        "exact_map_minus_actual_zone_flow_m3_s": {
+          "samples": 1127,
+          "mean": 2.536667514116928e-18,
+          "abs_mean": 3.4478975920035917e-18,
+          "p95_abs": 2.7755575615628914e-17,
+          "max_abs": 1.1102230246251565e-16
+        },
+        "exact_map_minus_actual_zone_sat_k": {
+          "samples": 1127,
+          "mean": -1.0087563240604794e-14,
+          "abs_mean": 1.6039225552561623e-14,
+          "p95_abs": 5.684341886080802e-14,
+          "max_abs": 1.1368683772161603e-13
+        },
+        "exact_map_minus_actual_zone_reheat_w": {
+          "samples": 1127,
+          "mean": 3.50887612370217e-14,
+          "abs_mean": 2.210719037586472e-13,
+          "p95_abs": 6.821210263296962e-13,
+          "max_abs": 1.3642420526593924e-12
+        },
+        "exact_map_minus_actual_tank_next_k": {
+          "samples": 36,
+          "mean": 0.0,
+          "abs_mean": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "exact_map_minus_meter_fan_w": {
+          "samples": 36,
+          "mean": -2.9997557362548832e-06,
+          "abs_mean": 2.0927431876316405e-05,
+          "p95_abs": 5.51575444660557e-05,
+          "max_abs": 5.959815780443023e-05
+        },
+        "exact_map_minus_meter_pump_w": {
+          "samples": 36,
+          "mean": -2.376052690209539e-12,
+          "abs_mean": 3.188355064350772e-11,
+          "p95_abs": 1.4666507960371666e-10,
+          "max_abs": 1.7190230142127838e-10
+        },
+        "exact_map_minus_meter_gas_w": {
+          "samples": 36,
+          "mean": 0.0,
+          "abs_mean": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "exact_map_end_weather_chiller_minus_meter_w": {
+          "samples": 36,
+          "mean": -3.852901789589167e-08,
+          "abs_mean": 1.8680650300097037e-07,
+          "p95_abs": 7.5526555498584e-07,
+          "max_abs": 1.8729764263980542e-06
+        }
+      },
+      "limits": {
+        "step_any_ahu_at_capacity": {
+          "at_limit": 0,
+          "eligible": 36,
+          "fraction": 0.0
+        },
+        "ahu_pressure_at_minimum": {
+          "at_limit": 110,
+          "eligible": 115,
+          "fraction": 0.9565217391304348
+        },
+        "ahu_pressure_at_command_maximum": {
+          "at_limit": 0,
+          "eligible": 115,
+          "fraction": 0.0
+        },
+        "ahu_return_fraction_at_maximum": {
+          "at_limit": 55,
+          "eligible": 115,
+          "fraction": 0.4782608695652174
+        },
+        "ahu_flow_at_capacity": {
+          "at_limit": 0,
+          "eligible": 115,
+          "fraction": 0.0
+        },
+        "ahu_sat_command_at_minimum": {
+          "at_limit": 0,
+          "eligible": 115,
+          "fraction": 0.0
+        },
+        "ahu_sat_command_at_maximum": {
+          "at_limit": 30,
+          "eligible": 115,
+          "fraction": 0.2608695652173913
+        },
+        "ahu_seed_sat_change_gt_0p05_k": {
+          "at_limit": 15,
+          "eligible": 115,
+          "fraction": 0.13043478260869565
+        },
+        "ahu_seed_sat_change_gt_0p20_k": {
+          "at_limit": 6,
+          "eligible": 115,
+          "fraction": 0.05217391304347826
+        },
+        "ahu_has_positive_flow_while_off": {
+          "at_limit": 0,
+          "eligible": 29,
+          "fraction": 0.0
+        },
+        "vav_damper_at_minimum": {
+          "at_limit": 964,
+          "eligible": 1127,
+          "fraction": 0.8553682342502218
+        },
+        "vav_damper_at_maximum": {
+          "at_limit": 0,
+          "eligible": 1127,
+          "fraction": 0.0
+        },
+        "vav_reheat_valve_at_maximum": {
+          "at_limit": 0,
+          "eligible": 1127,
+          "fraction": 0.0
+        },
+        "vav_reheat_valve_closed": {
+          "at_limit": 1088,
+          "eligible": 1127,
+          "fraction": 0.9653948535936113
+        },
+        "vav_heating_discharge_at_maximum": {
+          "at_limit": 0,
+          "eligible": 39,
+          "fraction": 0.0
+        },
+        "water_pressure_at_command_maximum": {
+          "at_limit": 0,
+          "eligible": 26,
+          "fraction": 0.0
+        },
+        "water_temperature_command_at_maximum": {
+          "at_limit": 0,
+          "eligible": 26,
+          "fraction": 0.0
+        },
+        "boiler_temperature_rise_at_limit": {
+          "at_limit": 0,
+          "eligible": 36,
+          "fraction": 0.0
+        }
+      },
+      "invalid_actions": 0,
+      "policy_fallback_actions": 0,
+      "wall_seconds": 75.55099509999854,
+      "peak_ram_mib": 741.65
+    },
+    "building_train_1/singapore_8": {
+      "scenario": "building_train_1/singapore_8",
+      "prefix_steps": 396,
+      "prefix_sha256": "9be87ad27ac442a003926fa267b0276203d1ce304a33f8bd976e537544df1a58",
+      "zones": 39,
+      "ahus": 4,
+      "matches_task12_reference": null,
+      "start_state": {
+        "timestamp": "2023-11-27 15:00:00",
+        "state_sha256": "afb9bc675785553f219d603a8f0819407f18a76fb52df699c7a7716f8347a0bb",
+        "tank_k": 335.73683284905934,
+        "building_stock_kwh": 7019.201751532691,
+        "zone_air": [
+          296.98819736741933,
+          296.9673447816649,
+          296.9629040097254,
+          296.96666472481826,
+          296.9718457234885,
+          296.98030575249453,
+          296.9474537147317,
+          296.9620111803172,
+          296.9494781045317,
+          296.9658546206489,
+          296.9782310165979,
+          296.9848075042327,
+          296.9651418212993,
+          296.9821696191938,
+          296.96390131805964,
+          296.9576556819991,
+          296.9547196821402,
+          296.9719083702952,
+          296.94571954397543,
+          296.98215559179584,
+          296.9588380334333,
+          296.9615842712501,
+          296.9691967254966,
+          296.96920421922573,
+          296.9866042943914,
+          296.94368100705884,
+          296.9879071799937,
+          296.9546129742094,
+          296.9584132625942,
+          296.9610136272894,
+          296.9600618377599,
+          296.9579882604937,
+          296.97462130073234,
+          296.952395983988,
+          296.97713474373484,
+          296.9517323877564,
+          296.8562484723639,
+          296.97425636146966,
+          296.97523340094284
+        ],
+        "interior_mass_stock_kwh": 3613.2812081692664
+      },
+      "end_state": {
+        "timestamp": "2023-11-27 18:00:00",
+        "state_sha256": "3783311645604cfe4ba2f97621a2707427754bebdc2258de64dd9d8dffcbe667",
+        "tank_k": 335.3736509400483,
+        "building_stock_kwh": 7008.478322681264,
+        "zone_air": [
+          296.97784456289247,
+          296.95986206773745,
+          296.96082296907025,
+          296.9602682950392,
+          296.9647483836603,
+          296.9623957533466,
+          296.9464896276844,
+          296.9615792592528,
+          296.94762972299276,
+          296.9634452400453,
+          296.96968606693616,
+          296.9686015411852,
+          296.961622736151,
+          296.9663961906793,
+          296.96064751976525,
+          296.96001484196194,
+          296.95799123930544,
+          296.9676741992585,
+          296.95126766841656,
+          296.96673954987494,
+          296.9544468496402,
+          296.96080247264916,
+          296.9624985163682,
+          296.9632491204002,
+          296.9754613126977,
+          296.94903808034627,
+          296.98195033928044,
+          296.9664954738964,
+          296.9524507228357,
+          296.96342554176834,
+          296.9622491444511,
+          296.95860204473763,
+          296.9674033283146,
+          296.952759322141,
+          296.96614275797896,
+          296.9494630370755,
+          296.94080192693497,
+          296.9663410745497,
+          296.961811059209
+        ],
+        "interior_mass_stock_kwh": 3622.1256614846257
+      },
+      "official_score": {
+        "steps": 36,
+        "score": 0.013858313025037141,
+        "C": 0.0,
+        "E": 0.011168094890834313,
+        "G": 0.0026902181342028293
+      },
+      "v13_context_steps": {
+        "COMFORT": 36
+      },
+      "device_energy": {
+        "device_kwh": {
+          "fan": 4.258253479003907,
+          "chiller": 68.00356103515624,
+          "pump": 0.0,
+          "heat_pump": 0.0,
+          "boiler_gas": 0.0
+        },
+        "device_mean_energy_score": {
+          "fan": 0.0006581149273316996,
+          "chiller": 0.010509979936520262,
+          "pump": 0.0,
+          "heat_pump": 0.0,
+          "boiler_gas": 0.0
+        },
+        "device_mean_carbon_score": {
+          "fan": 0.00015838705553353872,
+          "chiller": 0.002531831078972458,
+          "pump": 0.0,
+          "heat_pump": 0.0,
+          "boiler_gas": 0.0
+        },
+        "thermal_kwh": {
+          "reheat": 0.0,
+          "boiler_standing_loss": 0.6325418248606551,
+          "boiler_inventory_change": -0.6325418248608569,
+          "boiler_balance_residual": 2.0192181260370035e-13,
+          "burner_without_water_flow": 0.0,
+          "outdoor_air_heating_burden": 0.0,
+          "outdoor_air_cooling_burden": 25.090732980748918,
+          "minimum_outdoor_air_heating_at_same_flow": 0.0,
+          "minimum_outdoor_air_cooling_at_same_flow": 25.090731983732795,
+          "site_cooling_reheat_overlap": 0.0,
+          "building_inventory_change": -10.723428851426434
+        },
+        "conditional_proxy_mean_score": {
+          "all_tank_loss_removed": 5.552989457159295e-05,
+          "all_fan_pressure_premium_removed": 0.0,
+          "all_pump_energy_removed": 0.0,
+          "perfect_same_kwh_chiller_price_shift": 0.00015606572479754603
+        }
+      },
+      "measurements": {
+        "seed_to_flow_corrected_sat_k": {
+          "samples": 144,
+          "mean": 0.0,
+          "abs_mean": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "seed_to_flow_corrected_return_k": {
+          "samples": 144,
+          "mean": 7.275203731498752e-06,
+          "abs_mean": 1.0970617972184806e-05,
+          "p95_abs": 7.11013460914955e-05,
+          "max_abs": 0.00012382100533159246
+        },
+        "controller_to_flow_corrected_sat_k": {
+          "samples": 144,
+          "mean": 0.0,
+          "abs_mean": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "selected_ahu_minus_actual_flow_m3_s": {
+          "samples": 144,
+          "mean": -9.65774310832421e-10,
+          "abs_mean": 1.3742329084872237e-08,
+          "p95_abs": 3.431451138791175e-08,
+          "max_abs": 6.082389969463975e-08
+        },
+        "v13_predict_minus_actual_zone_flow_m3_s": {
+          "samples": 1404,
+          "mean": -9.905376533624786e-11,
+          "abs_mean": 4.707060012749854e-09,
+          "p95_abs": 9.194718322120302e-09,
+          "max_abs": 1.3952099394813947e-08
+        },
+        "v13_predict_minus_actual_zone_sat_k": {
+          "samples": 1404,
+          "mean": 0.0,
+          "abs_mean": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "v13_predict_minus_actual_zone_reheat_w": {
+          "samples": 1404,
+          "mean": 6.623634847313526e-14,
+          "abs_mean": 1.7198778014295758e-13,
+          "p95_abs": 4.547473508864641e-13,
+          "max_abs": 9.094947017729282e-13
+        },
+        "v13_predict_minus_meter_fan_w": {
+          "samples": 36,
+          "mean": -2.4511589452281947e-05,
+          "abs_mean": 3.894484207320501e-05,
+          "p95_abs": 7.253414105434786e-05,
+          "max_abs": 8.173004084710556e-05
+        },
+        "v13_start_weather_chiller_minus_end_weather_meter_w": {
+          "samples": 36,
+          "mean": 78.34970005280178,
+          "abs_mean": 78.34970005280178,
+          "p95_abs": 207.84826603061265,
+          "max_abs": 208.2074465126716
+        },
+        "exact_map_minus_actual_zone_flow_m3_s": {
+          "samples": 1404,
+          "mean": 1.0428109784362003e-17,
+          "abs_mean": 1.2820150133002386e-17,
+          "p95_abs": 2.7755575615628914e-17,
+          "max_abs": 1.1102230246251565e-16
+        },
+        "exact_map_minus_actual_zone_sat_k": {
+          "samples": 1404,
+          "mean": 0.0,
+          "abs_mean": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "exact_map_minus_actual_zone_reheat_w": {
+          "samples": 1404,
+          "mean": 6.623634847313526e-14,
+          "abs_mean": 1.7198778014295758e-13,
+          "p95_abs": 4.547473508864641e-13,
+          "max_abs": 9.094947017729282e-13
+        },
+        "exact_map_minus_actual_tank_next_k": {
+          "samples": 36,
+          "mean": 0.0,
+          "abs_mean": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "exact_map_minus_meter_fan_w": {
+          "samples": 36,
+          "mean": -1.0379599877473487e-05,
+          "abs_mean": 3.108822277100545e-05,
+          "p95_abs": 5.757397940442388e-05,
+          "max_abs": 6.0005386785633164e-05
+        },
+        "exact_map_minus_meter_pump_w": {
+          "samples": 36,
+          "mean": 0.0,
+          "abs_mean": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "exact_map_minus_meter_gas_w": {
+          "samples": 36,
+          "mean": 0.0,
+          "abs_mean": 0.0,
+          "p95_abs": 0.0,
+          "max_abs": 0.0
+        },
+        "exact_map_end_weather_chiller_minus_meter_w": {
+          "samples": 36,
+          "mean": -6.940630959838422e-07,
+          "abs_mean": 0.00046633288244872045,
+          "p95_abs": 0.0009122370747718378,
+          "max_abs": 0.000962466438068077
+        }
+      },
+      "limits": {
+        "step_any_ahu_at_capacity": {
+          "at_limit": 0,
+          "eligible": 36,
+          "fraction": 0.0
+        },
+        "ahu_pressure_at_minimum": {
+          "at_limit": 144,
+          "eligible": 144,
+          "fraction": 1.0
+        },
+        "ahu_pressure_at_command_maximum": {
+          "at_limit": 0,
+          "eligible": 144,
+          "fraction": 0.0
+        },
+        "ahu_return_fraction_at_maximum": {
+          "at_limit": 144,
+          "eligible": 144,
+          "fraction": 1.0
+        },
+        "ahu_flow_at_capacity": {
+          "at_limit": 0,
+          "eligible": 144,
+          "fraction": 0.0
+        },
+        "ahu_sat_command_at_minimum": {
+          "at_limit": 144,
+          "eligible": 144,
+          "fraction": 1.0
+        },
+        "ahu_sat_command_at_maximum": {
+          "at_limit": 0,
+          "eligible": 144,
+          "fraction": 0.0
+        },
+        "ahu_seed_sat_change_gt_0p05_k": {
+          "at_limit": 0,
+          "eligible": 144,
+          "fraction": 0.0
+        },
+        "ahu_seed_sat_change_gt_0p20_k": {
+          "at_limit": 0,
+          "eligible": 144,
+          "fraction": 0.0
+        },
+        "vav_damper_at_minimum": {
+          "at_limit": 30,
+          "eligible": 1404,
+          "fraction": 0.021367521367521368
+        },
+        "vav_damper_at_maximum": {
+          "at_limit": 0,
+          "eligible": 1404,
+          "fraction": 0.0
+        },
+        "vav_reheat_valve_at_maximum": {
+          "at_limit": 0,
+          "eligible": 1404,
+          "fraction": 0.0
+        },
+        "vav_reheat_valve_closed": {
+          "at_limit": 1404,
+          "eligible": 1404,
+          "fraction": 1.0
+        },
+        "boiler_temperature_rise_at_limit": {
+          "at_limit": 0,
+          "eligible": 36,
+          "fraction": 0.0
+        }
+      },
+      "invalid_actions": 0,
+      "policy_fallback_actions": 0,
+      "wall_seconds": 81.98697759999777,
+      "peak_ram_mib": 741.65
+    }
+  },
+  "status": "completed"
+}
