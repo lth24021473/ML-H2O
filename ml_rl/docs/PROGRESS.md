@@ -225,3 +225,7 @@ Người dùng xác nhận năm điểm Public ngày 12/12/2026. **Physics V13 c
 - A chấp nhận `2/6` cập nhật. Cửa sổ Fairbanks bước 648 tăng trung vị thời hằng slab từ `1,383 h` lên `1,598 h` và giảm MAE 36 bước từ `0,392201 K` xuống `0,337331 K`. Phoenix cải thiện `0,000706 K`. B chấp nhận `1/6` cập nhật `G_am` tại Fairbanks bước 576, giảm MAE 36 bước `0,002118 K` và tăng MAE 1 bước `0,004005 K`. Tất cả đề xuất tại Denver giữ nguyên tham số sau kiểm tra.
 - Trên đúng ba cửa sổ Task 12, MAE tải ngoài phần gió trước `Q_bias` là `38,53/36,20/27,60 W` cho Fairbanks/Phoenix/Denver. Khi tính cả `Q_bias` đóng băng, MAE là `198,76/273,43/177,95 W`. Sai lệch thiết bị/chiếu sáng bằng 0 trên ba cửa sổ. Sai lệch tải người là thành phần vật lý lớn nhất, còn reheat có MAE `7,63 W` tại Fairbanks và gần 0 ở hai ca còn lại. [Checkpoint, Jacobian và phân rã theo cửa sổ](../eval/evidence/task130_identification_replay.json).
 - Dừng trước 720 bước do tín hiệu đáng kể tập trung ở một cửa sổ Fairbanks. Replay mất `347,9 s`, RSS đỉnh `745,89 MiB`, nhận dạng tốn tối đa `89,4 ms` mỗi lần gọi. Có 0 hành động lỗi và 0 fallback ở đối chứng. Kiểm thử lịch sử `48/48` và kiểm thử liên quan `27/27` đạt. Giữ V13.
+
+## 21. Task 14 (Physics-Consistent Augmented State Observer)
+
+- Đối chứng `24169fd`. Kiểm toán cách tái sử dụng innovation ở V13 và phân riêng giả thuyết sai lệch tồn kho nhiệt với tải ngoài kéo dài. Hai ablation giữ chung động học 3R3C và cùng lịch sử action. Phát lại trên sáu cửa sổ training Fairbanks/Phoenix/Denver, có phân loại chế độ HVAC và thời điểm chuyển chế độ.
