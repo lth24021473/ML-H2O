@@ -812,19 +812,6 @@ class TransferPolicy:
         self.t_air_est = ta_now
         self.t_mass_est = tm_now
 
-    def _compute_pump_power(
-        self, q_rh: np.ndarray, t_sup: np.ndarray, t_w: np.ndarray | float
-    ) -> np.ndarray:
-        """Exact water pump electrical power (W) matching pump.py & hot_water_system.py."""
-        dt_coil = np.maximum(2.0, t_w - t_sup)
-        fw = q_rh / (WATER_RHO_CP * dt_coil)
-        tot_q = q_rh.sum(1)
-        dp_bar = np.where(
-            tot_q > 20.0,
-            ((fw.max(1) * 3600.0 / (0.99 * VAV_REHEAT_KV)) ** 2).clip(0.005, self.dp_max),
-            0.0,
-        )
-        return fw.sum(1) * dp_bar * PASCALS_PER_BAR / PUMP_EFFICIENCY
 
     def _rollout_pre_ahu_batch(
         self,
@@ -1037,30 +1024,6 @@ class TransferPolicy:
 
         return total_j
 
-    def _rollout_pre_ahu_branch(
-        self,
-        ctrl: dict[str, Any],
-        ta_coast_traj: np.ndarray,
-        oat_seq: np.ndarray,
-        we_seq: np.ndarray,
-        wh_seq: np.ndarray,
-        tw0: float,
-        unocc_steps: int,
-        wait_steps: int,
-        c_lo: float,
-        c_hi: float,
-        pre_margin: np.ndarray,
-        ow_base: float,
-        use_ramp: bool = True,
-    ) -> float:
-        """Evaluate exact economic objective J for one AHU from now through 06:00 + 90 min."""
-        return float(
-            self._rollout_pre_ahu_batch(
-                ctrl, ta_coast_traj, oat_seq, we_seq, wh_seq,
-                tw0, unocc_steps, [(wait_steps, use_ramp)],
-                c_lo, c_hi, pre_margin, ow_base,
-            )[0]
-        )
 
     @staticmethod
     def _norm_ppf(p_upper: np.ndarray) -> np.ndarray:

@@ -99,12 +99,17 @@ def _load_policy(path_str: str, tag: str):
 
 def _set_tune_env(pol_path: str, tune: dict) -> None:
     for k in list(os.environ):
-        if re.fullmatch(r"V\d+(?:_RL)?_TUNE", k):
+        if re.fullmatch(r"V\d+(?:_RL)?_TUNE", k) or re.fullmatch(r"VER\d+_TUNE(?:_JSON)?", k):
             os.environ.pop(k, None)
-    m = re.match(r"v_(\d+)(_RL)?\.py$", Path(pol_path).name)
+    fname = Path(pol_path).name
+    m = re.match(r"v_(\d+)(_RL)?\.py$", fname)
     if m:
         suffix = "_RL" if m.group(2) else ""
         os.environ[f"V{m.group(1)}{suffix}_TUNE"] = json.dumps(tune)
+        return
+    m_p = re.match(r"ver_(\d+)_paper\.py$", fname)
+    if m_p:
+        os.environ[f"VER{m_p.group(1)}_TUNE"] = json.dumps(tune)
 
 
 def _eval_one(task: tuple[str, str, dict, str, int]) -> dict:

@@ -1,0 +1,17 @@
+{
+  "best_alpha": 200.0,
+  "loo_station_cv_mae": 1.309662373482333,
+  "hold_b7b8_avg_mae": 1.2503852361518204,
+  "hold_b7b8_base_mae": 1.5700262759180594,
+  "ood_minneapolis_avg_mae": 1.3346437483869178,
+  "ood_minneapolis_base_mae": 1.5913910814265266,
+  "maha_d2_train_p50_p95": [
+    12.746722130461778,
+    40.36760533636924
+  ],
+  "maha_d2_ood_p50_p95": [
+    10.789355566074972,
+    23.852238436075385
+  ],
+  "numpy_parity_max_diff": 0.0
+}

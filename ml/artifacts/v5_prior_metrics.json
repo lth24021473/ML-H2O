@@ -1,0 +1,68 @@
+{
+  "scenarios": [
+    "building_train_1/fairbanks_1",
+    "building_train_1/phoenix_5",
+    "building_train_1/denver_7",
+    "building_train_1/atlanta_2",
+    "building_train_1/singapore_8",
+    "building_train_2/fairbanks_2",
+    "building_train_2/phoenix_6",
+    "building_train_2/atlanta_3",
+    "building_train_2/singapore_1",
+    "building_train_2/denver_8",
+    "building_train_4/fairbanks_4",
+    "building_train_4/phoenix_8",
+    "building_train_4/singapore_3",
+    "building_train_4/denver_2",
+    "building_train_4/atlanta_5",
+    "building_train_5/fairbanks_5",
+    "building_train_5/phoenix_1",
+    "building_train_5/denver_3",
+    "building_train_5/atlanta_6",
+    "building_train_5/singapore_4"
+  ],
+  "n_scenarios": 20,
+  "n_samples": 1285,
+  "buildings": [
+    1,
+    2,
+    4,
+    5
+  ],
+  "zero_lobo_mae": 0.1268827718136296,
+  "zero_lobo_mse": 0.03659110448976794,
+  "eval_8d": {
+    "feature_dim": 8,
+    "best_alpha": 5000.0,
+    "lobo_mae": 0.08370531924544727,
+    "lobo_mse": 0.019218230983755833,
+    "per_building_mae": {
+      "1": 0.08048673696669682,
+      "2": 0.10298350599215583,
+      "4": 0.06966600340945411,
+      "5": 0.08168503061348234
+    }
+  },
+  "eval_10d": {
+    "feature_dim": 10,
+    "best_alpha": 5000.0,
+    "lobo_mae": 0.08188330934774496,
+    "lobo_mse": 0.01831459648997037,
+    "per_building_mae": {
+      "1": 0.07712505485398423,
+      "2": 0.10020346867778078,
+      "4": 0.07082069533778883,
+      "5": 0.07938401852142601
+    }
+  },
+  "selected_dim": 10,
+  "selected_alpha": 5000.0,
+  "selected_lobo_mae": 0.08188330934774496,
+  "selected_lobo_mse": 0.01831459648997037,
+  "maha_d2_p50_p95": [
+    4.579097210028785,
+    11.701232026358154
+  ],
+  "numpy_parity_max_diff": 0.0,
+  "elapsed_sec": 1460.7037897999999
+}

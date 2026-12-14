@@ -1,0 +1,44 @@
+{
+  "scenarios": [
+    "building_train_1/fairbanks_1",
+    "building_train_1/phoenix_5",
+    "building_train_1/denver_7",
+    "building_train_1/atlanta_2",
+    "building_train_2/fairbanks_2",
+    "building_train_2/phoenix_6",
+    "building_train_2/atlanta_3",
+    "building_train_2/singapore_1",
+    "building_train_4/fairbanks_4",
+    "building_train_4/phoenix_8",
+    "building_train_4/singapore_3",
+    "building_train_4/denver_2",
+    "building_train_5/fairbanks_5",
+    "building_train_5/phoenix_1",
+    "building_train_5/denver_3",
+    "building_train_5/atlanta_6"
+  ],
+  "n_samples": 1028,
+  "buildings": [
+    1,
+    2,
+    4,
+    5
+  ],
+  "best_ridge_alpha": 5000.0,
+  "zero_lobo_mae": 0.12852858511669088,
+  "zero_lobo_mse": 0.03706350712040289,
+  "ridge_lobo_mae": 0.08946707593005089,
+  "ridge_lobo_mse": 0.02165347216501556,
+  "per_building_mae": {
+    "1": 0.08871393407151226,
+    "2": 0.10744311798694374,
+    "4": 0.0752037031152523,
+    "5": 0.08650754854649524
+  },
+  "maha_d2_p50_p95": [
+    3.488318868439288,
+    8.458035128549014
+  ],
+  "numpy_parity_max_diff": 0.0,
+  "elapsed_sec": 927.3551110000117
+}

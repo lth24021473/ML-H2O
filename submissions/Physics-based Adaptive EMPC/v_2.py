@@ -15,9 +15,6 @@ except ImportError:
     _scipy_ndimage = None
 
 
-# ==============================================================================
-# Hằng số vật lý & chi phí khớp chính xác với Simulator Round 2
-# ==============================================================================
 DT_SEC = 300.0
 AIR_DENSITY = 1.2
 AIR_CP = 1006.0
@@ -42,8 +39,6 @@ ECON_K_PER_PA = COOLING_COP / (FAN_EFFICIENCY * AIR_RHO_CP)  # ~0.0032215 K/Pa
 
 # Bơm nước nóng (pump.py): P_pump = F_w * rho_w * g * head / eta
 # Khi dP (bar) -> head = dP * 1e5 / (rho_w * g), nên P_pump ≈ F_w * dP * 1e5 / 0.98
-PUMP_EFFICIENCY = 0.98
-PASCALS_PER_BAR = 100000.0
 
 # Tham số mặc định khi metadata thiếu
 DEF_SUP_AIR_MIN_K = 285.0
@@ -68,8 +63,6 @@ ELEC_CARBON_KG_MWH = np.array(
     ],
     dtype=np.float64,
 )
-C_ELEC_PER_AHU = 80000.0
-C_GAS_PER_AHU = 205000.0
 
 # Hằng số tốc độ tăng nhiệt tối đa bình boiler (~0.5 K/phút = 2.5 K/bước) & công suất thủy lực tối đa
 BOILER_HEAT_RATE_K_PER_STEP = 2.5

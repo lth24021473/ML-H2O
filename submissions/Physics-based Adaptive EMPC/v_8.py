@@ -84,7 +84,6 @@ PRE_BOILER_WINDOW_MIN = 105.0
 PRE_MAX_WINDOW_MIN = 75.0
 PRE_POST_HORIZON_STEPS = 18
 
-ASHP_MAX_CAPACITY_W = 180000.0
 
 _TUNE_DEFAULTS = {
     "horizon": 5,           # Multi-step MPC rollout steps during occupied period
@@ -118,7 +117,6 @@ _TUNE_DEFAULTS = {
     "shared_mat_id": 0,     # Precision-weighted building-wide material multiplier pooling
     "partload_duty": 0,     # Burst-and-coast deadband candidates under part-load COMFORT
     "tight_temper": 0,      # Tight VAV non-heating tempering margin
-    "staggered_preheat": 0, # Backwards-compat combined pre_tau_gate + tight_temper
     "plant_coopt": 0,       # Boiler multi-step pump-vs-loss + 1-outlier pump relief + ASHP cap
     "tou_precool": 0,       # Active TOU + carbon-aware chiller night pre-cooling in hot climates
     # --- Tier 3: Horizon-to-Close Pure-Physics DP Macro-Planner ---
@@ -1148,19 +1146,6 @@ class TransferPolicy:
                 self.t_air_est = ta_n2
                 self.t_mass_est = tm_n2
 
-    def _compute_pump_power(
-        self, q_rh: np.ndarray, t_sup: np.ndarray, t_w: np.ndarray | float
-    ) -> np.ndarray:
-        """Exact water pump electrical power (W) matching pump.py & hot_water_system.py."""
-        dt_coil = np.maximum(2.0, t_w - t_sup)
-        fw = q_rh / (WATER_RHO_CP * dt_coil)
-        tot_q = q_rh.sum(1)
-        dp_bar = np.where(
-            tot_q > 20.0,
-            ((fw.max(1) * 3600.0 / (0.99 * VAV_REHEAT_KV)) ** 2).clip(0.005, self.dp_max),
-            0.0,
-        )
-        return fw.sum(1) * dp_bar * PASCALS_PER_BAR / PUMP_EFFICIENCY
 
     def _rollout_pre_ahu_batch(
         self,
@@ -1389,30 +1374,6 @@ class TransferPolicy:
 
         return total_j
 
-    def _rollout_pre_ahu_branch(
-        self,
-        ctrl: dict[str, Any],
-        ta_coast_traj: np.ndarray,
-        oat_seq: np.ndarray,
-        we_seq: np.ndarray,
-        wh_seq: np.ndarray,
-        tw0: float,
-        unocc_steps: int,
-        wait_steps: int,
-        c_lo: float,
-        c_hi: float,
-        pre_margin: np.ndarray,
-        ow_base: float,
-        use_ramp: bool = True,
-    ) -> float:
-        """Evaluate exact economic objective J for one AHU from now through 06:00 + 90 min."""
-        return float(
-            self._rollout_pre_ahu_batch(
-                ctrl, ta_coast_traj, oat_seq, we_seq, wh_seq,
-                tw0, unocc_steps, [(wait_steps, use_ramp)],
-                c_lo, c_hi, pre_margin, ow_base,
-            )[0]
-        )
 
     @staticmethod
     def _norm_ppf(p_upper: np.ndarray) -> np.ndarray:
@@ -1912,11 +1873,7 @@ class TransferPolicy:
                             pre_t_lo[zi] = np.maximum(pre_t_lo[zi], goal_lo[zi])
 
                         if (
-                            (int(_TUNE["pre_tau_gate"]) or int(_TUNE["staggered_preheat"]))
-                            and ahu_has_heat
-                            and steps_to_6am > 2
-                            and mins_to_morning > 10.0
-                            and oat_k >= 263.0
+                            (int(_TUNE['pre_tau_gate']) or int(0)) and ahu_has_heat and (steps_to_6am > 2) and (mins_to_morning > 10.0) and (oat_k >= 263.0)
                         ):
                             ta_z_s = self.t_air_est[zi]
                             tm_z_s = self.t_mass_est[zi]
@@ -2774,7 +2731,7 @@ class TransferPolicy:
             0.0,
         )
         t_next_no_rh = (n_z_vec[None, :] + g_act * t_sup_g) / (k_base_z[None, :] + g_act)
-        if int(_TUNE["tight_temper"]) or int(_TUNE["staggered_preheat"]):
+        if int(_TUNE['tight_temper']) or int(0):
             t_temper_lim = (
                 (lo[None, :] + 0.015)
                 if comfort_end

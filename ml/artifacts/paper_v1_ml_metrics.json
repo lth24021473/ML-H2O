@@ -1,0 +1,46 @@
+{
+  "manifest": {
+    "train_scenarios": [
+      "building_train_1/fairbanks_1",
+      "building_train_1/phoenix_5",
+      "building_train_1/denver_7",
+      "building_train_2/fairbanks_2",
+      "building_train_2/phoenix_6",
+      "building_train_2/atlanta_3",
+      "building_train_4/fairbanks_4",
+      "building_train_4/phoenix_8",
+      "building_train_4/singapore_3",
+      "building_train_5/fairbanks_5",
+      "building_train_5/phoenix_1",
+      "building_train_5/denver_3"
+    ],
+    "train_buildings": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "steps_per_scenario": 1440,
+    "n_zone_samples": 771,
+    "oat_source": "oat_model.json",
+    "holdout_excluded": [
+      "building_train_7",
+      "building_train_8",
+      "gen_scenarios",
+      "minneapolis"
+    ]
+  },
+  "zero_lobo_cv_mae": 0.1283222547089717,
+  "zero_lobo_cv_mse": 0.035985376933654924,
+  "ridge_lobo_cv_mae": 0.08279273314507342,
+  "ridge_lobo_cv_mse": 0.018877463423013125,
+  "best_ridge_alpha": 5000.0,
+  "per_building_mae": {
+    "1": 0.08799168100957365,
+    "2": 0.10449689076596334,
+    "4": 0.06681341329767312,
+    "5": 0.07186894750708356
+  },
+  "numpy_parity_max_diff": 0.0,
+  "elapsed_s": 651.5
+}

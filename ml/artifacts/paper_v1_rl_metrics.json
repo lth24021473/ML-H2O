@@ -1,0 +1,75 @@
+{
+  "manifest": {
+    "train_scenarios": [
+      "building_train_1/fairbanks_1",
+      "building_train_1/phoenix_5",
+      "building_train_1/denver_7",
+      "building_train_2/fairbanks_2",
+      "building_train_2/phoenix_6",
+      "building_train_2/atlanta_3",
+      "building_train_4/fairbanks_4",
+      "building_train_4/phoenix_8",
+      "building_train_4/singapore_3",
+      "building_train_5/fairbanks_5",
+      "building_train_5/phoenix_1",
+      "building_train_5/denver_3"
+    ],
+    "train_buildings": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "regimes": [
+      "base",
+      "ou_low",
+      "ou_med"
+    ],
+    "steps_per_rollout": 1152,
+    "macro_steps": 3,
+    "n_transitions": 91125,
+    "seeds": [
+      11,
+      22,
+      33,
+      44,
+      55
+    ],
+    "ood_safe_min_std": 0.05,
+    "holdout_excluded": [
+      "building_train_7",
+      "building_train_8",
+      "gen_scenarios",
+      "minneapolis"
+    ]
+  },
+  "grad_check_max_rel_err": 1.9514372474130386e-08,
+  "lobo_mean_val_loss": 12.89725952970598,
+  "lobo_mean_epistemic_corr": 0.2422938695794345,
+  "per_building_lobo": {
+    "1": {
+      "val_loss": 25.66460543734078,
+      "epistemic_corr": 0.12390248534482119
+    },
+    "2": {
+      "val_loss": 19.369612570093057,
+      "epistemic_corr": 0.23386873935519156
+    },
+    "4": {
+      "val_loss": 4.594758117895428,
+      "epistemic_corr": 0.24630822268548355
+    },
+    "5": {
+      "val_loss": 1.9600619934946566,
+      "epistemic_corr": 0.3650960309322417
+    }
+  },
+  "full_train_losses": [
+    5.87721968402164,
+    5.594247304685349,
+    6.017847252099262,
+    5.862265271122034,
+    5.455712385198937
+  ],
+  "elapsed_s": 2322.61
+}

@@ -1,0 +1,99 @@
+{
+  "manifest": {
+    "train_scenarios": [
+      "building_train_1/fairbanks_1",
+      "building_train_1/phoenix_5",
+      "building_train_1/denver_7",
+      "building_train_1/atlanta_2",
+      "building_train_1/singapore_8",
+      "building_train_2/fairbanks_2",
+      "building_train_2/phoenix_6",
+      "building_train_2/atlanta_3",
+      "building_train_2/singapore_1",
+      "building_train_2/denver_8",
+      "building_train_4/fairbanks_4",
+      "building_train_4/phoenix_8",
+      "building_train_4/singapore_3",
+      "building_train_4/denver_2",
+      "building_train_4/atlanta_5",
+      "building_train_5/fairbanks_5",
+      "building_train_5/phoenix_1",
+      "building_train_5/denver_3",
+      "building_train_5/atlanta_6",
+      "building_train_5/singapore_4"
+    ],
+    "train_buildings": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "regimes": [
+      "base",
+      "shift_pos",
+      "shift_neg"
+    ],
+    "steps_per_rollout": 1440,
+    "horizon_steps": 72,
+    "n_macro_samples": 11787,
+    "seeds": [
+      11,
+      22,
+      33,
+      44,
+      55
+    ],
+    "holdout_excluded": [
+      "building_train_7",
+      "building_train_8",
+      "gen_scenarios",
+      "minneapolis"
+    ]
+  },
+  "grad_check_max_rel_err": 2.316240658472722e-07,
+  "lobo_mean_zero_mae": 0.0018425489841527643,
+  "lobo_mean_ens_mae": 0.020875582721292658,
+  "lobo_mean_epistemic_corr": 0.5648334969414149,
+  "per_building_lobo": {
+    "1": {
+      "zero_mae": 0.002197067607642093,
+      "ens_mae": 0.056423996014252194,
+      "epistemic_corr": 0.9842599680778943,
+      "lam_cold_max": -0.0009841077058713387,
+      "lam_hot_min": 0.0017582391556281967
+    },
+    "2": {
+      "zero_mae": 0.0006656411463172945,
+      "ens_mae": 0.017555703243663744,
+      "epistemic_corr": 0.9249906371676777,
+      "lam_cold_max": -0.0018665508522257084,
+      "lam_hot_min": 0.002640273570099497
+    },
+    "4": {
+      "zero_mae": 0.0034856024185680044,
+      "ens_mae": 0.0069588641679638515,
+      "epistemic_corr": 0.15394513342773017,
+      "lam_cold_max": -0.002314568083700433,
+      "lam_hot_min": 0.0023647769940173488
+    },
+    "5": {
+      "zero_mae": 0.0010218847640836655,
+      "ens_mae": 0.0025637674592908486,
+      "epistemic_corr": 0.1961382490923579,
+      "lam_cold_max": -0.0015251046418401273,
+      "lam_hot_min": 0.0018690603852801206
+    }
+  },
+  "maha_d2_p50_p95": [
+    10.213118293882196,
+    26.469389755658568
+  ],
+  "full_train_losses": [
+    2.718083241075818e-05,
+    2.5767319913096376e-05,
+    2.649936923084239e-05,
+    2.4263758125503725e-05,
+    3.387346227235618e-05
+  ],
+  "elapsed_s": 4139.34
+}

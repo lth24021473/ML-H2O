@@ -84,7 +84,6 @@ PRE_BOILER_WINDOW_MIN = 105.0
 PRE_MAX_WINDOW_MIN = 75.0
 PRE_POST_HORIZON_STEPS = 18
 
-ASHP_MAX_CAPACITY_W = 180000.0
 
 _TUNE_DEFAULTS = {
     "horizon": 5,           # Multi-step MPC rollout steps during occupied period
@@ -118,19 +117,13 @@ _TUNE_DEFAULTS = {
     "shared_mat_id": 0,     # Precision-weighted building-wide material multiplier pooling
     "partload_duty": 0,     # Burst-and-coast deadband candidates under part-load COMFORT
     "tight_temper": 0,      # Tight VAV non-heating tempering margin
-    "staggered_preheat": 0, # Backwards-compat combined pre_tau_gate + tight_temper
     "plant_coopt": 0,       # Boiler multi-step pump-vs-loss + 1-outlier pump relief + ASHP cap
     "tou_precool": 0,       # Active TOU + carbon-aware chiller night pre-cooling in hot climates
     # --- Tier 3: Horizon-to-Close Pure-Physics DP Macro-Planner ---
     "htc_plan": 0,          # 15-min macro-step DP slab-target planner to next 19:00
     # --- v9_plus Pure-Physics Orthogonal Pillars (0 ML, 0 RL) ---
     "pgrid_v9": 1,          # Dense low-P critical-zone static pressure reset
-    "temper_v9": 0,         # _err_neg_ema-scaled non-heating tempering margin
-    "thaw_ramp_v9": 0,      # Adaptive urgency ramp on thaw_v9 low_p_cap (250->900 Pa)
-    "fw_tret_pre_v9": 0,    # Flow-weighted return temp in pre-morning rollout
-    "sym_bank_v9": 0,       # Smooth cold_str blend + gentle symmetric slab-drain terminal value
     "uext_id_v9": 1,        # 1D isothermal free-drift WLS u_ext ID at step 12
-    "newsvendor_v9": 0,     # Horizon-amortized g_eff_term + L2 miss guard + neg_ema pre_margin
     "dynamic_vav_cap_v9": 1, # Metadata-aware VAV max flow detection (fallback 2.0)
 }
 try:
@@ -1238,12 +1231,6 @@ class TransferPolicy:
         self.t_air_est = ta_now
         self.t_mass_est = tm_now
 
-        if (int(_TUNE["temper_v9"]) or int(_TUNE["newsvendor_v9"])) and (not int(_TUNE["use_l2_bias"])):
-            self._err_neg_ema = np.clip(
-                np.where(active_z, 0.88 * self._err_neg_ema + 0.12 * np.maximum(0.0, -innov), self._err_neg_ema),
-                0.01,
-                1.2,
-            )
 
         if int(_TUNE["use_l2_bias"]):
             self._err_neg_ema = np.where(
@@ -1281,19 +1268,6 @@ class TransferPolicy:
                 self.t_air_est = ta_n2
                 self.t_mass_est = tm_n2
 
-    def _compute_pump_power(
-        self, q_rh: np.ndarray, t_sup: np.ndarray, t_w: np.ndarray | float
-    ) -> np.ndarray:
-        """Exact water pump electrical power (W) matching pump.py & hot_water_system.py."""
-        dt_coil = np.maximum(2.0, t_w - t_sup)
-        fw = q_rh / (WATER_RHO_CP * dt_coil)
-        tot_q = q_rh.sum(1)
-        dp_bar = np.where(
-            tot_q > 20.0,
-            ((fw.max(1) * 3600.0 / (0.99 * VAV_REHEAT_KV)) ** 2).clip(0.005, self.dp_max),
-            0.0,
-        )
-        return fw.sum(1) * dp_bar * PASCALS_PER_BAR / PUMP_EFFICIENCY
 
     def _rollout_pre_ahu_batch(
         self,
@@ -1384,7 +1358,7 @@ class TransferPolicy:
         len_wh = len(wh_seq) - 1
         len_ct = len(ta_coast_traj) - 1
         min_wait = int(wait_arr.min())
-        use_fw_tret = bool(int(_TUNE["fw_tret_pre_v9"]))
+        use_fw_tret = bool(int(0))
         f_prev_b = np.ones((w_cnt, n_z), dtype=np.float64)
 
         for s in range(total_steps):
@@ -1467,8 +1441,6 @@ class TransferPolicy:
                     f_min_s = np.maximum(f_min_200, VAV_MIN_DAMPER * np.minimum(VAV_MAX_FLOW, f_max_act))[:, None]
                     f_req = np.maximum(f_min_s, f_raw)
                     f_act = f_req * np.minimum(1.0, AHU_MAX_FLOW / np.maximum(f_req.sum(1, keepdims=True), 1e-6))
-                    if use_fw_tret:
-                        f_prev_b = np.where(run_row[:, None], f_act, f_prev_b)
                     g_act = AIR_RHO_CP * f_act
                     f_ahu = f_act.sum(1)
 
@@ -1526,30 +1498,6 @@ class TransferPolicy:
 
         return total_j
 
-    def _rollout_pre_ahu_branch(
-        self,
-        ctrl: dict[str, Any],
-        ta_coast_traj: np.ndarray,
-        oat_seq: np.ndarray,
-        we_seq: np.ndarray,
-        wh_seq: np.ndarray,
-        tw0: float,
-        unocc_steps: int,
-        wait_steps: int,
-        c_lo: float,
-        c_hi: float,
-        pre_margin: np.ndarray,
-        ow_base: float,
-        use_ramp: bool = True,
-    ) -> float:
-        """Evaluate exact economic objective J for one AHU from now through 06:00 + 90 min."""
-        return float(
-            self._rollout_pre_ahu_batch(
-                ctrl, ta_coast_traj, oat_seq, we_seq, wh_seq,
-                tw0, unocc_steps, [(wait_steps, use_ramp)],
-                c_lo, c_hi, pre_margin, ow_base,
-            )[0]
-        )
 
     @staticmethod
     def _norm_ppf(p_upper: np.ndarray) -> np.ndarray:
@@ -1849,9 +1797,6 @@ class TransferPolicy:
                         oat_th = self._forecast_oat_seq(oat_k, 1, max_delta=4.0)
                         we_th, wh_th = self._future_tariff_seq(hour_f, day_i, oat_th)
                         low_p_th = float(_TUNE["thaw_p"])
-                        if int(_TUNE["thaw_ramp_v9"]):
-                            urg_f = float(np.clip((max_urg_th - 0.85) / 0.55, 0.0, 1.0))
-                            low_p_th = low_p_th + urg_f * (900.0 - low_p_th)
                         return {
                             "mode": "PRE_ACTIVE",
                             "ahu_modes": ahu_modes_th,
@@ -1911,14 +1856,7 @@ class TransferPolicy:
             day_occ_steps = max(1, int(round((self.evening_start_hour - self.morning_start_hour) * 12.0)))
             rem_day_heat_steps = unocc_steps + day_occ_steps
             c_lo, c_hi = self.comfort_window
-            if int(_TUNE["newsvendor_v9"]):
-                pre_margin = np.clip(
-                    np.maximum(1.25 * self.err_ema, 1.55 * self._err_neg_ema),
-                    0.10,
-                    float(_TUNE["margin_max"]),
-                )
-            else:
-                pre_margin = np.clip(1.25 * self.err_ema, 0.08, float(_TUNE["margin_max"]))
+            pre_margin = np.clip(1.25 * self.err_ema, 0.08, float(_TUNE["margin_max"]))
 
             n_pre_tot = max(unocc_steps, unocc_cold) + PRE_POST_HORIZON_STEPS
             oat_pre_seq = self._forecast_oat_seq(oat_k, n_pre_tot, max_delta=8.0)
@@ -2062,11 +2000,7 @@ class TransferPolicy:
                             pre_t_lo[zi] = np.maximum(pre_t_lo[zi], goal_lo[zi])
 
                         if (
-                            (int(_TUNE["pre_tau_gate"]) or int(_TUNE["staggered_preheat"]))
-                            and ahu_has_heat
-                            and steps_to_6am > 2
-                            and mins_to_morning > 10.0
-                            and oat_k >= 263.0
+                            (int(_TUNE['pre_tau_gate']) or int(0)) and ahu_has_heat and (steps_to_6am > 2) and (mins_to_morning > 10.0) and (oat_k >= 263.0)
                         ):
                             ta_z_s = self.t_air_est[zi]
                             tm_z_s = self.t_mass_est[zi]
@@ -2200,11 +2134,7 @@ class TransferPolicy:
 
         lam_c = 0.12 / max(1, self.num_zones)
         ca_dt = self.c_air / DT_SEC
-        if int(_TUNE["newsvendor_v9"]):
-            h_amort = float(min(max(rem_occ_steps, 1), 6))
-            g_eff_term = self.u_ext + (0.12 * self.g_am + 0.15 * ca_dt) / h_amort
-        else:
-            g_eff_term = self.u_ext + 0.12 * self.g_am + 0.15 * ca_dt
+        g_eff_term = self.u_ext + 0.12 * self.g_am + 0.15 * ca_dt
         if oat_k < np.mean(band_lo):
             c_e_z = w_heat * g_eff_term * (1.0 + 0.04 * np.maximum(0.0, band_lo - oat_k))
         elif oat_k > np.mean(band_hi):
@@ -2250,11 +2180,7 @@ class TransferPolicy:
             c_lo_l2 = self.comfort_window[0]
             m_cur_l2 = np.maximum(0.0, target_lo - band_lo)
             cold_push = np.where(ta_l2 < c_lo_l2 + 0.35, 1.35 * self._err_neg_ema, 0.90 * self._err_neg_ema)
-            if int(_TUNE["newsvendor_v9"]):
-                m_keep = np.where((self._cold_miss_streak >= 1) | self.is_ashp, m_cur_l2, m_cur_l2 * 0.92)
-                m_new_l2 = np.clip(np.maximum(m_keep, cold_push), 0.015, 0.34)
-            else:
-                m_new_l2 = np.clip(np.maximum(m_cur_l2 * 0.92, cold_push), 0.015, 0.34)
+            m_new_l2 = np.clip(np.maximum(m_cur_l2 * 0.92, cold_push), 0.015, 0.34)
             if hour_f >= 9.0 and np.all(ta_l2 > c_lo_l2 + 0.15):
                 m_new_l2 = np.clip(np.minimum(m_cur_l2, np.maximum(0.015, 1.15 * self._err_neg_ema)), 0.015, 0.24)
             target_lo = np.minimum(band_hi - 0.20, band_lo + m_new_l2)
@@ -2517,59 +2443,29 @@ class TransferPolicy:
             t_mix_end = MAX_RECIRCULATION * t_ret_end + (1.0 - MAX_RECIRCULATION) * oat_end
             cool_free = (t_ret_end - oat_end) > (MIN_STATIC_PRESSURE_PA * ECON_K_PER_PA) and (t_mix_end <= 286.15)
 
-            if int(_TUNE["sym_bank_v9"]):
-                cold_str = float(np.clip((float(np.mean(lo)) - oat_day_max) / 8.0, 0.0, 1.0))
-                d_tm_h = np.where(
-                    ta_drift_end < -0.005,
-                    np.where(tm >= tm_ref_2d, tm - tm_ref_2d, 0.45 * (tm - tm_ref_2d)).clip(-0.8, 2.5),
-                    0.0,
-                )
-                d_tm_c = np.where(
-                    ta_drift_end > 0.005,
-                    np.where(tm_ref_2d >= tm, tm_ref_2d - tm, 0.45 * (tm_ref_2d - tm)).clip(-0.6, 2.5),
-                    0.0,
-                )
-                eta_air_h = (0.85 + 0.15 * cold_str) * eta_air
-                eta_mass_h = eta_air_h * frac_keep * (0.65 + 0.35 * cold_str) * u_rem
-                wh_bank = (0.85 + 0.15 * cold_str) * wh_end
+            if is_cold_all_day:
+                eta_air_h = eta_air
+                eta_mass_h = eta_air * frac_keep * u_rem
+                wh_bank = wh_end
+                eta_air_c = eta_air
+                eta_mass_c = eta_mass_h
+                c_cool_fut = 0.0 if cool_free else (we_end / COOLING_COP)
+            else:
+                eta_air_h = 0.85 * eta_air
+                eta_mass_h = eta_air_h * frac_keep * (0.65 * u_rem)
+                wh_bank = 0.85 * wh_end
                 eta_air_c = eta_air_h
                 eta_mass_c = eta_mass_h
-                if is_cold_all_day:
-                    c_cool_fut = 0.0 if cool_free else (we_end / COOLING_COP)
-                else:
-                    c_cool_fut = (
-                        ((0.18 if oat_day_max > float(hi.mean()) - 2.0 else 0.05) * (we_end / COOLING_COP))
-                        if cool_free
-                        else 0.85 * (we_end / COOLING_COP)
-                    )
-                val_bank = (
-                    wh_bank * ((eta_air_h * ca_dt)[None, :] * bank_h + (eta_mass_h * cm_dt_z)[None, :] * d_tm_h).sum(1)
-                    + c_cool_fut * ((eta_air_c * ca_dt)[None, :] * bank_c + (eta_mass_c * cm_dt_z)[None, :] * d_tm_c).sum(1)
+                c_cool_fut = (
+                    ((0.18 if oat_day_max > float(hi.mean()) - 2.0 else 0.05) * (we_end / COOLING_COP))
+                    if cool_free
+                    else 0.85 * (we_end / COOLING_COP)
                 )
-            else:
-                if is_cold_all_day:
-                    eta_air_h = eta_air
-                    eta_mass_h = eta_air * frac_keep * u_rem
-                    wh_bank = wh_end
-                    eta_air_c = eta_air
-                    eta_mass_c = eta_mass_h
-                    c_cool_fut = 0.0 if cool_free else (we_end / COOLING_COP)
-                else:
-                    eta_air_h = 0.85 * eta_air
-                    eta_mass_h = eta_air_h * frac_keep * (0.65 * u_rem)
-                    wh_bank = 0.85 * wh_end
-                    eta_air_c = eta_air_h
-                    eta_mass_c = eta_mass_h
-                    c_cool_fut = (
-                        ((0.18 if oat_day_max > float(hi.mean()) - 2.0 else 0.05) * (we_end / COOLING_COP))
-                        if cool_free
-                        else 0.85 * (we_end / COOLING_COP)
-                    )
 
-                val_bank = (
-                    wh_bank * ((eta_air_h * ca_dt)[None, :] * bank_h + (eta_mass_h * cm_dt_z)[None, :] * bank_tm_h).sum(1)
-                    + c_cool_fut * ((eta_air_c * ca_dt)[None, :] * bank_c + (eta_mass_c * cm_dt_z)[None, :] * bank_tm_c).sum(1)
-                )
+            val_bank = (
+                wh_bank * ((eta_air_h * ca_dt)[None, :] * bank_h + (eta_mass_h * cm_dt_z)[None, :] * bank_tm_h).sum(1)
+                + c_cool_fut * ((eta_air_c * ca_dt)[None, :] * bank_c + (eta_mass_c * cm_dt_z)[None, :] * bank_tm_c).sum(1)
+            )
             total_fut -= val_bank
 
         tail_min_rem = (n_roll + 1) if int(_TUNE["ctrl_v9"]) else n_roll
@@ -2975,21 +2871,13 @@ class TransferPolicy:
             0.0,
         )
         t_next_no_rh = (n_z_vec[None, :] + g_act * t_sup_g) / (k_base_z[None, :] + g_act)
-        if int(_TUNE["tight_temper"]) or int(_TUNE["staggered_preheat"]):
+        if int(_TUNE['tight_temper']) or int(0):
             t_temper_lim = (
                 (lo[None, :] + 0.015)
                 if comfort_end
                 else np.where(need_h_2d, lo[None, :] + 0.015, float(self.eco_window[0]) + 0.02)
             )
-        elif int(_TUNE["temper_v9"]):
-            temper_buf = np.clip(0.015 + 0.30 * self._err_neg_ema[z_idx], 0.02, 0.08)
-            t_temper_lim = (
-                (lo[None, :] + temper_buf[None, :])
-                if comfort_end
-                else np.where(need_h_2d, lo[None, :] + temper_buf[None, :], float(self.eco_window[0]) + 0.02)
-            )
-        else:
-            t_temper_lim = lo[None, :] + 0.05
+        t_temper_lim = lo[None, :] + 0.05
         q_rh_temper = np.where(
             (~need_h_2d) & (t_next_no_rh < t_temper_lim),
             np.maximum(0.0, (k_base_z[None, :] + g_act) * t_temper_lim - n_z_vec[None, :] - g_act * t_sup_g),
